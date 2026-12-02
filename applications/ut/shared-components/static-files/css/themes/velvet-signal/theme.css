@@ -659,6 +659,8 @@ html.app-theme-velvet-signal {
 /* layered-surface: solid aubergine frames native regions with chrome. */
 .app-theme-velvet-signal .apex-theme-iris .t-Region:where(:not(.t-Region--noUI)) {
     --ut-region-background-color: var(--app-surface-card);
+    --ut-region-header-background-color: var(--app-surface-subtle);
+    --ut-region-header-border-color: var(--app-border-color);
     --ut-region-box-shadow: var(--app-shadow-md);
 }
 
@@ -667,9 +669,8 @@ html.app-theme-velvet-signal {
     box-shadow: var(--app-shadow-md);
 }
 
-.app-theme-velvet-signal .apex-theme-iris .t-Region:where(:not(.t-Region--noUI)) > .t-Region-header {
-    --ut-region-header-background-color: var(--app-surface-subtle);
-    --ut-region-header-border-color: var(--app-border-color);
+.app-theme-velvet-signal .apex-theme-iris .t-Region-header .t-Region-title {
+    color: inherit;
 }
 
 .app-theme-velvet-signal .apex-theme-iris .t-Region-header {

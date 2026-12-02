@@ -397,7 +397,7 @@ html.app-theme-linen {
 
 /* Set the controls apart from the white data surface without changing the native toolbar layout. */
 .app-theme-linen .apex-theme-iris .a-IRR-toolbar,
-.app-theme-linen .apex-theme-iris .a-IG-toolbar {
+.app-theme-linen .apex-theme-iris .a-IG-header {
     background-color: var(--app-accent-shade);
     border-block-end-color: var(--app-color-primary);
 }

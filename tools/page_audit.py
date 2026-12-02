@@ -25,15 +25,13 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from tools.browser_check import _contrast_function, _json_result, _text  # noqa: E402
+from tools.browser_check import LiveBrowserMatrix, _contrast_function, _json_result, _text  # noqa: E402
 from tools.browser_client import BrowserClient  # noqa: E402
 from tools.phone_frame import DESKTOP_MIN_WIDTH, PHONE_CLOSE_JS, phone_open_js, phone_run_js  # noqa: E402
 
 PAGE_FILE_RE = re.compile(r"^p(\d+)-.*\.apx$")
 THEME_CSS_DIR = ROOT / "applications/ut/shared-components/static-files/css/themes"
 CSS_SERVER_PORT = 8765
-ERROR_LINE_RE = re.compile(r"\bERROR\b")
-FAILED_LINE_RE = re.compile(r"\[(?:4|5)\d\d\b|\bfailed\b|net::ERR", re.IGNORECASE)
 
 PAGE_INFO_JS = """() => ({
   title: document.title,
@@ -56,7 +54,7 @@ OVERFLOW_JS = """() => {
 
 GRID_TOOLBAR_JS = """() => {
   const toolbar = document.querySelector('.a-IG-header > .a-Toolbar');
-  if (!toolbar) return {};
+  if (!toolbar || !toolbar.checkVisibility({visibilityProperty: true, opacityProperty: true})) return {};
   const {width, height} = toolbar.getBoundingClientRect();
   return {width, height};
 }"""
@@ -102,10 +100,6 @@ def theme_restore_js() -> str:
             " delete document.documentElement.dataset.tfOrig; } return true; }")
 
 
-def _lines(result) -> List[str]:
-    return [line.strip() for line in _text(result).splitlines() if line.strip()]
-
-
 def chart_theme_js(theme: str) -> str:
     """Choose a theme the way the runtime does (it stores the choice and reloads, so JET draws the charts in it)."""
     choice = "iris" if theme == BARE else theme   # the runtime's own name for stock Iris
@@ -127,13 +121,13 @@ def chart_contrast(client: BrowserClient, page_id: int, url: str, themes: List[s
     """Per theme: the runtime reloads the page in that theme, then the contrast audit runs on the drawn charts."""
     stored = _json_result(client.call_tool("evaluate_script", {"pageId": page_id, "function": stored_choice_js()}))
     result: Dict = {}
+    browser = LiveBrowserMatrix(client, page_id)
     try:
         for theme in themes:
             client.call_tool("evaluate_script", {"pageId": page_id, "function": chart_theme_js(theme)})
             time.sleep(4.0)
             info = _json_result(client.call_tool("evaluate_script", {"pageId": page_id, "function": PAGE_INFO_JS}))
-            audit = _json_result(client.call_tool("evaluate_script", {
-                "pageId": page_id, "function": _contrast_function(), "timeout": 30000}))
+            audit = browser.evaluate(_contrast_function(), timeout=30000)
             result[theme] = {"failures": audit.get("failures"), "text": audit.get("textNodesScanned"),
                              "svg": audit.get("svgTextScanned"), "sample": audit.get("sample", [])[:4],
                              "themeAfterReload": info.get("themeClasses")}
@@ -147,7 +141,9 @@ def chart_contrast(client: BrowserClient, page_id: int, url: str, themes: List[s
 def audit_page(client: BrowserClient, page_id: int, url: str, host: str, themes: List[str],
                css_urls: List[str], widths: List[int], shots: Optional[Path] = None, label: str = "",
                chart_reload_themes: Optional[List[str]] = None, require_grid_toolbar: bool = False) -> Dict:
-    started_ms = time.time() * 1000
+    browser = LiveBrowserMatrix(client, page_id)
+    browser.host = host
+    browser.row_started_ms = time.time() * 1000
     client.call_tool("navigate_page", {"pageId": page_id, "url": url})
     time.sleep(2.5)
     record: Dict = {"page": int(url.rsplit("/", 1)[-1]), "url": url}
@@ -160,27 +156,30 @@ def audit_page(client: BrowserClient, page_id: int, url: str, host: str, themes:
     record["contrast"] = {}
     for theme in themes:
         client.call_tool("evaluate_script", {"pageId": page_id, "function": theme_swap_js(theme)})
-        record["contrast"][theme] = _json_result(client.call_tool("evaluate_script", {
-            "pageId": page_id, "function": _contrast_function(), "timeout": 30000}))
+        record["contrast"][theme] = browser.evaluate(_contrast_function(), timeout=30000)
     client.call_tool("evaluate_script", {"pageId": page_id, "function": theme_restore_js()})
-    since = max(0, int(time.time() * 1000 - started_ms))
-    record["console"] = [line for line in _lines(client.call_tool("list_console_messages", {
-        "pageId": page_id, "types": ["error"], "sinceMs": since})) if ERROR_LINE_RE.search(line)]
-    record["failed"] = [line for line in _lines(client.call_tool("list_network_requests", {
-        "pageId": page_id, "urlContains": host, "sinceMs": since})) if FAILED_LINE_RE.search(line)]
+    record["console"] = browser.console_errors()
+    record["failed"] = browser.failed_requests(app_only=True)
+    seen_console = set(record["console"])
+    seen_failed = set(record["failed"])
     number = int(url.rsplit("/", 1)[-1])
     for width in widths:
         if width >= DESKTOP_MIN_WIDTH:
+            client.call_tool("emulate", {"pageId": page_id, "viewport": f"{width}x900x1"})
             record[f"overflow_{width}"] = _json_result(client.call_tool("evaluate_script", {
                 "pageId": page_id, "function": OVERFLOW_JS}))
+            measured = record[f"overflow_{width}"]["width"]
+            if measured != width:
+                raise ValueError(f"Requested {width}px desktop viewport, measured {measured}px")
+            if require_grid_toolbar:
+                record[f"gridToolbar_{width}"] = check_grid_toolbar(client, page_id)
             if shots is not None:
                 record[f"screenshot_{width}"] = save_screenshot(
                     client, page_id, shots / f"{label}-p{number}-{width}.png")
             continue
         # Firefox cannot shrink the window below about 500 px, so a phone width is measured inside a same-origin frame
-        frame_started_ms = time.time() * 1000
-        record[f"overflow_{width}"] = _json_result(client.call_tool("evaluate_script", {
-            "pageId": page_id, "function": phone_open_js(width), "timeout": 30000}))
+        browser.row_started_ms = time.time() * 1000
+        record[f"overflow_{width}"] = browser.evaluate(phone_open_js(width), timeout=30000)
         if require_grid_toolbar:
             try:
                 record[f"gridToolbar_{width}"] = check_grid_toolbar(client, page_id, phone=True)
@@ -191,13 +190,12 @@ def audit_page(client: BrowserClient, page_id: int, url: str, host: str, themes:
             record[f"screenshot_{width}"] = save_screenshot(
                 client, page_id, shots / f"{label}-p{number}-{width}.png")
         client.call_tool("evaluate_script", {"pageId": page_id, "function": PHONE_CLOSE_JS})
-        since = max(0, int(time.time() * 1000 - frame_started_ms))
-        frame_errors = [line for line in _lines(client.call_tool("list_console_messages", {
-            "pageId": page_id, "types": ["error"], "sinceMs": since})) if ERROR_LINE_RE.search(line)]
-        frame_failed = [line for line in _lines(client.call_tool("list_network_requests", {
-            "pageId": page_id, "urlContains": host, "sinceMs": since})) if FAILED_LINE_RE.search(line)]
-        record["console"] += [f"phone {width}px: {line}" for line in frame_errors]
-        record["failed"] += [f"phone {width}px: {line}" for line in frame_failed]
+        for key, lines, seen in (("console", browser.console_errors(), seen_console),
+                                 ("failed", browser.failed_requests(app_only=True), seen_failed)):
+            for line in lines:
+                if client.backend.key == "firefox" or line not in seen:
+                    record[key].append(f"phone {width}px: {line}")
+                    seen.add(line)
     if record.get("svgText") and chart_reload_themes:
         record["chartContrast"] = chart_contrast(client, page_id, url, chart_reload_themes)
     return record
@@ -263,7 +261,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     try:
         time.sleep(1.0 if server else 0)
         opened = client.call_tool("new_page", {"url": f"{args.base}/{pages[0]}", "background": True})
-        page_id = int(re.match(r"(\d+):", _text(opened)).group(1))
+        selected = re.findall(r"^(\d+): .*\[selected\]$", _text(opened), re.MULTILINE)
+        if len(selected) != 1:
+            raise RuntimeError("Browser did not identify the newly opened audit tab")
+        page_id = int(selected[0])
         done = set()
         if args.resume and Path(args.out).exists():
             with open(args.out, encoding="utf-8") as recorded:
@@ -272,7 +273,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                         item = json.loads(line)
                         if check_grid and item["url"] == f"{args.base}/1410":
                             if not item.get("gridToolbar") or any(
-                                not item.get(f"gridToolbar_{w}") for w in widths if w < DESKTOP_MIN_WIDTH
+                                not item.get(f"gridToolbar_{w}") for w in widths
                             ):
                                 continue
                         done.add(item["url"])

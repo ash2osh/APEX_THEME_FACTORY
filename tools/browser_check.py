@@ -233,6 +233,8 @@ def _text(result: dict) -> str:
 
 def _json_result(result: dict):
     text = _text(result)
+    if result.get("isError"):
+        raise RuntimeError(text)
     match = re.search(r"```json\s*\n(.*?)\n```", text, re.DOTALL)
     payload = match.group(1) if match else text[text.find("{"): text.rfind("}") + 1]
     return json.loads(payload, strict=False)
@@ -251,7 +253,7 @@ class LiveBrowserMatrix:
 
     def evaluate(self, function: str, timeout: Optional[int] = None):
         arguments = {"function": function}
-        if timeout is not None:
+        if timeout is not None and self.client.backend.key == "firefox":
             arguments["timeout"] = timeout
         return _json_result(self.call("evaluate_script", **arguments))
 
@@ -275,7 +277,7 @@ class LiveBrowserMatrix:
             and "no console messages" not in line.lower()
         ]
 
-    def failed_requests(self) -> List[str]:
+    def failed_requests(self, *, app_only: bool = False) -> List[str]:
         arguments = dict(self._scope())
         if self.client.backend.key == "firefox" and self.host:
             # Only this app's responses count as the page's failures.
@@ -283,6 +285,8 @@ class LiveBrowserMatrix:
         text = _text(self.call("list_network_requests", **arguments))
         failed = []
         for line in text.splitlines():
+            if app_only and self.client.backend.key == "chrome" and self.host and f"://{self.host}/" not in line:
+                continue
             if re.search(r"\[(?:4|5)\d\d\]|\bfailed\b|net::ERR", line, re.IGNORECASE):
                 failed.append(line.strip())
         return failed

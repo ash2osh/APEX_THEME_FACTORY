@@ -10,13 +10,15 @@ documentation. It does **not** cover the third-party material below, which keeps
 | `applications/ut/shared-components/static-files/css/`, `…/js/`, pages 405, 406 and 409 | this repository | Theme Factory additions and assembled copies of `static-files/` and `sample-themes/*/css` (MIT). |
 | `sample-themes/*/fonts/`, `applications/ut/**/fonts/` | the font authors | SIL Open Font License 1.1: see each theme's `licenses/`. The IBM Plex files are Modified Versions, renamed as the licence requires. |
 | `static-files/js/vendor/alpine*` | Alpine.js contributors | MIT: `static-files/js/vendor/alpine.LICENSE.md`. |
+| `.agents/skills/hallmark/` | Hallmark contributors | [MIT](.agents/skills/hallmark/LICENSE). |
+| `.agents/skills/design-taste-frontend/` | Leonxlnx and credited asset authors | [MIT](.agents/skills/design-taste-frontend/LICENSE) for the skill. Third-party assets retain the terms in the upstream asset credits and metadata. |
+| `.agents/skills/impeccable/` | Impeccable contributors | [Apache 2.0](.agents/skills/impeccable/LICENSE). See the [upstream notices](.agents/skills/impeccable/NOTICE.md) for third-party material. |
 
 Oracle's Universal Theme and APEX runtime files (`Core.min.css`, `Iris.min.css`, `theme42.min.js`, …) are **not**
 redistributed here. `scripts/fetch-vendor.sh --reference` copies them from your own APEX instance into the
 gitignored `.agents/knowledge/reference/` for local lookup.
 
-The agent skills `impeccable` and `web-design-guidelines` are not part of this repository. `skills-lock.json`
-records where they come from if you want to install them yourself.
+`web-design-guidelines` is an optional local install recorded in `skills-lock.json`.
 
 Oracle, APEX and Universal Theme are trademarks of Oracle and/or its affiliates. This project is not affiliated with
 or endorsed by Oracle.

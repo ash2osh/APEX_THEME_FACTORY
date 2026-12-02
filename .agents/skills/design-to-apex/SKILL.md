@@ -33,11 +33,18 @@ Load only the skills the step needs.
 - About to call it done while the change exists only in DevTools.
 - About to switch theme style or touch Theme Roller.
 
-## External skills (installed via `npx skills`, pinned in `skills-lock.json`)
+## External design skills
 These are generic web-design skills. They never outrank the spec, and they never touch structure:
 run them **through** this router, on the CSS/Alpine layers, in refinement mode only.
 
-Both are optional and are not in this repository. Skip them if they aren't installed.
+Hallmark, Taste Skill, and Impeccable are bundled at the [upstream revisions](../../README.md#vendored-design-skills).
+Use `project-browser` for live APEX inspection and verification.
+
+**`hallmark`** — browse its material references for typography, surfaces, and accents that fit the theme, then map
+the choices onto Iris and `--app-*` tokens. Use its review criteria on the existing APEX page.
+
+**`design-taste-frontend`** — use its alignment, spacing, and overflow checks on existing APEX pages. The starter
+markup, font picker, and effects target standalone sites. Use the existing APEX components and theme CSS here.
 
 **`impeccable`** — evaluate/refine passes. Use it as a design lead reviewing our work, not as a page builder.
 - Mode is always **Operate** (app UI). The brief is `AGENTS.md` + `docs/DESIGN_SYSTEM.md`: Iris palette,
@@ -55,7 +62,7 @@ Both are optional and are not in this repository. Skip them if they aren't insta
   Do not run it unless the user has approved that in this session; use the documented degraded path
   (read project context directly) otherwise.
 
-**`web-design-guidelines`** — checklist review (focus, forms, contrast, motion, a11y) in `file:line`
+**`web-design-guidelines`** — optional local install from `skills-lock.json`. Checklist review (focus, forms, contrast, motion, a11y) in `file:line`
 format. Point it at `static-files/css/**` and `static-files/js/components/**` before `apex-design-review`.
 It fetches its rule list from GitHub at run time. Findings about UT-generated markup are reported as
 pitfalls (`.agents/knowledge/pitfalls.md`), not fixed by overriding `.t-*` globally.

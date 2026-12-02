@@ -3,3 +3,8 @@
 *.ps1 text eol=lf
 tests/fixtures/bin/sql text eol=lf
 tests/fixtures/bin/sql.cmd text eol=crlf
+
+# Preserve line endings in the pinned upstream skill files.
+.agents/skills/hallmark/** -text !eol
+.agents/skills/design-taste-frontend/** -text !eol
+.agents/skills/impeccable/** -text !eol

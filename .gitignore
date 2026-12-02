@@ -40,8 +40,11 @@ Thumbs.db
 # Oracle-copyrighted Universal Theme / APEX assets: fetched locally by scripts/fetch-vendor.sh, never committed
 /.agents/knowledge/reference/ut-*/
 
-# Third-party skills: not redistributed here; install them with `npx skills` from skills-lock.json
-/.agents/skills/impeccable/
+# Vendored skill reference images are tracked alongside their skills.
+!/.agents/skills/hallmark/**
+!/.agents/skills/design-taste-frontend/**
+!/.agents/skills/impeccable/**
+
+# Optional local skill installed with npx skills (see skills-lock.json).
 /.agents/skills/web-design-guidelines/
-/.claude/skills/impeccable
 /.claude/skills/web-design-guidelines

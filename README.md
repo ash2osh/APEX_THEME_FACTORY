@@ -77,6 +77,23 @@ has the details.
 | Report a security problem | [Security](SECURITY.md) |
 | See what changed | [Changelog](CHANGELOG.md) |
 
+## Design skills for contributors
+
+This checkout includes three project-local agent skills. Open a new Codex session from the repository and use the
+skill names below. They are available to contributors from the checkout and are separate from the APEX theme ZIPs.
+
+| Skill | How to use it here |
+|---|---|
+| [Hallmark](https://github.com/Nutlope/hallmark) (`$hallmark`) | Browse its material references for typography, surface treatments, and accents that suit a theme. |
+| [Taste Skill](https://github.com/Leonxlnx/taste-skill) (`$design-taste-frontend`) | Review spacing, alignment, and mobile overflow on existing APEX pages. |
+| [Impeccable](https://github.com/pbakaus/impeccable) (`$impeccable`) | Use `critique`, `typeset`, or `polish` to refine an existing APEX surface. |
+
+For a first Plus variant, start with Linen on Theme Lab (page 406). Use Hallmark to choose a visual direction,
+Impeccable to critique the hierarchy, and Taste Skill to review alignment and responsive behavior. Keep the changes
+in theme-scoped CSS on Universal Theme 42 / Iris, and compare the base and Plus views through the project Firefox
+daemon. See the [design-to-APEX workflow](.agents/skills/design-to-apex/SKILL.md) and
+[pinned upstream revisions](.agents/README.md#vendored-design-skills).
+
 ## How it was tested
 
 | Check | Coverage |

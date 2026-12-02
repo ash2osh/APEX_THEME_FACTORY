@@ -30,5 +30,6 @@ Non-negotiables
   reduced motion keeps working.
 
 Skills live in `.agents/skills/` (router: `design-to-apex`). Reference knowledge (UT/Iris facts, pitfalls) is in `.agents/knowledge/`.
+Use Hallmark, Taste Skill, and Impeccable through the `design-to-apex` router, including when invoked directly.
 Before theme, runtime or import work, skim **.agents/knowledge/pitfalls.md** (every trap met so far, with the fix).
 Component registry: docs/COMPONENTS.md. Tokens and conventions: docs/DESIGN_SYSTEM.md.

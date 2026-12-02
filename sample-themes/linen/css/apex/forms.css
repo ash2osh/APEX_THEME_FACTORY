@@ -23,7 +23,7 @@
 .app-theme-linen .apex-theme-iris .apex-item-select:focus-visible,
 .app-theme-linen .apex-theme-iris .apex-item-group--rc input:focus-visible + label {
     box-shadow: var(--app-focus-ring);
-    outline: none;
+    outline: 2px solid transparent; /* Retain keyboard focus when forced colors suppress shadows. */
 }
 
 .app-theme-linen .apex-theme-iris .apex-item-text,

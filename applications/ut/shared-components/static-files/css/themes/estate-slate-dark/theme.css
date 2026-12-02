@@ -633,10 +633,13 @@ html.app-theme-estate-slate-dark {
 
 /* Headings */
 .app-theme-estate-slate-dark .apex-theme-iris .t-ContentBlock-title,
-.app-theme-estate-slate-dark .apex-theme-iris .t-HeroRegion-title,
-.app-theme-estate-slate-dark .apex-theme-iris .t-Region-title {
+.app-theme-estate-slate-dark .apex-theme-iris .t-HeroRegion-title {
     text-wrap: balance;
     color: var(--app-text-emphasized);
+}
+.app-theme-estate-slate-dark .apex-theme-iris .t-Region-title {
+    text-wrap: balance;
+    color: inherit;
 }
 
 /* ---- Breadcrumb title --------------------------------------------------------------------- */

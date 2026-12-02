@@ -692,10 +692,13 @@ html.app-theme-coin-cavern .t-TreeNav .a-TreeView-node--topLevel.is-current--top
 
 /* Headings: light colour, avoid single-word last lines */
 .app-theme-coin-cavern .apex-theme-iris .t-ContentBlock-title,
-.app-theme-coin-cavern .apex-theme-iris .t-HeroRegion-title,
-.app-theme-coin-cavern .apex-theme-iris .t-Region-title {
+.app-theme-coin-cavern .apex-theme-iris .t-HeroRegion-title {
     text-wrap: balance;
     color: var(--app-text-emphasized);
+}
+.app-theme-coin-cavern .apex-theme-iris .t-Region-title {
+    text-wrap: balance;
+    color: inherit; /* The header owns the foreground for each native region accent. */
 }
 
 /* ---- Breadcrumb-as-title in the title bar --------------------------------------------------- */
@@ -725,8 +728,11 @@ html.app-theme-coin-cavern .t-Card {
   box-shadow: var(--app-shadow-card);
 }
 
+html.app-theme-coin-cavern .t-Region {
+  --ut-region-header-background-color: var(--app-surface-chrome);
+}
+
 html.app-theme-coin-cavern .t-Region-header {
-  background-color: var(--app-surface-chrome);
   border-block-end: var(--app-border-width) solid var(--app-border-color);
 }
 
@@ -737,6 +743,9 @@ html.app-theme-coin-cavern .t-Card-title {
   font-weight: var(--app-font-weight-semibold);
   letter-spacing: 0.05em;
   text-transform: uppercase;
+}
+
+html.app-theme-coin-cavern .t-Card-title {
   color: var(--app-text-emphasized);
 }
 

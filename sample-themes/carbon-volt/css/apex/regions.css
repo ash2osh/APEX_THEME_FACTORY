@@ -132,10 +132,13 @@
 
 /* Headings: light colour, avoid single-word last lines */
 .app-theme-carbon-volt .apex-theme-iris .t-ContentBlock-title,
-.app-theme-carbon-volt .apex-theme-iris .t-HeroRegion-title,
-.app-theme-carbon-volt .apex-theme-iris .t-Region-title {
+.app-theme-carbon-volt .apex-theme-iris .t-HeroRegion-title {
     text-wrap: balance;
     color: var(--app-text-emphasized);
+}
+.app-theme-carbon-volt .apex-theme-iris .t-Region-title {
+    text-wrap: balance;
+    color: inherit; /* The header owns the foreground for each native region accent. */
 }
 
 /* ---- Breadcrumb-as-title in the title bar --------------------------------------------------- */

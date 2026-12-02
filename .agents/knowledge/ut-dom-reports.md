@@ -24,6 +24,6 @@ div.a-IRR#<id>_worksheet_region
     ul.a-IRR-pagination
 ```
 IRR toolbar: `--a-toolbar-*`, controls `--a-report-controls-*` (inputs .75rem, radius .25rem).
-Markup (IG): `div.a-IG > .a-IG-toolbar? > .a-IG-gridView > table … th.a-GV-header > .a-GV-headerLabel, td.a-GV-cell, tr.a-GV-row`.
+On page 1410 the enabled grid toolbar renders inside `.a-IG-header > .a-Toolbar`. The grid table is in the body, with `th.a-GV-header`, `tr.a-GV-row`, and `td.a-GV-cell`.
 Sticky header: `.js-stickyTableHeader.is-stuck` gets a 1px box-shadow (`--a-gv-header-cell-border-*`).
 API check used: `apex.jQuery('.a-IG').interactiveGrid('getActions').invoke('refresh')` → model row count unchanged (73).

@@ -27,7 +27,7 @@ sys.path.insert(0, str(ROOT))
 
 from tools.browser_check import _contrast_function, _json_result, _text  # noqa: E402
 from tools.browser_client import BrowserClient  # noqa: E402
-from tools.phone_frame import DESKTOP_MIN_WIDTH, PHONE_CLOSE_JS, phone_open_js  # noqa: E402
+from tools.phone_frame import DESKTOP_MIN_WIDTH, PHONE_CLOSE_JS, phone_open_js, phone_run_js  # noqa: E402
 
 PAGE_FILE_RE = re.compile(r"^p(\d+)-.*\.apx$")
 THEME_CSS_DIR = ROOT / "applications/ut/shared-components/static-files/css/themes"
@@ -53,6 +53,21 @@ OVERFLOW_JS = """() => {
   return { width: innerWidth, scrollWidth: document.documentElement.scrollWidth,
            overflow: document.documentElement.scrollWidth > right, wide: wide };
 }"""
+
+GRID_TOOLBAR_JS = """() => {
+  const toolbar = document.querySelector('.a-IG-header > .a-Toolbar');
+  if (!toolbar) return {};
+  const {width, height} = toolbar.getBoundingClientRect();
+  return {width, height};
+}"""
+
+
+def check_grid_toolbar(client, page_id, phone=False):
+    probe = phone_run_js(GRID_TOOLBAR_JS) if phone else GRID_TOOLBAR_JS
+    result = _json_result(client.call_tool("evaluate_script", {"pageId": page_id, "function": probe}))
+    if not result or not result.get("width") or not result.get("height"):
+        raise ValueError("Page 1410 is missing its visible .a-IG-header > .a-Toolbar")
+    return result
 
 
 def page_ids(pages_dir: Path) -> List[int]:
@@ -131,7 +146,7 @@ def chart_contrast(client: BrowserClient, page_id: int, url: str, themes: List[s
 
 def audit_page(client: BrowserClient, page_id: int, url: str, host: str, themes: List[str],
                css_urls: List[str], widths: List[int], shots: Optional[Path] = None, label: str = "",
-               chart_reload_themes: Optional[List[str]] = None) -> Dict:
+               chart_reload_themes: Optional[List[str]] = None, require_grid_toolbar: bool = False) -> Dict:
     started_ms = time.time() * 1000
     client.call_tool("navigate_page", {"pageId": page_id, "url": url})
     time.sleep(2.5)
@@ -140,6 +155,8 @@ def audit_page(client: BrowserClient, page_id: int, url: str, host: str, themes:
         client.call_tool("evaluate_script", {"pageId": page_id, "function": inject_css_js(css_urls)})
         time.sleep(0.5)
     record.update(_json_result(client.call_tool("evaluate_script", {"pageId": page_id, "function": PAGE_INFO_JS})))
+    if require_grid_toolbar:
+        record["gridToolbar"] = check_grid_toolbar(client, page_id)
     record["contrast"] = {}
     for theme in themes:
         client.call_tool("evaluate_script", {"pageId": page_id, "function": theme_swap_js(theme)})
@@ -164,6 +181,12 @@ def audit_page(client: BrowserClient, page_id: int, url: str, host: str, themes:
         frame_started_ms = time.time() * 1000
         record[f"overflow_{width}"] = _json_result(client.call_tool("evaluate_script", {
             "pageId": page_id, "function": phone_open_js(width), "timeout": 30000}))
+        if require_grid_toolbar:
+            try:
+                record[f"gridToolbar_{width}"] = check_grid_toolbar(client, page_id, phone=True)
+            except Exception:
+                client.call_tool("evaluate_script", {"pageId": page_id, "function": PHONE_CLOSE_JS})
+                raise
         if shots is not None:
             record[f"screenshot_{width}"] = save_screenshot(
                 client, page_id, shots / f"{label}-p{number}-{width}.png")
@@ -235,6 +258,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     server = start_css_server(args.css_port) if args.inject_css else None
     client = BrowserClient()
     page_id = None
+    grid_failed = False
+    check_grid = (Path(args.app_dir) / "pages/p01410-interactive-grid.apx").is_file()
     try:
         time.sleep(1.0 if server else 0)
         opened = client.call_tool("new_page", {"url": f"{args.base}/{pages[0]}", "background": True})
@@ -242,7 +267,15 @@ def main(argv: Optional[List[str]] = None) -> int:
         done = set()
         if args.resume and Path(args.out).exists():
             with open(args.out, encoding="utf-8") as recorded:
-                done = {json.loads(line)["url"] for line in recorded if line.strip()}
+                for line in recorded:
+                    if line.strip():
+                        item = json.loads(line)
+                        if check_grid and item["url"] == f"{args.base}/1410":
+                            if not item.get("gridToolbar") or any(
+                                not item.get(f"gridToolbar_{w}") for w in widths if w < DESKTOP_MIN_WIDTH
+                            ):
+                                continue
+                        done.add(item["url"])
         with open(args.out, "a" if args.resume else "w", encoding="utf-8") as out:
             for number in pages:
                 url = f"{args.base}/{number}"
@@ -253,7 +286,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                     try:
                         record = audit_page(client, page_id, url, host, themes, css_urls, widths,
                                             Path(args.screenshots) if args.screenshots else None, args.label,
-                                            themes if args.chart_reload else None)
+                                            themes if args.chart_reload else None,
+                                            require_grid_toolbar=check_grid and number == 1410)
                         break
                     except Exception as exc:  # one broken page must not stop the audit; record it and go on
                         record = {"page": number, "url": url, "error": f"attempt {attempt}: {str(exc)[:300]}"}
@@ -262,6 +296,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                 out.write(json.dumps(record, ensure_ascii=False) + "\n")
                 out.flush()
                 if "error" in record:
+                    if check_grid and number == 1410:
+                        grid_failed = True
                     print(f"{args.label} page {number}: ERROR {record['error'][:120]}", flush=True)
                     continue
                 print(f"{args.label} page {number}: contrast={ {t: v.get('failures') for t, v in record['contrast'].items()} } "
@@ -275,7 +311,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                 pass
         if server is not None:
             server.terminate()
-    return 0
+    return int(grid_failed)
 
 
 if __name__ == "__main__":

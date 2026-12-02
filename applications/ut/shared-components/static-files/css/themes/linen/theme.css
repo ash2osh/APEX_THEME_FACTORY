@@ -312,7 +312,7 @@ html.app-theme-linen {
 /* Visible keyboard focus on every button, consistent with fields */
 .app-theme-linen .apex-theme-iris .t-Button:focus-visible {
     box-shadow: var(--app-focus-ring);
-    outline: none;
+    outline: 2px solid transparent; /* Retain keyboard focus when forced colors suppress shadows. */
 }
 
 /* identity: underline selected navigation and text-led actions */
@@ -346,7 +346,7 @@ html.app-theme-linen {
 .app-theme-linen .apex-theme-iris .apex-item-select:focus-visible,
 .app-theme-linen .apex-theme-iris .apex-item-group--rc input:focus-visible + label {
     box-shadow: var(--app-focus-ring);
-    outline: none;
+    outline: 2px solid transparent; /* Retain keyboard focus when forced colors suppress shadows. */
 }
 
 .app-theme-linen .apex-theme-iris .apex-item-text,

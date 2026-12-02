@@ -632,10 +632,13 @@ html.app-theme-velvet-signal {
 
 /* Headings: light colour, avoid single-word last lines */
 .app-theme-velvet-signal .apex-theme-iris .t-ContentBlock-title,
-.app-theme-velvet-signal .apex-theme-iris .t-HeroRegion-title,
-.app-theme-velvet-signal .apex-theme-iris .t-Region-title {
+.app-theme-velvet-signal .apex-theme-iris .t-HeroRegion-title {
     text-wrap: balance;
     color: var(--app-text-emphasized);
+}
+.app-theme-velvet-signal .apex-theme-iris .t-Region-title {
+    text-wrap: balance;
+    color: inherit; /* The header owns the foreground for each native region accent. */
 }
 
 /* ---- Breadcrumb-as-title in the title bar --------------------------------------------------- */
@@ -667,10 +670,6 @@ html.app-theme-velvet-signal {
 .app-theme-velvet-signal .apex-theme-iris .t-Cards .t-Card-wrap {
     background-color: var(--app-surface-card);
     box-shadow: var(--app-shadow-md);
-}
-
-.app-theme-velvet-signal .apex-theme-iris .t-Region-header .t-Region-title {
-    color: inherit;
 }
 
 .app-theme-velvet-signal .apex-theme-iris .t-Region-header {

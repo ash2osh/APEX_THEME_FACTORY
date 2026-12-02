@@ -76,10 +76,10 @@
 }
 /* @adapter-end light/regions#2 */
 
-/* editorial-rule: mastheads and content cards use decisive ink rules, not soft decoration. */
+/* editorial-rule: a fine cobalt rule gives section headings a clear place on the paper surface. */
 .app-theme-cobalt-press .apex-theme-iris .t-Region-header,
 .app-theme-cobalt-press .apex-theme-iris .t-ContentBlock-header {
-    border-block-end: 2px solid var(--app-text-emphasized);
+    border-block-end: 1px solid var(--app-color-primary);
 }
 
 /* offset-shadow: print-like registration gives white cards a tactile edge on warm paper. */

@@ -316,16 +316,7 @@ html.app-theme-estate-slate {
 }
 /* @adapter-end light/shell#1 */
 
-/* identity: champagne section markers and rail selection */
-.app-theme-estate-slate .apex-theme-iris .t-Region-header::before {
-    content: "";
-    display: inline-block;
-    inline-size: .25rem;
-    block-size: 1.25rem;
-    margin-inline-end: var(--app-space-2);
-    background: var(--app-color-primary);
-    vertical-align: middle;
-}
+/* Amber rail selection identifies the active navigation item. */
 .app-theme-estate-slate .apex-theme-iris .t-TreeNav .a-TreeView-row.is-current--top {
     border-inline-start: 3px solid var(--app-color-primary);
     background: var(--app-surface-selected);
@@ -346,6 +337,11 @@ html.app-theme-estate-slate {
     --ut-region-body-padding-y: var(--app-space-4);
 }
 /* @adapter-end light/regions#1 */
+
+/* Slate section markers use full-width title bands above the white working surfaces. */
+.app-theme-estate-slate .apex-theme-iris .t-Region:not(.t-Region--noUI) {
+    --ut-region-header-background-color: var(--app-surface-subtle);
+}
 
 /* identity: metric-strip regions create a formal property-operation hierarchy */
 .app-theme-estate-slate .apex-theme-iris .t-MetricCard,
@@ -597,6 +593,16 @@ html.app-theme-estate-slate {
     font-variant-numeric: tabular-nums;
 }
 /* @adapter-end light/reports#1 */
+
+/* Slate toolbar bands group native controls with the column headers above white data rows. */
+.app-theme-estate-slate .apex-theme-iris .a-IRR,
+.app-theme-estate-slate .apex-theme-iris .a-IG {
+    --a-toolbar-background-color: var(--app-surface-subtle);
+}
+
+.app-theme-estate-slate .apex-theme-iris .a-IRR-toolbar {
+    background-color: var(--app-surface-subtle);
+}
 
 /* identity: ruled data rows */
 .app-theme-estate-slate .apex-theme-iris .a-IRR-table tr,

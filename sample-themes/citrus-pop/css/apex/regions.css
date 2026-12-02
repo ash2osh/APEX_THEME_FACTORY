@@ -19,6 +19,11 @@
 }
 /* @adapter-end light/regions#1 */
 
+/* Aqua region-title bands carry the playful surface structure without changing region bodies. */
+.app-theme-citrus-pop .apex-theme-iris .t-Region:not(.t-Region--noUI) {
+    --ut-region-header-background-color: var(--app-surface-subtle);
+}
+
 /* @adapter light/regions#2 prefix=cit - generated from theme-templates/adapters/light/regions.css.tmpl; edit there, then run scripts/theme.sh adapters */
 .app-theme-citrus-pop .apex-theme-iris .t-Region-header {
     font-size: var(--app-text-md);

@@ -72,3 +72,13 @@
     font-variant-numeric: tabular-nums;
 }
 /* @adapter-end light/reports#1 */
+
+/* Aqua toolbar bands group native controls above the white data rows. */
+.app-theme-citrus-pop .apex-theme-iris .a-IRR,
+.app-theme-citrus-pop .apex-theme-iris .a-IG {
+    --a-toolbar-background-color: var(--app-surface-subtle);
+}
+
+.app-theme-citrus-pop .apex-theme-iris .a-IRR-toolbar {
+    background-color: var(--app-surface-subtle);
+}

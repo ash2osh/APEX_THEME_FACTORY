@@ -180,6 +180,12 @@
 }
 /* @adapter-end dark/reports#1 */
 
+/* hard-grid: graphite column dividers keep dense grid values aligned at a glance. */
+.app-theme-carbon-volt .apex-theme-iris .a-GV-header,
+.app-theme-carbon-volt .apex-theme-iris .a-GV-cell {
+    border-inline-end: 1px solid var(--app-border-color);
+}
+
 /* telemetry-rail: data headers read as a compact cyan instrumentation strip. */
 .app-theme-carbon-volt .apex-theme-iris .a-GV-header,
 .app-theme-carbon-volt .apex-theme-iris .a-IRR-header,

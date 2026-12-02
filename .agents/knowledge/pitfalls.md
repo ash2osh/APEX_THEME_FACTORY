@@ -51,6 +51,8 @@ work; read a layer file when one of its headings touches the task.
 - **§3.8** APEXLang comment lines never come back from `apex export`
 - **§3.9** Lists are exported into one `shared-components/lists.apx`
 - **§3.10** Translations and `apex import`: two methods, two versions
+- **§3.11** APEX 26.2 import dropped two region landmark labels
+- **§3.12** A single-file component import can leave the old static URL cached
 
 ## 4. Tooling (Chrome DevTools MCP, SQLcl) — [pitfalls/4-tooling.md](pitfalls/4-tooling.md)
 - **§4.1** Shared browser state

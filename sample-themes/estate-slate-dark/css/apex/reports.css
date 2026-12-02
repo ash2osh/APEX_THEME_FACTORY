@@ -132,8 +132,13 @@
 }
 
 /* IRR toolbar and search */
+.app-theme-estate-slate-dark .apex-theme-iris .a-IRR,
+.app-theme-estate-slate-dark .apex-theme-iris .a-IG {
+    --a-toolbar-background-color: var(--app-surface-chrome);
+}
+
 .app-theme-estate-slate-dark .apex-theme-iris .a-IRR-toolbar {
-    background-color: var(--app-surface-card);
+    background-color: var(--app-surface-chrome);
     border-bottom: 1px solid var(--app-border-color);
 }
 

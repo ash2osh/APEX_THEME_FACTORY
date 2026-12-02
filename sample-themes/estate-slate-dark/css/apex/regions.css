@@ -23,6 +23,10 @@
     letter-spacing: -0.01em;
 }
 
+.app-theme-estate-slate-dark .apex-theme-iris .t-Region:not(.t-Region--noUI) {
+    --ut-region-header-background-color: var(--app-surface-subtle);
+}
+
 .app-theme-estate-slate-dark .apex-theme-iris .t-Region-headerIcon {
     color: var(--app-color-primary);
 }

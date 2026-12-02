@@ -156,31 +156,20 @@
 }
 /* @adapter-end dark/regions#1 */
 
-/* layered-surface: aubergine cards drift above the canvas instead of sharing a flat plane. */
-.app-theme-velvet-signal .apex-theme-iris .t-Region,
+/* layered-surface: solid aubergine frames native regions with chrome. */
+.app-theme-velvet-signal .apex-theme-iris .t-Region:where(:not(.t-Region--noUI)) {
+    --ut-region-background-color: var(--app-surface-card);
+    --ut-region-box-shadow: var(--app-shadow-md);
+}
+
 .app-theme-velvet-signal .apex-theme-iris .t-Cards .t-Card-wrap {
-    background: linear-gradient(135deg, var(--app-surface-card), var(--app-surface-subtle));
+    background-color: var(--app-surface-card);
     box-shadow: var(--app-shadow-md);
 }
 
-/* signal-glow: fuchsia top signal cleanly inset, preventing corner miter distortion */
-.app-theme-velvet-signal .apex-theme-iris .t-Region {
-    position: relative;
-    overflow: hidden;
-}
-
-.app-theme-velvet-signal .apex-theme-iris .t-Region::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 2px;
-    background: var(--vs-magenta);
-    border-start-start-radius: inherit;
-    border-start-end-radius: inherit;
-    z-index: 1;
-    pointer-events: none;
+.app-theme-velvet-signal .apex-theme-iris .t-Region:where(:not(.t-Region--noUI)) > .t-Region-header {
+    --ut-region-header-background-color: var(--app-surface-subtle);
+    --ut-region-header-border-color: var(--app-border-color);
 }
 
 .app-theme-velvet-signal .apex-theme-iris .t-Region-header {

@@ -90,3 +90,20 @@ Part of the [pitfalls index](../pitfalls.md); entry numbers are stable and cited
 - **Other effects of an import, measured on 26.2:** private saved reports and ACL role assignments survive with the
   same IDs, and every session of the app ends. `-expsavedreports`, `-exppubreports` and `-expaclassignments` add nothing
   to an APEXLang export, so a backup can't hold those.
+
+### 3.11 APEX 26.2 import dropped two region landmark labels
+
+On app 102 with SQLcl 26.3.1 and APEX 26.2.0, a successful APEXLang round trip dropped
+`Demo Region Items` on p1601 and `Demo Tab List` on p1907. Both labels were present in the
+pre-import export. The post-import export and `APEX_APPLICATION_PAGE_REGIONS.LANDMARK_LABEL`
+confirmed the loss. A split SQL component reimport with the original labels also left those
+fields empty. Check landmark labels in the export diff after importing this app.
+
+### 3.12 A single-file component import can leave the old static URL cached
+
+On app 102, replacing the Linen stylesheet inside an APEX component-import context updated
+the database bytes and left `APEX_APPLICATIONS.FILES_VERSION` unchanged. ORDS still served
+the same versioned URL with an `immutable` cache directive, so Firefox kept its cached stylesheet.
+The static-file update outside the import context advanced that version and Firefox loaded the
+new CSS on a normal reload. For a file-only deployment, check both the new static URL and the
+browser's computed style.

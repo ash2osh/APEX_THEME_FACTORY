@@ -64,13 +64,17 @@
 }
 /* @adapter-end dark/forms#1 */
 
+html.app-theme-coin-cavern {
+  --coin-control-edge: color-mix(in srgb, var(--coin-brick-bevel) 67%, var(--app-text-secondary) 33%);
+}
+
 html.app-theme-coin-cavern .apex-item-text,
 html.app-theme-coin-cavern .apex-item-select,
 html.app-theme-coin-cavern .apex-item-textarea {
   min-height: calc(var(--app-control-h) * var(--app-density-scale));
   background-color: var(--app-surface-input);
   color: var(--app-text-primary);
-  border: var(--app-border-width) solid var(--app-border-color);
+  border: var(--app-border-width) solid var(--coin-control-edge);
   border-radius: var(--app-radius-sm);
   font-family: var(--app-font-family-body);
 }

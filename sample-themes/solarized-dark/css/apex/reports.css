@@ -180,3 +180,10 @@
     font-variant-numeric: tabular-nums;
 }
 /* @adapter-end dark/reports#1 */
+
+/* terminal-pane: separate report controls from the data plane with a deeper surface and cyan rule. */
+.app-theme-solarized-dark .apex-theme-iris .a-IRR-toolbar,
+.app-theme-solarized-dark .apex-theme-iris .a-IG-header {
+    background-color: var(--app-surface-subtle);
+    border-block-start: 1px solid var(--sol-cyan);
+}

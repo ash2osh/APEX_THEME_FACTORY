@@ -70,6 +70,16 @@
 }
 /* @adapter-end light/reports#1 */
 
+/* Slate toolbar bands group native controls with the column headers above white data rows. */
+.app-theme-estate-slate .apex-theme-iris .a-IRR,
+.app-theme-estate-slate .apex-theme-iris .a-IG {
+    --a-toolbar-background-color: var(--app-surface-subtle);
+}
+
+.app-theme-estate-slate .apex-theme-iris .a-IRR-toolbar {
+    background-color: var(--app-surface-subtle);
+}
+
 /* identity: ruled data rows */
 .app-theme-estate-slate .apex-theme-iris .a-IRR-table tr,
 .app-theme-estate-slate .apex-theme-iris .a-GV-table tr { border-block-end: 1px solid var(--app-border-color); }

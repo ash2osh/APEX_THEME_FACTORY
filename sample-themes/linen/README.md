@@ -23,10 +23,10 @@ css/theme.css            entry, loaded by static-files/css/app.css (@themes bloc
 css/tokens.css           token deltas over the shared foundation, scoped to html.app-theme-linen
 css/apex/
   shell.css              header (white, no accent strip) · side nav (white, Style B pill, teal-on-shade current) · title bar · hero
-  regions.css            regions/cards 8px + hairline + no shadow · 14px/600 titles · content-block scale 24/20/17 · breadcrumb title
+  regions.css            8px regions and cards · quiet header bands · ruled section headings · compact breadcrumb title
   buttons.css            36px / 13px-500 / 6px · default white+hairline · hot + button-group teal · :focus-visible ring
-  forms.css              6px inputs · teal focus halo · 13px/500 muted stacked labels
-  reports.css            IRR / IG / classic: subtle 40px header 13px/600 · 40px rows · horizontal hairlines · tabular numerals
+  forms.css              6px inputs · visible focus ring · 13px semibold stacked and inline labels
+  reports.css            teal-tinted IR and IG toolbars · compact rows · horizontal hairlines · tabular numerals
   dialogs.css            12px radius · single soft shadow · hairline title bar · menus
   misc.css               alert/badge/component shadows off · badge radius
 preview/                 captures

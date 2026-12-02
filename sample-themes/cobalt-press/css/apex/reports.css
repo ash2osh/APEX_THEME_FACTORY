@@ -1,6 +1,6 @@
-/* identity: editorial rules and vermilion annotation rows */
+/* Editorial table rhythm: cobalt headers over quiet paper-toned row rules. */
 .app-theme-cobalt-press .apex-theme-iris .a-IRR-table tr,
-.app-theme-cobalt-press .apex-theme-iris .a-GV-table tr { border-block-end: 2px solid var(--app-border-color); }
+.app-theme-cobalt-press .apex-theme-iris .a-GV-table tr { border-block-end: 1px solid var(--app-border-color); }
 /* @adapter light/reports#1 prefix=cp - generated from theme-templates/adapters/light/reports.css.tmpl; edit there, then run scripts/theme.sh adapters */
 /* Reports — Interactive Report (a-IRR), Interactive Grid (a-IG / a-GV), classic report (t-Report).
    Scoped to .app-theme-cobalt-press .apex-theme-iris. */
@@ -76,5 +76,10 @@
 .app-theme-cobalt-press .apex-theme-iris .a-GV-header,
 .app-theme-cobalt-press .apex-theme-iris .a-IRR-header,
 .app-theme-cobalt-press .apex-theme-iris .t-Report-colHead {
-    border-block-end: 2px solid var(--app-text-emphasized);
+    border-block-end: 2px solid var(--app-color-primary);
+}
+
+/* The report controls sit on the warm page stock; their white inputs stay distinct and readable. */
+.app-theme-cobalt-press .apex-theme-iris .a-IRR-toolbar {
+    background-color: var(--app-surface-page);
 }

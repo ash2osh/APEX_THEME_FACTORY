@@ -88,10 +88,10 @@ skill names below. They are available to contributors from the checkout and are 
 | [Taste Skill](https://github.com/Leonxlnx/taste-skill) (`$design-taste-frontend`) | Review spacing, alignment, and mobile overflow on existing APEX pages. |
 | [Impeccable](https://github.com/pbakaus/impeccable) (`$impeccable`) | Use `critique`, `typeset`, or `polish` to refine an existing APEX surface. |
 
-For a first Plus variant, start with Linen on Theme Lab (page 406). Use Hallmark to choose a visual direction,
-Impeccable to critique the hierarchy, and Taste Skill to review alignment and responsive behavior. Keep the changes
-in theme-scoped CSS on Universal Theme 42 / Iris, and compare the base and Plus views through the project Firefox
-daemon. See the [design-to-APEX workflow](.agents/skills/design-to-apex/SKILL.md) and
+For an in-place theme revision, start with **Linen** on Theme Lab (page 406) and a full Interactive Report
+(page 1402). Use Hallmark to choose a visual direction, Impeccable to critique the hierarchy, and Taste Skill to
+review alignment and responsive behavior. Compare the before and after views through the project Firefox daemon. See the
+[design-to-APEX workflow](.agents/skills/design-to-apex/SKILL.md) and
 [pinned upstream revisions](.agents/README.md#vendored-design-skills).
 
 ## How it was tested

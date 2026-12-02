@@ -175,7 +175,7 @@ html.app-theme-linen {
    Scoped token overrides (see shell.css for the technique). Hooks verified on p1201 / p500,
    26.1.4 / Iris — .agents/knowledge/ut-dom-regions.md. */
 
-/* ---- Standard region: flat white card, 8px radius, hairline, no shadow --------------------- */
+/* ---- Standard region: white body with a quiet header band --------------------------------- */
 .app-theme-linen .apex-theme-iris .t-Region {
     --ut-region-border-radius: var(--app-radius-md);
     --ut-region-box-shadow: none;
@@ -185,6 +185,9 @@ html.app-theme-linen {
     --ut-region-header-padding-x: 1rem;     /* 16 */
     --ut-region-body-padding-x: 1rem;
     --ut-region-body-padding-y: 1rem;
+}
+.app-theme-linen .apex-theme-iris .t-Region:not(.t-Region--noUI, .t-Region--hideHeader) {
+    --ut-region-header-background-color: var(--app-surface-subtle);
 }
 .app-theme-linen .apex-theme-iris .t-Region-header {
     font-size: var(--app-text-md);
@@ -219,6 +222,11 @@ html.app-theme-linen {
 .app-theme-linen .apex-theme-iris .t-ContentBlock--h1 { --ut-content-block-header-font-size: var(--app-text-2xl); }
 .app-theme-linen .apex-theme-iris .t-ContentBlock--h2 { --ut-content-block-header-font-size: var(--app-text-xl); }
 .app-theme-linen .apex-theme-iris .t-ContentBlock--h3 { --ut-content-block-header-font-size: var(--app-text-lg); }
+
+.app-theme-linen .apex-theme-iris .t-ContentBlock--h2 .t-ContentBlock-title {
+    border-inline-start: 2px solid var(--app-color-primary);
+    padding-inline-start: var(--app-space-2);
+}
 
 /* Headings: avoid single-word last lines */
 .app-theme-linen .apex-theme-iris .t-ContentBlock-title,
@@ -284,6 +292,7 @@ html.app-theme-linen {
     --a-button-active-text-color: var(--ut-palette-primary-contrast);
     --a-button-focus-background-color: var(--ut-palette-primary-alt);
     --a-button-focus-text-color: var(--ut-palette-primary-contrast);
+    --a-button-shadow: var(--app-shadow-sm);
     --a-button-font-weight: var(--app-font-weight-semibold);
 }
 
@@ -324,24 +333,22 @@ html.app-theme-linen {
     --a-field-input-focus-border-color: var(--app-color-primary);
 }
 
-/* Stacked / inline labels: 13px, medium, muted */
+/* Stacked and inline labels stay distinct from values and help text. */
 .app-theme-linen .apex-theme-iris .t-Form-fieldContainer:not(.t-Form-fieldContainer--floatingLabel) .t-Form-label {
     font-size: var(--app-text-sm);
-    font-weight: var(--app-font-weight-medium);
-    color: var(--app-text-secondary);
+    font-weight: var(--app-font-weight-semibold);
+    color: var(--app-text-primary);
 }
 
-/* Focus ring (soft teal halo) on the native item types */
+/* Use the same visible focus ring as buttons on the native item types. */
 .app-theme-linen .apex-theme-iris .apex-item-text:focus-visible,
 .app-theme-linen .apex-theme-iris .apex-item-textarea:focus-visible,
 .app-theme-linen .apex-theme-iris .apex-item-select:focus-visible,
 .app-theme-linen .apex-theme-iris .apex-item-group--rc input:focus-visible + label {
-    box-shadow: 0 0 0 3px var(--app-accent-shade);
+    box-shadow: var(--app-focus-ring);
     outline: none;
 }
 
-/* identity: editorial forms use generous line rhythm and quiet fields */
-.app-theme-linen .apex-theme-iris .t-Form-label { letter-spacing: .025em; }
 .app-theme-linen .apex-theme-iris .apex-item-text,
 .app-theme-linen .apex-theme-iris .apex-item-select,
 .app-theme-linen .apex-theme-iris .apex-item-textarea { border-block-end-width: 1px; }
@@ -388,6 +395,13 @@ html.app-theme-linen {
     --a-gv-border-radius: var(--app-radius-md);
 }
 
+/* Set the controls apart from the white data surface without changing the native toolbar layout. */
+.app-theme-linen .apex-theme-iris .a-IRR-toolbar,
+.app-theme-linen .apex-theme-iris .a-IG-toolbar {
+    background-color: var(--app-accent-shade);
+    border-block-end-color: var(--app-color-primary);
+}
+
 /* Horizontal rules only (Core's border-width is one value for all four sides) */
 .app-theme-linen .apex-theme-iris .a-IRR-table td,
 .app-theme-linen .apex-theme-iris .a-IRR-header,
@@ -415,9 +429,9 @@ html.app-theme-linen {
     font-variant-numeric: tabular-nums;
 }
 
-/* identity: spacious reports with paper-white rows and hairline rules */
+/* Let 40px rows show more records while keeping the native table available for wrapped text. */
 .app-theme-linen .apex-theme-iris .a-IRR-table td,
-.app-theme-linen .apex-theme-iris .a-GV-table td { padding-block: var(--app-space-4); }
+.app-theme-linen .apex-theme-iris .a-GV-table td { padding-block: var(--app-space-2); }
 /* Modal dialogs (jQuery UI dialog chrome in the parent page) and popup menus.
    Atoms --jui-dialog-* / --a-menu-* are declared on :root by Core/Iris → override on body.
    Verified on p1910 (Page Dialog → Auto Sizing Modal Dialog), 26.1.4 / Iris —

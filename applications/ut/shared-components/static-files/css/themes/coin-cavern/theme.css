@@ -980,13 +980,17 @@ html.app-theme-coin-cavern .t-Button--simple:hover {
 }
 /* @adapter-end dark/forms#1 */
 
+html.app-theme-coin-cavern {
+  --coin-control-edge: color-mix(in srgb, var(--coin-brick-bevel) 67%, var(--app-text-secondary) 33%);
+}
+
 html.app-theme-coin-cavern .apex-item-text,
 html.app-theme-coin-cavern .apex-item-select,
 html.app-theme-coin-cavern .apex-item-textarea {
   min-height: calc(var(--app-control-h) * var(--app-density-scale));
   background-color: var(--app-surface-input);
   color: var(--app-text-primary);
-  border: var(--app-border-width) solid var(--app-border-color);
+  border: var(--app-border-width) solid var(--coin-control-edge);
   border-radius: var(--app-radius-sm);
   font-family: var(--app-font-family-body);
 }
@@ -1188,6 +1192,11 @@ html.app-theme-coin-cavern .apex-item-radio {
 }
 /* @adapter-end dark/reports#1 */
 
+/* Keep report controls readable without using the primary pipe green for every resting edge. */
+.app-theme-coin-cavern .apex-theme-iris {
+    --a-report-controls-input-border-color: var(--coin-control-edge);
+}
+
 /* 8-bit arcade grid customizations */
 .app-theme-coin-cavern .apex-theme-iris .a-IRR,
 .app-theme-coin-cavern .apex-theme-iris .a-IG {
@@ -1199,16 +1208,20 @@ html.app-theme-coin-cavern .apex-item-radio {
 .app-theme-coin-cavern .apex-theme-iris .a-IRR-header,
 .app-theme-coin-cavern .apex-theme-iris .a-GV-header {
   font-family: var(--app-font-family-heading);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
 }
 
 .app-theme-coin-cavern .apex-theme-iris .u-Report th.u-Report-header {
   background-color: var(--app-surface-chrome);
   color: var(--app-text-emphasized);
   font-family: var(--app-font-family-heading);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.app-theme-coin-cavern .apex-theme-iris .a-IRR-search-field:not(:focus-within) {
+  border-color: var(--coin-control-edge);
 }
 /* Coin Cavern — 8-bit arcade dialogue box frames */
 

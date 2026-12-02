@@ -505,6 +505,10 @@ html.app-theme-estate-slate-dark {
     letter-spacing: -0.01em;
 }
 
+.app-theme-estate-slate-dark .apex-theme-iris .t-Region:not(.t-Region--noUI) {
+    --ut-region-header-background-color: var(--app-surface-subtle);
+}
+
 .app-theme-estate-slate-dark .apex-theme-iris .t-Region-headerIcon {
     color: var(--app-color-primary);
 }
@@ -902,8 +906,13 @@ html.app-theme-estate-slate-dark {
 }
 
 /* IRR toolbar and search */
+.app-theme-estate-slate-dark .apex-theme-iris .a-IRR,
+.app-theme-estate-slate-dark .apex-theme-iris .a-IG {
+    --a-toolbar-background-color: var(--app-surface-chrome);
+}
+
 .app-theme-estate-slate-dark .apex-theme-iris .a-IRR-toolbar {
-    background-color: var(--app-surface-card);
+    background-color: var(--app-surface-chrome);
     border-bottom: 1px solid var(--app-border-color);
 }
 

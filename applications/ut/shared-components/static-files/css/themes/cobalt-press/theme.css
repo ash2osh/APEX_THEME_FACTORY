@@ -388,10 +388,10 @@ html.app-theme-cobalt-press {
 }
 /* @adapter-end light/regions#2 */
 
-/* editorial-rule: mastheads and content cards use decisive ink rules, not soft decoration. */
+/* editorial-rule: a fine cobalt rule gives section headings a clear place on the paper surface. */
 .app-theme-cobalt-press .apex-theme-iris .t-Region-header,
 .app-theme-cobalt-press .apex-theme-iris .t-ContentBlock-header {
-    border-block-end: 2px solid var(--app-text-emphasized);
+    border-block-end: 1px solid var(--app-color-primary);
 }
 
 /* offset-shadow: print-like registration gives white cards a tactile edge on warm paper. */
@@ -511,9 +511,9 @@ html.app-theme-cobalt-press {
     outline: none;
 }
 /* @adapter-end light/forms#1 */
-/* identity: editorial rules and vermilion annotation rows */
+/* Editorial table rhythm: cobalt headers over quiet paper-toned row rules. */
 .app-theme-cobalt-press .apex-theme-iris .a-IRR-table tr,
-.app-theme-cobalt-press .apex-theme-iris .a-GV-table tr { border-block-end: 2px solid var(--app-border-color); }
+.app-theme-cobalt-press .apex-theme-iris .a-GV-table tr { border-block-end: 1px solid var(--app-border-color); }
 /* @adapter light/reports#1 prefix=cp - generated from theme-templates/adapters/light/reports.css.tmpl; edit there, then run scripts/theme.sh adapters */
 /* Reports — Interactive Report (a-IRR), Interactive Grid (a-IG / a-GV), classic report (t-Report).
    Scoped to .app-theme-cobalt-press .apex-theme-iris. */
@@ -589,7 +589,12 @@ html.app-theme-cobalt-press {
 .app-theme-cobalt-press .apex-theme-iris .a-GV-header,
 .app-theme-cobalt-press .apex-theme-iris .a-IRR-header,
 .app-theme-cobalt-press .apex-theme-iris .t-Report-colHead {
-    border-block-end: 2px solid var(--app-text-emphasized);
+    border-block-end: 2px solid var(--app-color-primary);
+}
+
+/* The report controls sit on the warm page stock; their white inputs stay distinct and readable. */
+.app-theme-cobalt-press .apex-theme-iris .a-IRR-toolbar {
+    background-color: var(--app-surface-page);
 }
 /* identity: offset shadows make dialogs feel like stacked sheets */
 .app-theme-cobalt-press .apex-theme-iris .ui-dialog { box-shadow: var(--app-shadow-dialog); }

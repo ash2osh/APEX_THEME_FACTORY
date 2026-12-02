@@ -2,7 +2,7 @@
    Scoped token overrides (see shell.css for the technique). Hooks verified on p1201 / p500,
    26.1.4 / Iris — .agents/knowledge/ut-dom-regions.md. */
 
-/* ---- Standard region: flat white card, 8px radius, hairline, no shadow --------------------- */
+/* ---- Standard region: white body with a quiet header band --------------------------------- */
 .app-theme-linen .apex-theme-iris .t-Region {
     --ut-region-border-radius: var(--app-radius-md);
     --ut-region-box-shadow: none;
@@ -12,6 +12,9 @@
     --ut-region-header-padding-x: 1rem;     /* 16 */
     --ut-region-body-padding-x: 1rem;
     --ut-region-body-padding-y: 1rem;
+}
+.app-theme-linen .apex-theme-iris .t-Region:not(.t-Region--noUI, .t-Region--hideHeader) {
+    --ut-region-header-background-color: var(--app-surface-subtle);
 }
 .app-theme-linen .apex-theme-iris .t-Region-header {
     font-size: var(--app-text-md);
@@ -46,6 +49,11 @@
 .app-theme-linen .apex-theme-iris .t-ContentBlock--h1 { --ut-content-block-header-font-size: var(--app-text-2xl); }
 .app-theme-linen .apex-theme-iris .t-ContentBlock--h2 { --ut-content-block-header-font-size: var(--app-text-xl); }
 .app-theme-linen .apex-theme-iris .t-ContentBlock--h3 { --ut-content-block-header-font-size: var(--app-text-lg); }
+
+.app-theme-linen .apex-theme-iris .t-ContentBlock--h2 .t-ContentBlock-title {
+    border-inline-start: 2px solid var(--app-color-primary);
+    padding-inline-start: var(--app-space-2);
+}
 
 /* Headings: avoid single-word last lines */
 .app-theme-linen .apex-theme-iris .t-ContentBlock-title,

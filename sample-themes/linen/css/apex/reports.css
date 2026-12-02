@@ -41,6 +41,13 @@
     --a-gv-border-radius: var(--app-radius-md);
 }
 
+/* Set the controls apart from the white data surface without changing the native toolbar layout. */
+.app-theme-linen .apex-theme-iris .a-IRR-toolbar,
+.app-theme-linen .apex-theme-iris .a-IG-toolbar {
+    background-color: var(--app-accent-shade);
+    border-block-end-color: var(--app-color-primary);
+}
+
 /* Horizontal rules only (Core's border-width is one value for all four sides) */
 .app-theme-linen .apex-theme-iris .a-IRR-table td,
 .app-theme-linen .apex-theme-iris .a-IRR-header,
@@ -68,6 +75,6 @@
     font-variant-numeric: tabular-nums;
 }
 
-/* identity: spacious reports with paper-white rows and hairline rules */
+/* Let 40px rows show more records while keeping the native table available for wrapped text. */
 .app-theme-linen .apex-theme-iris .a-IRR-table td,
-.app-theme-linen .apex-theme-iris .a-GV-table td { padding-block: var(--app-space-4); }
+.app-theme-linen .apex-theme-iris .a-GV-table td { padding-block: var(--app-space-2); }

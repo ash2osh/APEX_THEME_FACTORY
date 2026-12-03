@@ -480,6 +480,13 @@ html.app-theme-estate-slate-dark {
     border-top-color: var(--app-border-color);
     color: var(--app-text-secondary);
 }
+
+/* Architectural diamond grid on the Iris page canvas. */
+html.app-theme-estate-slate-dark body.apex-theme-iris .t-Body {
+    --estate-dark-canvas-ink: color-mix(in srgb, var(--app-color-primary) 6%, transparent);
+    background-image: repeating-linear-gradient(45deg, var(--estate-dark-canvas-ink) 0 1px, transparent 1px 28px),
+        repeating-linear-gradient(135deg, var(--estate-dark-canvas-ink) 0 1px, transparent 1px 28px);
+}
 /* identity: layered monitor panels and inset map-frame surfaces */
 .app-theme-estate-slate-dark .apex-theme-iris .t-Region,
 .app-theme-estate-slate-dark .apex-theme-iris .t-CardsRegion { box-shadow: var(--app-shadow-md); border-radius: var(--app-radius-sm); }
@@ -1379,4 +1386,9 @@ html.app-theme-estate-slate-dark {
 html.app-theme-estate-slate-dark {
   --app-font-family-body: "ThemeFactory-estate-slate-dark-body", system-ui, BlinkMacSystemFont, Segoe UI, sans-serif;
   --a-base-font-family: var(--app-font-family-body);
+}
+
+html.app-theme-estate-slate-dark body.apex-theme-iris .app-theme-artwork::after {
+    content: "";
+    background-image: url("./artwork/hero.jpg");
 }

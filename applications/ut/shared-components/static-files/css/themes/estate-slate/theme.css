@@ -321,6 +321,12 @@ html.app-theme-estate-slate {
     border-inline-start: 3px solid var(--app-color-primary);
     background: var(--app-surface-selected);
 }
+
+/* Stone hatch on the Iris page canvas. */
+html.app-theme-estate-slate body.apex-theme-iris .t-Body {
+    --estate-canvas-ink: color-mix(in srgb, var(--app-color-primary) 5%, transparent);
+    background-image: repeating-linear-gradient(135deg, var(--estate-canvas-ink) 0 1px, transparent 1px 14px);
+}
 /* @adapter light/regions#1 prefix=est - generated from theme-templates/adapters/light/regions.css.tmpl; edit there, then run scripts/theme.sh adapters */
 /* Regions, cards, content blocks, breadcrumb title.
    Scoped to .app-theme-estate-slate .apex-theme-iris. */
@@ -784,4 +790,9 @@ html.app-theme-estate-slate {
 html.app-theme-estate-slate {
   --app-font-family-body: "ThemeFactory-estate-slate-body", system-ui, BlinkMacSystemFont, Segoe UI, sans-serif;
   --a-base-font-family: var(--app-font-family-body);
+}
+
+html.app-theme-estate-slate body.apex-theme-iris .app-theme-artwork::after {
+    content: "";
+    background-image: url("./artwork/hero.jpg");
 }

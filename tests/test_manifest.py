@@ -29,6 +29,25 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual(manifest.class_name, "app-theme-valid-basic")
         self.assertEqual(manifest.font_asset_files(), ())
 
+    def test_hero_artwork_is_optional_and_must_be_a_local_file(self):
+        fixture = Path("tests/fixtures/packages/valid-basic/theme.json")
+        raw = json.loads(fixture.read_text(encoding="utf-8"))
+        root = self.write_package(raw)
+        self.assertIsNone(load_manifest(root / "theme.json", root).hero_artwork)
+
+        raw["assets"]["heroArtwork"] = "../hero.jpg"
+        root = self.write_package(raw)
+        with self.assertRaisesRegex(PackageError, "artwork/hero.jpg"):
+            load_manifest(root / "theme.json", root)
+
+        raw["assets"]["heroArtwork"] = "artwork/hero.jpg"
+        root = self.write_package(raw)
+        with self.assertRaisesRegex(PackageError, "artwork/hero.jpg"):
+            load_manifest(root / "theme.json", root)
+
+        root = self.write_package(raw, {"artwork/hero.jpg": b"artwork"})
+        self.assertEqual(load_manifest(root / "theme.json", root).hero_artwork, Path("artwork/hero.jpg"))
+
     def test_optional_direction_is_preserved_and_must_be_non_empty(self):
         fixture = Path("tests/fixtures/packages/valid-basic/theme.json")
         raw = json.loads(fixture.read_text(encoding="utf-8"))

@@ -320,6 +320,13 @@ html.app-theme-citrus-pop {
     font-size: 1.5rem;
 }
 /* @adapter-end light/shell#1 */
+
+/* Citrus bubbles on the Iris page canvas. */
+html.app-theme-citrus-pop body.apex-theme-iris .t-Body {
+    --citrus-canvas-ink: color-mix(in srgb, var(--app-color-primary) 7%, transparent);
+    background-image: radial-gradient(circle, transparent 4px, var(--citrus-canvas-ink) 4.5px 5.5px, transparent 6px);
+    background-size: 32px 32px;
+}
 /* identity: buoyant card lift with generous playful spacing */
 .app-theme-citrus-pop .apex-theme-iris .t-Region,
 .app-theme-citrus-pop .apex-theme-iris .t-CardsRegion { border-radius: var(--app-radius-lg); transition: transform var(--app-motion-duration) ease, box-shadow var(--app-motion-duration) ease; }
@@ -806,4 +813,9 @@ html.app-theme-citrus-pop {
 html.app-theme-citrus-pop {
   --app-font-family-body: "ThemeFactory-citrus-pop-body", system-ui, BlinkMacSystemFont, Segoe UI, sans-serif;
   --a-base-font-family: var(--app-font-family-body);
+}
+
+html.app-theme-citrus-pop body.apex-theme-iris .app-theme-artwork::after {
+    content: "";
+    background-image: url("./artwork/hero.jpg");
 }

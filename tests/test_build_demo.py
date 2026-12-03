@@ -5,7 +5,7 @@ import unittest
 import zipfile
 
 from lib.theme_factory.errors import PackageError
-from tools.build_demo import DEMO_ALIAS, build, demo_application, demo_lists
+from tools.build_demo import DEMO_ALIAS, build, demo_application, demo_lists, main
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -39,6 +39,17 @@ class BuildDemoTests(unittest.TestCase):
         self.assertNotIn("entry theme-factory-lifecycle", lists)
         self.assertIn("'Theme' label", lists, "the theme switcher stays")
         self.assertEqual(source, (ROOT / "applications/ut/application.apx").read_text(encoding="utf-8"))
+
+    def test_cli_keeps_hosted_app_id_out_of_portable_demo(self):
+        source_deployment = ROOT / "applications/ut/deployments/default.json"
+        with tempfile.TemporaryDirectory() as tmp:
+            for flags, expected_id in (([], None), (["--app-id", "94659"], 94659)):
+                with self.subTest(flags=flags):
+                    self.assertEqual(main(["--output-dir", tmp, *flags]), 0)
+                    with zipfile.ZipFile(Path(tmp) / "theme-factory-demo.zip") as archive:
+                        deployment = json.loads(archive.read("deployments/default.json"))
+                    self.assertEqual(deployment["app"].get("id"), expected_id)
+        self.assertEqual(json.loads(source_deployment.read_text())["app"]["id"], 102)
 
     def test_an_unexpected_source_fails_instead_of_shipping_unchanged(self):
         with self.assertRaises(PackageError):

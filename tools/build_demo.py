@@ -109,7 +109,7 @@ def demo_gallery(text: str) -> str:
 
 
 def demo_deployment(text: str, app_id: int | None = None) -> str:
-    """Without a fixed ID, an import can't replace whatever app already uses it (102 is the source's own ID)."""
+    """Use an explicit target for hosted deployments or let a portable import assign an ID."""
     settings = json.loads(text)
     if app_id is not None:
         settings["app"]["id"] = app_id
@@ -182,8 +182,10 @@ def build(output_dir: Path, repo_root: Path = ROOT, salt: str | None = None, app
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--output-dir", type=Path, default=ROOT / "dist/demo")
-    parser.add_argument("--app-id", type=int, default=94659, help="Application ID to embed in deployment settings")
+    parser.add_argument("--app-id", type=int, help="Embed a target application ID (default: no fixed ID)")
     args = parser.parse_args(argv)
+    if args.app_id is not None and args.app_id <= 0:
+        parser.error("--app-id must be a positive integer")
     try:
         path = build(args.output_dir, app_id=args.app_id)
     except PackageError as exc:

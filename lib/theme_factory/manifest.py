@@ -58,6 +58,7 @@ class ThemeManifest:
     runtime: Path
     cover: Path
     direction: str | None = None
+    hero_artwork: Path | None = None
 
     def font_asset_files(self) -> tuple[Path, ...]:
         font_files = {face.file for role in self.fonts.values() for face in role.faces}
@@ -179,7 +180,7 @@ def load_manifest(path: Path, package_root: Path) -> ThemeManifest:
     if not isinstance(assets, dict):
         raise PackageError("assets must be an object")
     assets_keys = {"stylesheet", "runtime", "cover"}
-    _check_allowed_keys(assets, assets_keys, "assets")
+    _check_allowed_keys(assets, assets_keys | {"heroArtwork"}, "assets")
     for req in assets_keys:
         if req not in assets:
             raise PackageError(f"Missing required property 'assets/{req}'")
@@ -190,6 +191,15 @@ def load_manifest(path: Path, package_root: Path) -> ThemeManifest:
         raise PackageError("assets/runtime must be 'theme-factory-runtime.js'")
     if assets["cover"] != "preview/cover.jpg":
         raise PackageError("assets/cover must be 'preview/cover.jpg'")
+
+    hero_artwork = None
+    if "heroArtwork" in assets:
+        if assets["heroArtwork"] != "artwork/hero.jpg":
+            raise PackageError("assets/heroArtwork must be 'artwork/hero.jpg'")
+        hero_artwork = Path(assets["heroArtwork"])
+        artwork_path = (package_root / hero_artwork).resolve()
+        if not artwork_path.is_relative_to(package_root) or not artwork_path.is_file():
+            raise PackageError("assets/heroArtwork requires a local file at artwork/hero.jpg")
 
     # fonts
     fonts_dict: dict[str, FontRole] = {}
@@ -332,5 +342,6 @@ def load_manifest(path: Path, package_root: Path) -> ThemeManifest:
         stylesheet=Path(assets["stylesheet"]),
         runtime=Path(assets["runtime"]),
         cover=Path(assets["cover"]),
+        hero_artwork=hero_artwork,
         direction=direction.strip() if direction is not None else None,
     )

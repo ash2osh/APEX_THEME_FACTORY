@@ -152,3 +152,10 @@
     font-size: 1.5rem;
 }
 /* @adapter-end light/shell#1 */
+
+/* Citrus bubbles on the Iris page canvas. */
+html.app-theme-citrus-pop body.apex-theme-iris .t-Body {
+    --citrus-canvas-ink: color-mix(in srgb, var(--app-color-primary) 7%, transparent);
+    background-image: radial-gradient(circle, transparent 4px, var(--citrus-canvas-ink) 4.5px 5.5px, transparent 6px);
+    background-size: 32px 32px;
+}

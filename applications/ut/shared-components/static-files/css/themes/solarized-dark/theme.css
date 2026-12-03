@@ -510,6 +510,13 @@ html.app-theme-solarized-dark {
     color: var(--app-text-secondary);
 }
 /* @adapter-end dark/shell#1 */
+
+/* Terminal dot matrix on the Iris page canvas. */
+html.app-theme-solarized-dark body.apex-theme-iris .t-Body {
+    --solarized-canvas-ink: color-mix(in srgb, var(--app-color-primary) 10%, transparent);
+    background-image: radial-gradient(circle, var(--solarized-canvas-ink) 1px, transparent 1.5px);
+    background-size: 16px 16px;
+}
 /* identity: flat pane regions with low-elevation terminal surfaces */
 .app-theme-solarized-dark .apex-theme-iris .t-Region { box-shadow: none; border-radius: var(--app-radius-sm); }
 /* Regions, cards, card regions, wizards, metric cards, content blocks, breadcrumb title.
@@ -1469,4 +1476,9 @@ html.app-theme-solarized-dark .t-HeroRegion-title,
 html.app-theme-solarized-dark .t-Region-title,
 html.app-theme-solarized-dark .t-Breadcrumb-label {
   font-family: var(--app-font-family-heading);
+}
+
+html.app-theme-solarized-dark body.apex-theme-iris .app-theme-artwork::after {
+    content: "";
+    background-image: url("./artwork/hero.jpg");
 }

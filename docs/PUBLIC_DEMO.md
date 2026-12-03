@@ -1,6 +1,6 @@
 # Put the demo online
 
-This guide puts a live demo of all eight themes on public APEX hosting, so people can try them before they install
+This guide puts a live demo of all nine themes on public APEX hosting, so people can try them before they install
 anything. It takes about 30 minutes, most of it waiting for a workspace.
 
 The demo is Oracle's Universal Theme Reference app with all the themes added. Visitors open a gallery of the themes,
@@ -26,7 +26,8 @@ scripts/build-demo.sh
 In Windows PowerShell, run `powershell -ExecutionPolicy Bypass -File .\scripts\build-demo.ps1`.
 
 This writes `dist/demo/theme-factory-demo.zip`. It changes only the copy that goes into the ZIP, and each build gets
-a new session-state protection salt.
+a new session-state protection salt. The ZIP leaves the application ID unset by default.
+To build for the hosted demo’s fixed ID, run `scripts/build-demo.sh --app-id 94659`.
 
 ## Step 2: Get a workspace
 

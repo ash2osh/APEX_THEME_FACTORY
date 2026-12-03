@@ -108,6 +108,10 @@ def plan_install(
     if (package_root / "preview/cover.jpg").exists():
         staged_copies.append((package_root / "preview/cover.jpg", pkg_static_dir / "cover.jpg"))
 
+    if manifest.hero_artwork is not None:
+        artwork = manifest.hero_artwork
+        staged_copies.append((package_root / artwork, pkg_static_dir / artwork))
+
     # Fonts and licenses
     for asset_rel in manifest.font_asset_files():
         src_asset = package_root / asset_rel

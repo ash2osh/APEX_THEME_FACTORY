@@ -161,10 +161,13 @@ class SyncStaticTests(unittest.TestCase):
         sync(self.root)
         linen = self.dst / "css/themes/linen"
         self.assertEqual(sorted(p.relative_to(linen).as_posix() for p in linen.rglob("*") if p.is_file()),
-                         ["cover.jpg", "theme.css", "theme.json"])
+                         ["artwork/hero.jpg", "cover.jpg", "theme.css", "theme.json"])
         css = (linen / "theme.css").read_text(encoding="utf-8")
         self.assertNotIn("@import", css)
         self.assertIn("html.app-theme-linen", css)
+        self.assertIn('url("./artwork/hero.jpg")', css)
+        self.assertEqual((linen / "artwork/hero.jpg").read_bytes(),
+                         (self.root / "sample-themes/linen/artwork/hero.jpg").read_bytes())
 
     def test_previously_synced_module_files_are_pruned(self):
         module = self.dst / "css/themes/linen/apex/shell.css"

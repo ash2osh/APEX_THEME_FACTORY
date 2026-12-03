@@ -5,6 +5,7 @@
                                                           + generated @font-face; 1 request instead of 9)
   sample-themes/<name>/fonts/**/*.woff2     -> …/css/themes/<name>/fonts/  (only when the theme declares fonts)
   sample-themes/<name>/theme.json           -> …/css/themes/<name>/theme.json  (read by the switcher and page 405)
+  sample-themes/<name>/artwork/hero.jpg     -> …/css/themes/<name>/artwork/hero.jpg (optional)
   sample-themes/<name>/preview/cover.jpg    -> …/css/themes/<name>/cover.jpg
 
 Also regenerates the @themes block in static-files/css/app.css and the THEMES allow-list in the two page-0
@@ -23,7 +24,7 @@ import re
 
 from lib.theme_factory.apexlang_parser import find_file_block, remove_file_blocks
 from lib.theme_factory.apexlang_runtime import build_bootstrap_html, script_json
-from lib.theme_factory.css_bundle import flatten_css, render_font_css
+from lib.theme_factory.css_bundle import flatten_css, render_font_css, render_hero_artwork_css
 from lib.theme_factory.manifest import load_manifest
 from lib.theme_factory.static_files import file_block
 
@@ -104,12 +105,17 @@ def _files(root: Path) -> list[Path]:
 
 
 def _theme_files(theme_root: Path, name: str) -> dict[str, bytes]:
-    font_css = render_font_css(load_manifest(theme_root / "theme.json", theme_root)).rstrip("\n")
+    manifest = load_manifest(theme_root / "theme.json", theme_root)
+    font_css = render_font_css(manifest).rstrip("\n")
     wanted: dict[str, bytes] = {}
     css_root = theme_root / "css"
     bundled = flatten_css(css_root / "theme.css", (css_root,)).encode("utf-8")
     if font_css:
         bundled += b"\n" + font_css.encode("utf-8") + b"\n"
+    if manifest.hero_artwork is not None:
+        artwork = manifest.hero_artwork
+        wanted[f"css/themes/{name}/{artwork.as_posix()}"] = (theme_root / artwork).read_bytes()
+        bundled += b"\n" + render_hero_artwork_css(manifest).encode("utf-8")
     wanted[f"css/themes/{name}/theme.css"] = bundled
     if font_css:
         for font in (path for path in _files(theme_root / "fonts") if path.suffix == ".woff2"):

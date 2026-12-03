@@ -138,3 +138,10 @@
     color: var(--app-text-secondary);
 }
 /* @adapter-end dark/shell#1 */
+
+/* Terminal dot matrix on the Iris page canvas. */
+html.app-theme-solarized-dark body.apex-theme-iris .t-Body {
+    --solarized-canvas-ink: color-mix(in srgb, var(--app-color-primary) 10%, transparent);
+    background-image: radial-gradient(circle, var(--solarized-canvas-ink) 1px, transparent 1.5px);
+    background-size: 16px 16px;
+}

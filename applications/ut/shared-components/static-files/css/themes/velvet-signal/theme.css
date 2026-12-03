@@ -498,6 +498,15 @@ html.app-theme-velvet-signal {
     border-radius: var(--app-radius-lg);
     --ut-body-title-box-shadow: var(--app-shadow-sm);
 }
+
+/* Signal waves on the Iris page canvas. */
+html.app-theme-velvet-signal body.apex-theme-iris .t-Body {
+    --velvet-canvas-ink: color-mix(in srgb, var(--app-color-primary) 7%, transparent);
+    background-image: repeating-radial-gradient(ellipse at top right, transparent 0 24px, var(--velvet-canvas-ink) 25px 26px, transparent 27px 29px);
+    background-position: top right;
+    background-repeat: no-repeat;
+    background-size: 100% 26rem;
+}
 /* identity: sculpted layered surface and nested aubergine cards */
 .app-theme-velvet-signal .apex-theme-iris .t-Region,
 .app-theme-velvet-signal .apex-theme-iris .t-CardsRegion { border-radius: var(--app-radius-lg); box-shadow: var(--app-shadow-md); overflow: hidden; }
@@ -1466,4 +1475,9 @@ html.app-theme-velvet-signal {
 html.app-theme-velvet-signal {
   --app-font-family-body: "ThemeFactory-velvet-signal-body", system-ui, BlinkMacSystemFont, Segoe UI, sans-serif;
   --a-base-font-family: var(--app-font-family-body);
+}
+
+html.app-theme-velvet-signal body.apex-theme-iris .app-theme-artwork::after {
+    content: "";
+    background-image: url("./artwork/hero.jpg");
 }

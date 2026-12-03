@@ -8,6 +8,7 @@ import zipfile
 import shutil
 from unittest import mock
 
+from lib.theme_factory.apexlang_patch import apply_patch, plan_install
 from lib.theme_factory.archive import (
     build_package,
     build_package_from_root,
@@ -107,6 +108,17 @@ class ArchiveTests(unittest.TestCase):
                 manifest = verify_package(pkg_root)
                 self.assertEqual(manifest.name, "linen")
                 self.assertEqual(manifest.version, load_manifest(self.repo_root / "sample-themes/linen/theme.json", self.repo_root / "sample-themes/linen").version)
+
+                # Keep the artwork URL valid through packaging and APEX static-file staging.
+                artwork = pkg_root / "artwork/hero.jpg"
+                self.assertTrue(artwork.is_file())
+                self.assertIn('url("./artwork/hero.jpg")', (pkg_root / "theme.css").read_text(encoding="utf-8"))
+                target = Path(tmp) / "app"
+                shutil.copytree(self.repo_root / "tests/fixtures/apexlang/minimal", target)
+                apply_patch(plan_install(target, pkg_root, "preserve"))
+                static_root = target / "shared-components/static-files"
+                installed = static_root / f"theme-factory/packages/linen/{manifest.version}/artwork/hero.jpg"
+                self.assertEqual(installed.read_bytes(), artwork.read_bytes())
 
                 # Test tamper detection
                 (pkg_root / "theme.css").write_text("/* tampered */", encoding="utf-8")

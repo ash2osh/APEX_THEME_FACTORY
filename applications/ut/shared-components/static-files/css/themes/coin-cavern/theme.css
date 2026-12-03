@@ -564,6 +564,16 @@ html.app-theme-coin-cavern .t-TreeNav .a-TreeView-node--topLevel.is-current--top
   --ut-body-title-border-color: var(--app-border-color);
   border-block-end: var(--app-border-width) solid var(--app-border-color);
 }
+
+/* Staggered dungeon tiles on the Iris page canvas. */
+html.app-theme-coin-cavern body.apex-theme-iris .t-Body {
+    --coin-canvas-ink: color-mix(in srgb, var(--app-color-info) 6%, transparent);
+    background-image: linear-gradient(var(--coin-canvas-ink) 1px, transparent 1px),
+        conic-gradient(from 180deg at 1px 50%, var(--coin-canvas-ink) 90deg, transparent 0),
+        conic-gradient(at 1px 50%, transparent 270deg, var(--coin-canvas-ink) 0);
+    background-size: 100% 16px, 32px 32px, 32px 32px;
+    background-position: 0 0, 0 0, 16px 0;
+}
 /* Coin Cavern — 8-bit subterranean block regions and cards */
 
 /* @adapter dark/regions#1 prefix=coin - generated from theme-templates/adapters/dark/regions.css.tmpl; edit there, then run scripts/theme.sh adapters */
@@ -1733,4 +1743,9 @@ html.app-theme-coin-cavern .t-Alert--danger {
   html.app-theme-coin-cavern .apex-theme-iris {
     --a-button-padding-y: .375rem;
   }
+}
+
+html.app-theme-coin-cavern body.apex-theme-iris .app-theme-artwork::after {
+    content: "";
+    background-image: url("./artwork/hero.jpg");
 }

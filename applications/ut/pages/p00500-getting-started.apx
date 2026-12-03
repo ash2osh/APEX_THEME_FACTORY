@@ -30,11 +30,12 @@ page 500 (
         layout {
             sequence: 30
             slot: body
-            columnSpan: 8
+            columnSpan: 6
             columnCssClasses: col-sm-12
         }
         appearance {
             template: @/content-block
+            cssClasses: app-start-intro
             templateOptions: [
                 #DEFAULT#
                 t-ContentBlock--h1
@@ -54,11 +55,12 @@ page 500 (
         layout {
             sequence: 50
             slot: body
-            columnSpan: 8
+            columnSpan: 12
             columnCssClasses: col-sm-12
         }
         appearance {
             template: @/content-block
+            cssClasses: app-start-links
             templateOptions: [
                 #DEFAULT#
                 t-ContentBlock--h1
@@ -90,11 +92,13 @@ page 500 (
         layout {
             sequence: 40
             slot: body
-            columnSpan: 8
+            startNewRow: false
+            columnSpan: 6
             columnCssClasses: col-sm-12
         }
         appearance {
             template: @/content-block
+            cssClasses: app-start-intro
             templateOptions: [
                 #DEFAULT#
                 t-ContentBlock--h1
@@ -114,6 +118,7 @@ page 500 (
         }
         appearance {
             template: @/hero
+            cssClasses: app-theme-artwork
             templateOptions: #DEFAULT#
             icon: app-sample-universal-theme
         }

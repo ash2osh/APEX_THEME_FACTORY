@@ -14,12 +14,17 @@ sample-themes/<name>/
 ├── css/theme.css       entry (imports tokens.css + apex/*.css)
 ├── css/tokens.css      token deltas, scoped to html.app-theme-<name>
 ├── css/apex/*.css      component rules, every selector prefixed .app-theme-<name>
+├── artwork/hero.jpg   optional local artwork declared as `assets.heroArtwork`
 └── preview/cover.jpg   960 px gallery image (+ any other captures)
 ```
 
 `sync-static.sh` also ships `theme.json` and `preview/cover.jpg` as `css/themes/<name>/theme.json|cover.jpg`: the
 navigation-bar **Theme** menu and the **Themes** page (405) read them from `apex_application_static_files`, so a
 package appears in both as soon as it is imported — nothing to register by hand.
+
+To add the optional artwork to a native Hero region, set its CSS Classes to `app-theme-artwork`.
+Use `"heroArtwork": "artwork/hero.jpg"` in the theme manifest’s `assets` object. Demo sync and
+the standalone installer both register the image next to the bundled stylesheet.
 
 ## How switching works
 - **All** packages are loaded by `app.css`; each is inert unless `<html>` carries its class.

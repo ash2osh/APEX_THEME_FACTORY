@@ -186,6 +186,18 @@ def render_font_css(manifest: ThemeManifest) -> str:
     return "".join(chunks)
 
 
+def render_hero_artwork_css(manifest: ThemeManifest) -> str:
+    """Resolve the optional artwork URL relative to the bundled stylesheet."""
+    if manifest.hero_artwork is None:
+        return ""
+    return (
+        f"html.{manifest.class_name} body.apex-theme-iris .app-theme-artwork::after {{\n"
+        '    content: "";\n'
+        f'    background-image: url("./{manifest.hero_artwork.as_posix()}");\n'
+        "}\n"
+    )
+
+
 def build_theme_css(
     repo_root: Path,
     theme_root: Path,
@@ -231,5 +243,7 @@ def build_theme_css(
     allowed_theme_roots = (theme_root / "css",)
     parts.append("\n/* ==========================================================================\n   Theme Package Styles\n   ========================================================================== */\n")
     parts.append(flatten_css(theme_css_entry, allowed_theme_roots))
+
+    parts.append(render_hero_artwork_css(manifest))
 
     return "".join(parts)

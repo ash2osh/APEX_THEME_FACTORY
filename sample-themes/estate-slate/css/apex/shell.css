@@ -150,3 +150,9 @@
     border-inline-start: 3px solid var(--app-color-primary);
     background: var(--app-surface-selected);
 }
+
+/* Stone hatch on the Iris page canvas. */
+html.app-theme-estate-slate body.apex-theme-iris .t-Body {
+    --estate-canvas-ink: color-mix(in srgb, var(--app-color-primary) 5%, transparent);
+    background-image: repeating-linear-gradient(135deg, var(--estate-canvas-ink) 0 1px, transparent 1px 14px);
+}

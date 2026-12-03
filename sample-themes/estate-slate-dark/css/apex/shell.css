@@ -130,3 +130,10 @@
     border-top-color: var(--app-border-color);
     color: var(--app-text-secondary);
 }
+
+/* Architectural diamond grid on the Iris page canvas. */
+html.app-theme-estate-slate-dark body.apex-theme-iris .t-Body {
+    --estate-dark-canvas-ink: color-mix(in srgb, var(--app-color-primary) 6%, transparent);
+    background-image: repeating-linear-gradient(45deg, var(--estate-dark-canvas-ink) 0 1px, transparent 1px 28px),
+        repeating-linear-gradient(135deg, var(--estate-dark-canvas-ink) 0 1px, transparent 1px 28px);
+}

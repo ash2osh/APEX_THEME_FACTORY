@@ -171,6 +171,14 @@ html.app-theme-linen {
     background: transparent;
     border-block-end: 2px solid var(--app-color-primary);
 }
+
+/* Linen weave on the Iris page canvas. */
+html.app-theme-linen body.apex-theme-iris .t-Body {
+    --linen-canvas-ink: color-mix(in srgb, var(--app-color-primary) 4%, transparent);
+    background-image: linear-gradient(90deg, var(--linen-canvas-ink) 1px, transparent 1px),
+        linear-gradient(var(--linen-canvas-ink) 1px, transparent 1px);
+    background-size: 7px 7px;
+}
 /* Regions, cards, content blocks, breadcrumb title.
    Scoped token overrides (see shell.css for the technique). Hooks verified on p1201 / p500,
    26.1.4 / Iris — .agents/knowledge/ut-dom-regions.md. */
@@ -559,4 +567,9 @@ html.app-theme-linen {
     grid-template-areas: "button-left button-right" "button-content button-content";
     grid-template-columns: 1fr auto;
   }
+}
+
+html.app-theme-linen body.apex-theme-iris .app-theme-artwork::after {
+    content: "";
+    background-image: url("./artwork/hero.jpg");
 }

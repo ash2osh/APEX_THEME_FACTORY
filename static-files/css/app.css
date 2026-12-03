@@ -9,6 +9,7 @@
 @import "foundation/utilities.css";
 /* components/  reusable .app-* components — one file per component, paired with js/components */
 /* pages/       page-local rules scoped by html.page-<N> */
+@import "pages/getting-started.css";
 @import "pages/themes.css";
 @import "pages/theme-lab.css";
 /* @themes:start */

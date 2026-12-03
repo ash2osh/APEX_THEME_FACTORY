@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "cobalt-press",
   "title": "Cobalt Press",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "tagline": "Warm editorial paper, cobalt directives, and decisive vermilion marks.",
   "direction": "Warm editorial paper with cobalt rules, vermilion marks, and offset shadows.",
   "class": "app-theme-cobalt-press",
@@ -31,6 +31,7 @@
   "assets": {
     "stylesheet": "theme.css",
     "runtime": "theme-factory-runtime.js",
-    "cover": "preview/cover.jpg"
+    "cover": "preview/cover.jpg",
+    "heroArtwork": "artwork/hero.jpg"
   }
 }

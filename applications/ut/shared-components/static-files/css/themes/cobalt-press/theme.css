@@ -310,6 +310,12 @@ html.app-theme-cobalt-press {
     font-size: 1.5rem;
 }
 /* @adapter-end light/shell#1 */
+
+/* Editorial pinstripes on the Iris page canvas. */
+html.app-theme-cobalt-press body.apex-theme-iris .t-Body {
+    --cobalt-canvas-ink: color-mix(in srgb, var(--app-color-primary) 6%, transparent);
+    background-image: repeating-linear-gradient(90deg, var(--cobalt-canvas-ink) 0 1px, transparent 1px 28px);
+}
 /* identity: offset sheets with paper-white cards */
 .app-theme-cobalt-press .apex-theme-iris .t-Region,
 .app-theme-cobalt-press .apex-theme-iris .t-CardsRegion { box-shadow: var(--app-shadow-md); border-radius: var(--app-radius-sm); }
@@ -773,4 +779,9 @@ html.app-theme-cobalt-press {
 html.app-theme-cobalt-press {
   --app-font-family-body: "ThemeFactory-cobalt-press-body", system-ui, BlinkMacSystemFont, Segoe UI, sans-serif;
   --a-base-font-family: var(--app-font-family-body);
+}
+
+html.app-theme-cobalt-press body.apex-theme-iris .app-theme-artwork::after {
+    content: "";
+    background-image: url("./artwork/hero.jpg");
 }

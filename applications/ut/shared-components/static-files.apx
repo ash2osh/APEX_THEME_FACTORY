@@ -494,3 +494,44 @@ file "css/themes/coin-cavern/theme.json" (
 file "css/themes/coin-cavern/cover.jpg" (
     mimeType: image/jpeg
 )
+
+file "css/pages/getting-started.css" (
+    mimeType: text/css
+    charSet: utf-8
+)
+
+file "css/themes/carbon-volt/artwork/hero.jpg" (
+    mimeType: image/jpeg
+)
+
+file "css/themes/citrus-pop/artwork/hero.jpg" (
+    mimeType: image/jpeg
+)
+
+file "css/themes/cobalt-press/artwork/hero.jpg" (
+    mimeType: image/jpeg
+)
+
+file "css/themes/coin-cavern/artwork/hero.jpg" (
+    mimeType: image/jpeg
+)
+
+file "css/themes/estate-slate-dark/artwork/hero.jpg" (
+    mimeType: image/jpeg
+)
+
+file "css/themes/estate-slate/artwork/hero.jpg" (
+    mimeType: image/jpeg
+)
+
+file "css/themes/linen/artwork/hero.jpg" (
+    mimeType: image/jpeg
+)
+
+file "css/themes/solarized-dark/artwork/hero.jpg" (
+    mimeType: image/jpeg
+)
+
+file "css/themes/velvet-signal/artwork/hero.jpg" (
+    mimeType: image/jpeg
+)

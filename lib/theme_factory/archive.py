@@ -136,6 +136,11 @@ def build_package_from_root(
         cover_src = theme_root / manifest.cover
         shutil.copy(cover_src, cover_staging / "cover.jpg")
 
+        if manifest.hero_artwork is not None:
+            artwork = staging / manifest.hero_artwork
+            artwork.parent.mkdir(parents=True)
+            shutil.copyfile(theme_root / manifest.hero_artwork, artwork)
+
         # 7. Declared fonts and licenses
         licenses_staging = staging / "licenses"
         licenses_staging.mkdir(parents=True, exist_ok=True)

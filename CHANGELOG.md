@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Added a palette-matched CSS canvas pattern to each of the nine themes and bumped their package versions.
+- Added original artwork for all nine themes, redesigned the Getting Started layout, and refreshed the gallery covers.
+- Restored reference app ID `102` and made the import command use the ID displayed in the prompt.
+- Portable demo builds leave the app ID unset. Use `--app-id 94659` for the hosted demo.
+
 ## 1.1.1 (2026-11-16)
 
 ### Themes & Navigation

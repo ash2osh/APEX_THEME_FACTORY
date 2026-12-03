@@ -147,3 +147,9 @@
     font-size: 1.5rem;
 }
 /* @adapter-end light/shell#1 */
+
+/* Editorial pinstripes on the Iris page canvas. */
+html.app-theme-cobalt-press body.apex-theme-iris .t-Body {
+    --cobalt-canvas-ink: color-mix(in srgb, var(--app-color-primary) 6%, transparent);
+    background-image: repeating-linear-gradient(90deg, var(--cobalt-canvas-ink) 0 1px, transparent 1px 28px);
+}

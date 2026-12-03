@@ -491,6 +491,14 @@ html.app-theme-carbon-volt {
     color: var(--app-text-secondary);
 }
 /* @adapter-end dark/shell#1 */
+
+/* Telemetry grid on the Iris page canvas. */
+html.app-theme-carbon-volt body.apex-theme-iris .t-Body {
+    --carbon-canvas-ink: color-mix(in srgb, var(--app-color-info) 6%, transparent);
+    background-image: linear-gradient(90deg, var(--carbon-canvas-ink) 1px, transparent 1px),
+        linear-gradient(var(--carbon-canvas-ink) 1px, transparent 1px);
+    background-size: 24px 24px;
+}
 /* identity: hard module boundaries and offset telemetry panels */
 .app-theme-carbon-volt .apex-theme-iris .t-Region,
 .app-theme-carbon-volt .apex-theme-iris .t-CardsRegion { border-radius: 0; box-shadow: var(--app-shadow-md); }
@@ -1456,4 +1464,9 @@ html.app-theme-carbon-volt {
 html.app-theme-carbon-volt {
   --app-font-family-body: "ThemeFactory-carbon-volt-body", system-ui, BlinkMacSystemFont, Segoe UI, sans-serif;
   --a-base-font-family: var(--app-font-family-body);
+}
+
+html.app-theme-carbon-volt body.apex-theme-iris .app-theme-artwork::after {
+    content: "";
+    background-image: url("./artwork/hero.jpg");
 }

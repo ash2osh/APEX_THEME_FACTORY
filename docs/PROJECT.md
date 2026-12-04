@@ -72,7 +72,7 @@ approved Chrome session, so they run locally through `scripts/theme.sh release N
 
 ## Gallery and background patterns
 
-Page 405 shows the same report row, input and button for each installed reference package and for stock Iris. Each sample loads its own theme CSS in an isolated frame. The card’s **Preview** action applies the package to the app. Gallery behavior lives in `static-files/js/app.js` and sample layout in `static-files/css/pages/gallery-specimen.css`.
+Page 405 shows the same report row, input and button for each installed reference package and for stock Iris. Each sample loads its own theme CSS in an isolated frame. The card’s **Use theme** action applies the package to the app. Gallery behavior lives in `static-files/js/app.js` and sample layout in `static-files/css/pages/gallery-specimen.css`.
 
 Each package owns its canvas pattern and its phone rules (640px and below) in `sample-themes/<name>/css/apex/shell.css`. The Page 0 bootstrap applies the effective preference on standard and dialog pages. The **Theme → Background pattern** menu and the `ApexThemePatterns.setEnabled` JavaScript method share a per-app browser preference. Passing `null` clears the override and follows the install default.
 

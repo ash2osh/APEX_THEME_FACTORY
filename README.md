@@ -15,7 +15,7 @@ as they are. Remove the theme, and the app goes back to the standard look.
 | [![Solarized Dark](sample-themes/solarized-dark/preview/cover.jpg)](sample-themes/solarized-dark/)<br>**Solarized Dark** (dark)<br>Terminal cyan and deep Solarized blues. | [![Velvet Signal](sample-themes/velvet-signal/preview/cover.jpg)](sample-themes/velvet-signal/)<br>**Velvet Signal** (dark)<br>Aubergine depth and fuchsia signals. |
 | [![Coin Cavern](sample-themes/coin-cavern/preview/cover.jpg)](sample-themes/coin-cavern/)<br>**Coin Cavern** (dark)<br>Pixel details and bright green arcade controls. | |
 
-In the reference app, open **Themes** (page 405) to compare the same report row, input, and Save button across nine packages and stock Iris. Choose **Preview** on a card to apply that theme.
+In the reference app, open **Themes** (page 405) to compare the same report row, input, and Save button across nine packages and stock Iris. Choose **Use theme** on a card to apply that theme.
 
 The eight packages in the original audit met WCAG AA text contrast on the reference app's pages, except its palette demo page (see
 [Known issues](#known-issues)). All of them work on phones and respect the reduced-motion setting. Six bundle fonts

@@ -1,11 +1,12 @@
 /* Layout inside each isolated gallery specimen. Native controls use the package CSS. */
 body.apex-theme-iris {
     margin: 0;
-    padding: .75rem;
+    padding: 0;
     background-color: var(--app-surface-page);
     color: var(--app-text-primary);
     font-family: var(--app-font-family-body);
 }
+.sample-content { padding: .75rem; }
 .t-Report-report { inline-size: 100%; }
 .t-Report-colHead, .t-Report-cell { text-align: start; }
 .sample-controls {

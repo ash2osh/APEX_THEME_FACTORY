@@ -162,7 +162,7 @@ page 405 (
         }
 
         action preview (
-            label: Preview
+            label: Use theme
             layout {
                 sequence: 10
             }

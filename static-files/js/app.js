@@ -38,7 +38,23 @@ apex.jQuery(document).on('tablemodelviewpagechange', '#theme_packages_cards', fu
 });
 
 /* Each specimen uses its own document so the package's html-scoped rules apply
-   independently of the gallery theme. Only the real Preview link is interactive. */
+   independently of the gallery theme. The Use theme link applies the package. */
+function syncGalleryDirection(frame) {
+    var root = frame.contentDocument && frame.contentDocument.documentElement;
+    if (root) { root.dir = getComputedStyle(frame).direction; }
+}
+
+apex.jQuery(function () {
+    var gallery = document.getElementById('theme_packages_cards');
+    if (!gallery) { return; }
+    var observer = new MutationObserver(function () {
+        gallery.querySelectorAll('.app-gallery-specimen').forEach(syncGalleryDirection);
+    });
+    var options = { attributes: true, attributeFilter: ['dir'] };
+    observer.observe(document.documentElement, options);
+    observer.observe(document.body, options);
+});
+
 apex.jQuery(document).on('tablemodelviewpagechange', '#theme_packages_cards', function (event) {
     var stylesheet = document.querySelector('link[href*="/css/app.css"]');
     if (!stylesheet) { return; }
@@ -66,15 +82,29 @@ apex.jQuery(document).on('tablemodelviewpagechange', '#theme_packages_cards', fu
         frame.tabIndex = -1;
         frame.inert = true;
         frame.setAttribute('aria-hidden', 'true');
+        frame.addEventListener('load', function () {
+            var content = frame.contentDocument.querySelector('.sample-content');
+            if (!content) { return; }
+            syncGalleryDirection(frame);
+            function resize() {
+                frame.style.height = Math.ceil(content.getBoundingClientRect().height) + 'px';
+            }
+            resize();
+            new frame.contentWindow.ResizeObserver(resize).observe(content, { box: 'border-box' });
+            // Track root typography and direction even while an offscreen frame defers painting.
+            new frame.contentWindow.MutationObserver(resize).observe(frame.contentDocument.documentElement, {
+                attributes: true, attributeFilter: ['dir', 'class', 'style']
+            });
+        });
         var packageClass = name ? 'app-theme-' + name : '';
         frame.srcdoc = '<!doctype html><html class="' + packageClass + '"><head>' + sheets +
             localSheet('foundation/tokens.css') + (name ? localSheet('themes/' + name + '/theme.css') : '') +
             localSheet('pages/gallery-specimen.css') + '</head><body class="apex-theme-iris">' +
-            '<div class="t-Report"><table class="t-Report-report"><thead><tr>' +
+            '<div class="sample-content"><div class="t-Report"><table class="t-Report-report"><thead><tr>' +
             '<th class="t-Report-colHead">Project</th><th class="t-Report-colHead">Status</th></tr></thead>' +
             '<tbody><tr><td class="t-Report-cell">Website</td><td class="t-Report-cell">Active</td></tr></tbody></table></div>' +
             '<div class="sample-controls"><input class="apex-item-text" aria-label="Project" value="Website" readonly>' +
-            '<button type="button" class="t-Button t-Button--hot">Save</button></div></body></html>';
+            '<button type="button" class="t-Button t-Button--hot">Save</button></div></div></body></html>';
         card.querySelector('.a-CardView-body').appendChild(frame);
     });
 });

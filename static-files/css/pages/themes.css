@@ -13,7 +13,9 @@ html.page-405 .app-gallery-specimen {
     width: 100%;
     height: 9rem;
     margin-block-start: .75rem;
-    border: var(--app-border-hairline);
+    border: 0;
+    outline: var(--app-border-hairline);
+    outline-offset: -1px;
     border-radius: var(--app-radius-md);
     pointer-events: none;
 }

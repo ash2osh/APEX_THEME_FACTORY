@@ -192,6 +192,8 @@ the choice is saved in their browser only. The navigation bar must be a static l
 
 Add `--background-patterns off` to the install command for a plain page background. Fresh installs enable patterns by default. On subsequent installs, omitting the flag preserves the app’s setting.
 
+An identical package can be reinstalled to change installer options. When you edit the theme’s installed assets, bump the package version before rebuilding. If you previously installed files by hand under the same package directory, use the manual removal steps for that installation before switching to the automated installer.
+
 ## Step 4: Check the result
 
 1. Open any page of the app. It should show the new theme.

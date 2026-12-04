@@ -30,12 +30,14 @@ window.App.theme = {
 /* Themes gallery (page 405, Cards region #theme_packages_cards): the cards carry app-theme-card--<name>;
    mark the active one so its "Current" badge shows (static-files/css/pages/themes.css). Cards render after
    page load and again on every data page / refresh, so hook the widget's page-change event (it bubbles). */
-apex.jQuery(document).on('tablemodelviewpagechange', '#theme_packages_cards', function (event) {
+function markCurrentGalleryTheme() {
     var current = App.theme.current() || 'none';
-    event.currentTarget.querySelectorAll('.app-theme-card--' + current).forEach(function (card) {
-        card.classList.add('is-current');
+    document.querySelectorAll('#theme_packages_cards .app-theme-card').forEach(function (card) {
+        card.classList.toggle('is-current', card.classList.contains('app-theme-card--' + current));
     });
-});
+}
+apex.jQuery(document).on('tablemodelviewpagechange', '#theme_packages_cards', markCurrentGalleryTheme);
+document.addEventListener('apexthemechange', markCurrentGalleryTheme);
 
 /* Each specimen uses its own document so the package's html-scoped rules apply
    independently of the gallery theme. The Use theme link applies the package. */

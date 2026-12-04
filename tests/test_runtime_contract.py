@@ -96,13 +96,15 @@ console.log(JSON.stringify({{ storage, classes: Array.from(classList), dataset }
         res = subprocess.run([NODE_BIN, "-e", runner], capture_output=True, text=True, check=True)
         return json.loads(res.stdout)
 
-    def _use_in_node(self, name: str, storage: dict, hash_str: str = "") -> dict:
+    def _use_in_node(self, name: str, storage: dict, hash_str: str = "", blocked: bool = False) -> dict:
         """Load the runtime with a config (default linen), call ApexThemeFactory.use(name)."""
         import json, subprocess
         runtime = (Path(__file__).resolve().parent.parent / "installer/theme-factory-runtime.js").read_text(encoding="utf-8")
         runner = f"""
 const storage = {json.dumps(storage)};
-let reloaded = false, replaced = null;
+let reloaded = false, replaced = null, notice = null;
+const classes = new Set(["app-theme-linen", "page-405"]);
+globalThis.CustomEvent = class {{ constructor(type) {{ this.type = type; }} }};
 globalThis.window = {{
   APEX_THEME_FACTORY_CONFIG: {{ appId: 102, defaultTheme: "linen", switcherEnabled: true,
     themes: [{{ name: "linen", title: "Linen" }}, {{ name: "cobalt-press", title: "Cobalt Press" }}] }},
@@ -114,13 +116,30 @@ globalThis.window = {{
     removeItem: (k) => {{ delete storage[k]; }}
   }}
 }};
-globalThis.document = {{ documentElement: {{ dataset: {{}} }} }};
+if ({json.dumps(blocked)}) {{
+  window.localStorage.setItem = window.localStorage.removeItem = () => {{ throw Error("Storage blocked"); }};
+}}
+window.alert = message => {{ notice = message; }};
+globalThis.document = {{ documentElement: {{ dataset: {{}}, classList: {{
+  remove: name => classes.delete(name), add: name => classes.add(name)
+}} }}, dispatchEvent: () => true }};
 {runtime}
 const result = window.ApexThemeFactory.use({json.dumps(name)});
-console.log(JSON.stringify({{ result, storage, reloaded, replaced }}));
+console.log(JSON.stringify({{ result, storage, reloaded, replaced, notice, classes: [...classes], current: window.ApexThemeFactory.current() }}));
 """
         res = subprocess.run([NODE_BIN, "-e", runner], capture_output=True, text=True, check=True)
         return json.loads(res.stdout)
+
+    @unittest.skipUnless(NODE_BIN, "node is not installed")
+    def test_runtime_applies_choice_when_storage_is_blocked(self):
+        for choice, current in [("cobalt-press", "cobalt-press"), ("iris", "iris"), ("default", "linen")]:
+            result = self._use_in_node(choice, {}, blocked=True)
+            self.assertTrue(result["result"])
+            self.assertFalse(result["reloaded"])
+            self.assertEqual(result["current"], current)
+            expected = {"page-405"} if current == "iris" else {"page-405", "app-theme-" + current}
+            self.assertEqual(set(result["classes"]), expected)
+            self.assertIn("could not save", result["notice"])
 
     @unittest.skipUnless(NODE_BIN, "node is not installed")
     def test_runtime_use_stores_choices_and_forgets_the_app_default(self):

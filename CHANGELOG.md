@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Install and uninstall now preserve consumer stylesheets whose paths contain Theme Factory directory names. Reinstalling changed theme assets requires a version bump, and the installer checks for existing manually installed files before copying.
+- When a browser blocks preference storage, choosing a theme applies it to the open page and explains that the choice could not be saved.
+
 - Refined all nine canvas patterns, replaced Linen’s square grid with flax fibers, and softened the patterns at widths of 640px and below.
 - Added an installer default (`--background-patterns on` or `off`) and per-browser control through the Theme menu or `ApexThemePatterns.setEnabled()` with a boolean or `null`.
 - Added a report row, input and button to every theme gallery card for side-by-side comparison, including stock Iris.

@@ -27,26 +27,29 @@
       if (!config.switcherEnabled) {
         return false;
       }
-      /* Choosing the app default forgets the stored choice, so the visitor follows later default changes. */
-      if (name === "default" || name === config.defaultTheme) {
-        try {
-          window.localStorage.removeItem(key);
-        } catch (e) {}
-        if (/(?:^#|&)theme=/.test(window.location.hash)) {
-          try {
-            window.history.replaceState(null, "", window.location.pathname + window.location.search);
-          } catch (e) {}
-        }
-        window.location.reload();
-        return true;
-      }
-      if (allowed.indexOf(name) === -1) {
+      var selected = name === "default" ? config.defaultTheme : name;
+      if (allowed.indexOf(selected) === -1) {
         return false;
       }
       try {
-        window.localStorage.setItem(key, name);
+        if (selected === config.defaultTheme) {
+          window.localStorage.removeItem(key);
+        } else {
+          window.localStorage.setItem(key, selected);
+        }
       } catch (e) {
-        /* storage may be disabled in private browsing */
+        var root = document.documentElement;
+        allowed.forEach(function (theme) { root.classList.remove("app-theme-" + theme); });
+        if (selected !== "iris") { root.classList.add("app-theme-" + selected); }
+        root.dataset.appThemeCurrent = selected;
+        document.dispatchEvent(new CustomEvent("apexthemechange"));
+        var message = "Theme applied to this page. Your browser could not save the choice.";
+        if (apex && apex.message && apex.message.alert) {
+          apex.message.alert(message);
+        } else {
+          window.alert(message);
+        }
+        return true;
       }
       if (/(?:^#|&)theme=/.test(window.location.hash)) {
         try {

@@ -112,7 +112,7 @@ def _remove_theme_from_app_css(app_apx: Path, theme_name: str) -> None:
         return
     content = app_apx.read_text(encoding="utf-8")
     target = inspect_export(app_apx.parent)
-    remaining = [url for url in target.css_urls if f"theme-factory/packages/{theme_name}/" not in url]
+    remaining = [url for url in target.css_urls if not url.startswith(f"#APP_FILES#theme-factory/packages/{theme_name}/")]
     app_apx.write_text(set_file_urls(content, "css", remaining), encoding="utf-8", newline="\n")
 
 
@@ -259,7 +259,7 @@ def _run_uninstall(options: UninstallOptions, staging: list, state: dict) -> Ope
 
     # Check if theme is present
     theme_prefix = f"theme-factory/packages/{options.theme_name}/"
-    css_has_theme = any(theme_prefix in url for url in target.css_urls)
+    css_has_theme = any(url.startswith("#APP_FILES#" + theme_prefix) for url in target.css_urls)
     files_have_theme = (staged_dir / f"shared-components/static-files/{theme_prefix}").exists()
 
     if not css_has_theme and not files_have_theme:
@@ -374,9 +374,8 @@ def _run_uninstall(options: UninstallOptions, staging: list, state: dict) -> Ope
                 staged_dir=staged_dir, message="Uninstall export differs from staged transaction",
             )
         post_target = inspect_export(post_dir)
-        prefix = f"theme-factory/packages/{options.theme_name}/"
-        package_path = post_dir / f"shared-components/static-files/{prefix}"
-        if any(prefix in url for url in post_target.css_urls) or package_path.exists():
+        package_path = post_dir / f"shared-components/static-files/{theme_prefix}"
+        if any(url.startswith("#APP_FILES#" + theme_prefix) for url in post_target.css_urls) or package_path.exists():
             print("Status: IMPORTED_POSTCHECK_FAILED")
             return OperationReport(
                 status="IMPORTED_POSTCHECK_FAILED", exit_code=6, backup_dir=backup_dir,

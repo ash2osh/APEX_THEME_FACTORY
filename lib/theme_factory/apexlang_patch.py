@@ -100,6 +100,12 @@ def plan_install(
     # 1. Plan files to copy into shared-components/static-files/theme-factory/packages/<name>/<version>/
     pkg_static_dir = export_dir / f"shared-components/static-files/theme-factory/packages/{manifest.name}/{manifest.version}"
 
+    if prior_package is None and pkg_static_dir.parent.exists() and any(pkg_static_dir.parent.iterdir()):
+        raise PackageError(
+            f"Theme '{manifest.name}' already has files in the application but no installer ownership record. "
+            "Resolve the existing installation before installing this package."
+        )
+
     # Add manifest, theme.css, cover.jpg
     if not (package_root / "theme.css").is_file():
         raise PackageError(
@@ -127,6 +133,11 @@ def plan_install(
         for source, destination in staged_copies
         if destination.is_relative_to(pkg_static_dir)
     }
+    if prior_package and prior_package.version == manifest.version and prior_package.files != package_files:
+        raise PackageError(
+            f"Installed theme '{manifest.name}' already uses version {manifest.version} with different files. "
+            "Bump the theme version before installing changed package contents."
+        )
     new_pkg = InstalledPackage(
         name=manifest.name,
         title=manifest.title,
@@ -187,7 +198,7 @@ def plan_install(
 
     owned_prefix = f"theme-factory/packages/{manifest.name}/"
     clean_sf = remove_file_blocks(
-        before_sf, lambda path: owned_prefix in path or "theme-factory/runtime/" in path
+        before_sf, lambda path: path.startswith((owned_prefix, "theme-factory/runtime/"))
     ).strip()
 
     new_sf_blocks = []
@@ -208,7 +219,7 @@ def plan_install(
     before_files[app_rel] = before_app
 
     # Update CSS URLs: remove any prior version for manifest.name, append new
-    css_urls = [u for u in target.css_urls if not f"theme-factory/packages/{manifest.name}/" in u]
+    css_urls = [u for u in target.css_urls if not u.startswith("#APP_FILES#" + owned_prefix)]
     if pkg_stylesheet_url not in css_urls:
         css_urls.append(pkg_stylesheet_url)
 

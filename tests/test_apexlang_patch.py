@@ -57,6 +57,15 @@ class ApexLangPatchTests(unittest.TestCase):
             (42, "ut-26.1", "iris"),
         )
 
+    def test_first_install_preserves_unregistered_manual_package(self):
+        root = self.fixture_copy("with-existing-assets")
+        css = root / "shared-components/static-files/theme-factory/packages/valid-basic/1.0.0/theme.css"
+        css.parent.mkdir(parents=True)
+        css.write_text("/* existing manually installed stylesheet */")
+        with self.assertRaisesRegex(PackageError, "no installer ownership record"):
+            plan_install(root, Path("tests/fixtures/packages/valid-basic"))
+        self.assertEqual(css.read_text(), "/* existing manually installed stylesheet */")
+
     def test_install_preserves_existing_urls(self):
         root = self.fixture_copy("with-existing-assets")
         patch = plan_install(root, Path("tests/fixtures/packages/valid-basic"), "preserve")

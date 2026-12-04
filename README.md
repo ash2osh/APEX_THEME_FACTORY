@@ -1,8 +1,8 @@
 # APEX Theme Factory
 
-**[Live demo: try all eight themes](https://oracleapex.com/ords/r/orochimaru/theme-factory-demo/themes)**, and switch between them from the Theme menu.
+**[Open the hosted theme demo](https://oracleapex.com/ords/r/orochimaru/theme-factory-demo/themes)**, and switch between them from the Theme menu.
 
-**Eight ready-made themes for Oracle APEX. Change how an app looks without changing the app.**
+**Nine ready-made themes for Oracle APEX. Change how an app looks without changing the app.**
 
 Each theme is a small CSS package that sits on top of Universal Theme. Your pages, regions and business logic stay
 as they are. Remove the theme, and the app goes back to the standard look.
@@ -13,8 +13,11 @@ as they are. Remove the theme, and the app goes back to the standard look.
 | [![Cobalt Press](sample-themes/cobalt-press/preview/cover.jpg)](sample-themes/cobalt-press/)<br>**Cobalt Press** (light)<br>Warm paper with cobalt and vermilion. | [![Estate Slate](sample-themes/estate-slate/preview/cover.jpg)](sample-themes/estate-slate/)<br>**Estate Slate** (light)<br>Corporate slate and champagne amber. |
 | [![Estate Slate Dark](sample-themes/estate-slate-dark/preview/cover.jpg)](sample-themes/estate-slate-dark/)<br>**Estate Slate Dark** (dark)<br>Deep slate with amber and emerald. | [![Linen](sample-themes/linen/preview/cover.jpg)](sample-themes/linen/)<br>**Linen** (light)<br>Quiet white surfaces and one teal accent. |
 | [![Solarized Dark](sample-themes/solarized-dark/preview/cover.jpg)](sample-themes/solarized-dark/)<br>**Solarized Dark** (dark)<br>Terminal cyan and deep Solarized blues. | [![Velvet Signal](sample-themes/velvet-signal/preview/cover.jpg)](sample-themes/velvet-signal/)<br>**Velvet Signal** (dark)<br>Aubergine depth and fuchsia signals. |
+| [![Coin Cavern](sample-themes/coin-cavern/preview/cover.jpg)](sample-themes/coin-cavern/)<br>**Coin Cavern** (dark)<br>Pixel details and bright green arcade controls. | |
 
-All eight meet WCAG AA text contrast on the reference app's pages, except its palette demo page (see
+In the reference app, open **Themes** (page 405) to compare the same report row, input, and Save button across nine packages and stock Iris. Choose **Preview** on a card to apply that theme.
+
+The eight packages in the original audit met WCAG AA text contrast on the reference app's pages, except its palette demo page (see
 [Known issues](#known-issues)). All of them work on phones and respect the reduced-motion setting. Six bundle fonts
 that include Arabic. You can install one theme, or install several and let people switch from a menu.
 
@@ -52,7 +55,7 @@ covers every step.
 
 ### Background patterns
 
-All nine themes include an optional page background. Add `--background-patterns off` to a single-theme or all-themes install to start with a plain canvas. Use `on` to enable it again. Omitting the option preserves the installed default.
+All nine themes include an optional page background. At viewport widths of 640px or less, each theme softens its pattern for forms and reports. Add `--background-patterns off` to a single-theme or all-themes install to start with a plain canvas. Use `on` to enable it again. Omitting the option preserves the installed default.
 
 In the Theme menu, open **Background pattern** and choose **App default**, **On**, or **Off**.
 
@@ -106,10 +109,10 @@ review alignment and responsive behavior. Compare the before and after views thr
 
 | Check | Coverage |
 |---|---|
-| Every page of the reference app | 123 pages, all eight themes, APEX 26.1 and 26.2, desktop and phone width: text contrast, layout overflow and console errors, with stock Iris as the control |
-| Real installs | All eight themes on APEX 26.1 and 26.2. Upgrade, uninstall and restore on 26.2. All run on Linux |
+| Every page of the reference app | 123 pages, the original eight themes, APEX 26.1 and 26.2, desktop and phone width: text contrast, layout overflow and console errors, with stock Iris as the control |
+| Real installs | The original eight themes on APEX 26.1 and 26.2. Upgrade, uninstall and restore on 26.2. All run on Linux |
 | Install scripts on Windows and macOS | Run in CI against a simulated SQLcl, not a real database |
-| Right-to-left | A 14-page sample in all eight themes, using the reference app's RTL switch, not a fully translated Arabic app |
+| Right-to-left | A 14-page sample in the original eight themes, using the reference app's RTL switch, not a fully translated Arabic app |
 | Translated apps | Both APEX translation methods, with the app checked in a French browser. See [the results](docs/GET_STARTED.md#if-your-app-is-translated) |
 | Printing | Checked on a dark theme: dark themes print with their background so the text stays readable, which uses a lot of ink |
 

@@ -85,7 +85,6 @@ Translations:
 ## Optional switcher
 The installer supports three switcher modes:
 - Default (no flag): preserves the target's existing switcher state; a target without Theme Factory integration gets fixed-theme mode.
-- `--background-patterns off` starts with a plain canvas. Pass `on` to enable patterns. Omit the flag to preserve the current default. Visitors can call `ApexThemePatterns.setEnabled(false)`, `true` to enable, or `null` to reset.
 - `--with-switcher`: Enables the native navigation bar theme switcher and pre-paint bootstrap.
 - `--without-switcher`: Disables the theme switcher and removes runtime JavaScript references.
 
@@ -95,6 +94,12 @@ Example:
 ```
 
 ---
+
+## Background patterns
+
+Add `--background-patterns off` to install with a plain page background, or `--background-patterns on` to enable patterns. Fresh installs default to on. Omitting the flag on later installs preserves the existing default.
+
+Visitors can choose **Theme → Background pattern → App default, On, or Off**. With or without the menu, call `ApexThemePatterns.setEnabled(false)` to hide the pattern, `true` to show it, or `null` to follow the install default.
 
 ## Per-browser persistence
 When the theme switcher is enabled, user theme selections are persisted in `window.localStorage` under the application-specific key:

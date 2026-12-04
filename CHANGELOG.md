@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-- Added a palette-matched CSS canvas pattern to each of the nine themes and bumped their package versions.
+- Refined all nine canvas patterns, replaced Linen’s square grid with flax fibers, and softened the patterns at widths of 640px and below.
+- Added an installer default (`--background-patterns on` or `off`) and per-browser control through the Theme menu or `ApexThemePatterns.setEnabled()` with a boolean or `null`.
+- Added a report row, input and button to every theme gallery card for side-by-side comparison, including stock Iris.
 - Added original artwork for all nine themes, redesigned the Getting Started layout, and refreshed the gallery covers.
 - Restored reference app ID `102` and made the import command use the ID displayed in the prompt.
 - Portable demo builds leave the app ID unset. Use `--app-id 94659` for the hosted demo.

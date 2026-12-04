@@ -70,6 +70,14 @@ APEX_THEME_FACTORY/
 CI runs `tests/run-offline.sh` on every push and pull request. Live checks need the local database and the
 approved Chrome session, so they run locally through `scripts/theme.sh release NAME`.
 
+## Gallery and background patterns
+
+Page 405 shows the same report row, input and button for each installed reference package and for stock Iris. Each sample loads its own theme CSS in an isolated frame. The card’s **Preview** action applies the package to the app. Gallery behavior lives in `static-files/js/app.js` and sample layout in `static-files/css/pages/gallery-specimen.css`.
+
+Each package owns its canvas pattern and its phone rules (640px and below) in `sample-themes/<name>/css/apex/shell.css`. The Page 0 bootstrap applies the effective preference on standard and dialog pages. The **Theme → Background pattern** menu and the `ApexThemePatterns.setEnabled` JavaScript method share a per-app browser preference. Passing `null` clears the override and follows the install default.
+
+The branch preview uses local app **94660**. [Open the preview gallery](http://localhost:8181/ords/r/demo/theme-factory-rollout/themes).
+
 ## Not yet decided / open
 
 - ~~Static files upload path~~ decided 2026-09-13: `scripts/sync-static.sh` assembles `static-files/css|js/**` and

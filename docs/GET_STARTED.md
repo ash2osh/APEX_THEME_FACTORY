@@ -190,11 +190,14 @@ keep it private, because it holds your app's source. You need it to restore the 
 To add a **Theme** menu to the navigation bar, also add `--with-switcher`. The menu lets each person pick a theme, and
 the choice is saved in their browser only. The navigation bar must be a static list.
 
+Add `--background-patterns off` to the install command for a plain page background. Fresh installs enable patterns by default. On subsequent installs, omitting the flag preserves the app’s setting.
+
 ## Step 4: Check the result
 
 1. Open any page of the app. It should show the new theme.
 2. The browser console (F12) should show no errors.
-3. If you added the switcher, open the **Theme** menu. One entry should be checked.
+3. If you added the switcher, open the **Theme** menu. The active theme should be checked. Open **Background pattern**, choose **Off**, then navigate to another page to check the preference persists. Choose **App default** to restore the installer setting.
+4. For a fixed-theme app, use `ApexThemePatterns.setEnabled(false)` to hide patterns, `true` to show them, and `null` to follow the install default.
 
 If the page looks unchanged, open the browser's developer tools and look at the `<html>` element. It should have a
 class named `app-theme-<name>`.
@@ -250,7 +253,7 @@ language when you finish, so the translated versions pick up the theme.
 
 ### Install several themes at once
 
-From this repository, you can install all eight themes in one step, with the **Theme** menu:
+From this repository, you can install all nine themes in one step, with the **Theme** menu:
 
 ```bash
 scripts/install-all-themes.sh --connection <CONNECTION> --workspace <WORKSPACE> --app-id <APP_ID>            # preview
@@ -264,6 +267,7 @@ In Windows PowerShell, the script is `.\scripts\install-all-themes.ps1`.
 | `--themes <list>` | Installs only these themes, comma-separated, built from `sample-themes/`. The last one becomes the default. |
 | `--packages <zip,...>` | Installs these exact ZIP files instead. |
 | `--with-switcher` / `--without-switcher` | Adds the **Theme** menu or leaves it out. The default adds it, and a navigation bar that isn't a static list is refused. |
+| `--background-patterns on` / `off` | Sets the default page background for this app. Visitors can override it in their browser. |
 | `--backup-dir <dir>` | Sets where the backup goes. The default is `theme-factory-backups/`. |
 | `--discard-translations` | Accepts that the import erases translated text. |
 

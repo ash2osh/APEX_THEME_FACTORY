@@ -26,6 +26,10 @@ To add the optional artwork to a native Hero region, set its CSS Classes to `app
 Use `"heroArtwork": "artwork/hero.jpg"` in the theme manifest’s `assets` object. Demo sync and
 the standalone installer both register the image next to the bundled stylesheet.
 
+## Page backgrounds
+
+Put the canvas pattern in `css/apex/shell.css`. Scope the image to `html.app-theme-<name>:not([data-app-patterns="off"]) body.apex-theme-iris .t-Body` so turning it off reveals the package’s base surface. Keep the same selector in the mobile override at `max-width: 640px`. Check a report and a form with the pattern on and off, including a 375px form.
+
 ## How switching works
 - **All** packages are loaded by `app.css`; each is inert unless `<html>` carries its class.
 - Page 0 regions "Theme" (slot `banner`, standard pages) and "Theme (dialog…)" (slot `breadcrumbBar` =

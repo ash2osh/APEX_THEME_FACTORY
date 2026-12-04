@@ -42,6 +42,8 @@ def register_install_commands(subparsers: argparse._SubParsersAction) -> None:
     install.add_argument("--connection", required=True)
     install.add_argument("--workspace", required=True, type=workspace_name)
     install.add_argument("--app-id", type=int, required=True)
+    install.add_argument("--background-patterns", choices=("on", "off"),
+                        help="Set the application default for background patterns (fresh installs default to on)")
     switcher = install.add_mutually_exclusive_group()
     switcher.add_argument("--with-switcher", action="store_true")
     switcher.add_argument("--without-switcher", action="store_true")

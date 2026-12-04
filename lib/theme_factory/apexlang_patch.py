@@ -27,6 +27,7 @@ def plan_install(
     export_dir: Path,
     package_root: Path,
     mode: str = "preserve",
+    background_patterns: Optional[bool] = None,
 ) -> InstallPatch:
     """Plan staged changes for installing a theme package into an APEXLang export."""
     if mode not in ("preserve", "enable", "disable"):
@@ -39,6 +40,8 @@ def plan_install(
 
     installed_pkgs, current_default, prior_switcher = read_install_state(export_dir)
     registry_document = read_registry_document(export_dir)
+    if background_patterns is None:
+        background_patterns = (registry_document or {}).get("backgroundPatterns", True)
     verify_runtime_ownership(export_dir, registry_document)
 
     # The first install records the app's own navigation menu style so the last uninstall can put it back.
@@ -158,6 +161,7 @@ def plan_install(
     registry_payload = {
         "defaultTheme": default_theme,
         "switcherEnabled": switcher_enabled,
+        "backgroundPatterns": background_patterns,
         "runtimeFiles": runtime_files,
         "themes": [
             {
@@ -237,7 +241,7 @@ def plan_install(
         before_files[p0_rel] = before_p0
 
     # Build bootstrap regions
-    bootstrap_regions = build_bootstrap_regions(default_theme, switcher_enabled, all_pkgs)
+    bootstrap_regions = build_bootstrap_regions(default_theme, switcher_enabled, all_pkgs, background_patterns=background_patterns)
 
     if not before_p0:
         after_p0 = f"page 0 (\n    name: Global Page\n{bootstrap_regions}\n)\n"

@@ -37,44 +37,28 @@ class RuntimeContractTests(unittest.TestCase):
     def test_supports_app_theme_switcher_selector(self):
         self.assertIn(".app-theme-switcher [data-menu]", self.source)
 
-    def test_bootstrap_byte_identical_when_features_off(self):
+    def test_manual_and_generated_bootstrap_match(self):
         from lib.theme_factory.apexlang_runtime import build_bootstrap_html
-        baseline = """<!-- APEX_THEME_FACTORY_MANAGED:BOOTSTRAP -->
-<script>
-window.APEX_THEME_FACTORY_CONFIG = {
-  appId: &APP_ID.,
-  defaultTheme: "linen",
-  switcherEnabled: true,
-  themes: []
-};
-(function (doc, config) {
-  "use strict";
-  var root = doc.documentElement;
-  var key = "apex.themeFactory." + config.appId;
-  var allowed = ["iris"].concat(config.themes.map(function (theme) { return theme.name; }));
-  var selected = config.defaultTheme;
-  if (config.switcherEnabled) {
-    try {
-      selected = window.localStorage.getItem(key) || selected;
-      if (allowed.indexOf(selected) === -1) {
-        window.localStorage.removeItem(key);
-        selected = config.defaultTheme;
-      }
-    } catch (e) {
-      selected = config.defaultTheme;
-    }
-  }
-  Array.prototype.slice.call(root.classList).forEach(function (name) {
-    if (name.indexOf("app-theme-") === 0) { root.classList.remove(name); }
-  });
-  if (selected !== "iris") { root.classList.add("app-theme-" + selected); }
-  root.dataset.appThemeDefault = config.defaultTheme;
-  root.dataset.appThemeCurrent = selected;
-}(document, window.APEX_THEME_FACTORY_CONFIG));
-</script>"""
-        self.assertEqual(build_bootstrap_html("linen", True, "[]"), baseline)
+        manual = self.bootstrap_tmpl.splitlines()[1:-1]
+        html = "\n".join(manual).replace("__DEFAULT_THEME__", "linen").replace("__APP_ID__", "&APP_ID.")
+        html = html.replace("__SWITCHER_ENABLED__", "true").replace("__THEMES_JSON__", "[]").replace("__EXTRA_CHECKS__", "")
+        generated = build_bootstrap_html("linen", True, "[]")
+        self.assertEqual(html, generated.split("\n", 1)[1])
 
-    def _run_bootstrap_in_node(self, html: str, storage: dict, hash_str: str = "", app_id: int = 102) -> dict:
+    @unittest.skipUnless(NODE_BIN, "node is not installed")
+    def test_patterns_with_switcher_disabled(self):
+        from lib.theme_factory.apexlang_runtime import build_bootstrap_html
+        html = build_bootstrap_html("linen", False, "[]", background_patterns=False)
+        key = "apex.themeFactory.102.patterns"
+        self.assertEqual(self._run_bootstrap_in_node(html, {})["dataset"]["appPatterns"], "off")
+        result = self._run_bootstrap_in_node(html, {}, action="window.ApexThemePatterns.setEnabled(true)")
+        self.assertEqual(result["storage"][key], "on")
+        self.assertEqual(self._run_bootstrap_in_node(html, result["storage"])["dataset"]["appPatterns"], "on")
+        reset = self._run_bootstrap_in_node(html, result["storage"], action="window.ApexThemePatterns.setEnabled(null)")
+        self.assertEqual(reset["dataset"]["appPatterns"], "off")
+        self.assertNotIn(key, reset["storage"])
+
+    def _run_bootstrap_in_node(self, html: str, storage: dict, hash_str: str = "", app_id: int = 102, action: str = "") -> dict:
         import json, subprocess
         start = html.find("<script>") + len("<script>")
         end = html.rfind("</script>")
@@ -106,6 +90,7 @@ globalThis.document = doc;
 globalThis.localStorage = win.localStorage;
 globalThis.location = win.location;
 {js}
+{action}
 console.log(JSON.stringify({{ storage, classes: Array.from(classList), dataset }}));
 """
         res = subprocess.run([NODE_BIN, "-e", runner], capture_output=True, text=True, check=True)

@@ -322,10 +322,13 @@ html.app-theme-estate-slate {
     background: var(--app-surface-selected);
 }
 
-/* Stone hatch on the Iris page canvas. */
-html.app-theme-estate-slate body.apex-theme-iris .t-Body {
-    --estate-canvas-ink: color-mix(in srgb, var(--app-color-primary) 5%, transparent);
-    background-image: repeating-linear-gradient(135deg, var(--estate-canvas-ink) 0 1px, transparent 1px 14px);
+/* Warm limestone strata on the Iris page canvas. */
+html.app-theme-estate-slate:not([data-app-patterns="off"]) body.apex-theme-iris .t-Body {
+    --estate-slate-canvas-ink: color-mix(in srgb, var(--app-color-primary) 8%, transparent);
+    --estate-slate-canvas-wash: color-mix(in srgb, var(--app-color-primary) 6%, transparent);
+    background-image: linear-gradient(165deg, transparent 7rem, var(--estate-slate-canvas-ink) 7.1rem, transparent 7.3rem 7.8rem, var(--estate-slate-canvas-wash) 8rem, transparent 12rem);
+    background-size: 100% 27rem;
+    background-repeat: no-repeat;
 }
 /* @adapter light/regions#1 prefix=est - generated from theme-templates/adapters/light/regions.css.tmpl; edit there, then run scripts/theme.sh adapters */
 /* Regions, cards, content blocks, breadcrumb title.

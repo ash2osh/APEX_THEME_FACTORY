@@ -50,6 +50,12 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1 --connection <CONNECTION>
 The installer asks you to type the app ID before it changes anything. The [Get started guide](docs/GET_STARTED.md)
 covers every step.
 
+### Background patterns
+
+All nine themes include an optional page background. Add `--background-patterns off` to a single-theme or all-themes install to start with a plain canvas. Use `on` to enable it again. Omitting the option preserves the installed default.
+
+Call `ApexThemePatterns.setEnabled(false)` to hide the pattern immediately, `true` to show it, or `null` to return to the installed default. The choice follows the visitor across pages and themes in this app, including installations without the switcher. Hero artwork is controlled separately.
+
 ## Before you install on a live app
 
 The installer previews first, saves a backup of your app's source, and only adds its own files and regions. It also

@@ -146,11 +146,11 @@
     --ut-body-title-box-shadow: var(--app-shadow-sm);
 }
 
-/* Signal waves on the Iris page canvas. */
-html.app-theme-velvet-signal body.apex-theme-iris .t-Body {
-    --velvet-canvas-ink: color-mix(in srgb, var(--app-color-primary) 7%, transparent);
-    background-image: repeating-radial-gradient(ellipse at top right, transparent 0 24px, var(--velvet-canvas-ink) 25px 26px, transparent 27px 29px);
-    background-position: top right;
+/* Velvet signal contours on the Iris page canvas. */
+html.app-theme-velvet-signal:not([data-app-patterns="off"]) body.apex-theme-iris .t-Body {
+    --velvet-signal-canvas-ink: color-mix(in srgb, var(--app-color-primary) 14%, transparent);
+    --velvet-signal-canvas-wash: color-mix(in srgb, var(--app-color-primary) 10%, transparent);
+    background-image: radial-gradient(ellipse at 105% -12%, transparent 27%, var(--velvet-signal-canvas-ink) 27.2%, transparent 27.45% 31%, var(--velvet-signal-canvas-ink) 31.2%, transparent 31.5% 40%, var(--velvet-signal-canvas-wash) 40.2%, transparent 40.6%);
+    background-size: 100% 35rem;
     background-repeat: no-repeat;
-    background-size: 100% 26rem;
 }

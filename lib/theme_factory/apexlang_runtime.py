@@ -24,6 +24,7 @@ def build_bootstrap_html(
     themes_json_str: str,
     hash_links: bool = False,
     legacy_key: Optional[str] = None,
+    background_patterns: bool = True,
 ) -> str:
     if default_theme != "iris" and NAME_REGEX.fullmatch(str(default_theme)) is None:
         raise PackageError(f"Unsafe default theme name '{default_theme}'")
@@ -60,12 +61,35 @@ window.APEX_THEME_FACTORY_CONFIG = {{
   appId: &APP_ID.,
   defaultTheme: "{default_theme}",
   switcherEnabled: {"true" if switcher_enabled else "false"},
+  backgroundPatterns: {"true" if background_patterns else "false"},
   themes: {themes_json_str}
 }};
 (function (doc, config) {{
   "use strict";
   var root = doc.documentElement;
   var key = "apex.themeFactory." + config.appId;
+  var patternKey = key + ".patterns";
+  var patternDefault = config.backgroundPatterns ? "on" : "off";
+  var patterns = patternDefault;
+  try {{
+    var stored = window.localStorage.getItem(patternKey);
+    if (stored === "on" || stored === "off") {{ patterns = stored; }}
+  }} catch (e) {{}}
+  root.dataset.appPatterns = patterns;
+  window.ApexThemePatterns = Object.freeze({{
+    setEnabled: function (enabled) {{
+      if (enabled !== true && enabled !== false && enabled !== null) {{
+        throw new TypeError("Expected true, false or null");
+      }}
+      var value = enabled === null ? patternDefault : (enabled ? "on" : "off");
+      root.dataset.appPatterns = value;
+      try {{
+        if (enabled === null) {{ window.localStorage.removeItem(patternKey); }}
+        else {{ window.localStorage.setItem(patternKey, value); }}
+      }} catch (e) {{}}
+      return value === "on";
+    }}
+  }});
   var allowed = ["iris"].concat(config.themes.map(function (theme) {{ return theme.name; }}));
   var selected = config.defaultTheme;
   if (config.switcherEnabled) {{
@@ -99,6 +123,7 @@ def build_bootstrap_regions(
     themes: list,
     hash_links: bool = False,
     legacy_key: Optional[str] = None,
+    background_patterns: bool = True,
 ) -> str:
     """Generate APEXLang for the two owned Page 0 bootstrap regions (standard + dialog slots)."""
     themes_data = [
@@ -116,6 +141,7 @@ def build_bootstrap_regions(
             script_json(themes_data),
             hash_links=hash_links,
             legacy_key=legacy_key,
+            background_patterns=background_patterns,
         ),
         " " * 16,
     )

@@ -153,9 +153,11 @@
 }
 /* @adapter-end light/shell#1 */
 
-/* Citrus bubbles on the Iris page canvas. */
-html.app-theme-citrus-pop body.apex-theme-iris .t-Body {
-    --citrus-canvas-ink: color-mix(in srgb, var(--app-color-primary) 7%, transparent);
-    background-image: radial-gradient(circle, transparent 4px, var(--citrus-canvas-ink) 4.5px 5.5px, transparent 6px);
-    background-size: 32px 32px;
+/* Cropped citrus rind on the Iris page canvas. */
+html.app-theme-citrus-pop:not([data-app-patterns="off"]) body.apex-theme-iris .t-Body {
+    --citrus-pop-canvas-ink: color-mix(in srgb, var(--app-color-primary) 12%, transparent);
+    --citrus-pop-canvas-wash: color-mix(in srgb, var(--app-color-primary) 6%, transparent);
+    background-image: radial-gradient(circle at 104% -6rem, transparent 0 16rem, var(--citrus-pop-canvas-ink) 16rem 16.5rem, transparent 16.6rem 19rem, var(--citrus-pop-canvas-wash) 19.1rem 24rem, transparent 24.1rem);
+    background-size: 100% 25rem;
+    background-repeat: no-repeat;
 }

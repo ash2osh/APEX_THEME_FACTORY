@@ -38,6 +38,8 @@ def parse_args(argv=None):
         help=f"Comma-separated themes to build from sample-themes/ (default: {','.join(default_themes)})",
     )
     parser.add_argument("--packages", help="Comma-separated package ZIPs to install as-is (overrides --themes)")
+    parser.add_argument("--background-patterns", choices=("on", "off"),
+                        help="Set the application default for background patterns (fresh installs default to on)")
     switcher_group = parser.add_mutually_exclusive_group()
     switcher_group.add_argument("--with-switcher", dest="switcher", action="store_true", default=True,
                                 help="Enable the navigation-bar theme switcher (default)")
@@ -75,6 +77,7 @@ def main(argv=None) -> int:
             connection=args.connection,
             workspace=args.workspace,
             app_id=args.app_id,
+            background_patterns=None if args.background_patterns is None else args.background_patterns == "on",
             switcher_mode="enable" if args.switcher else "disable",
             backup_dir=args.backup_dir,
             apply=args.apply,

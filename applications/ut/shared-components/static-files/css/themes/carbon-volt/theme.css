@@ -492,11 +492,10 @@ html.app-theme-carbon-volt {
 }
 /* @adapter-end dark/shell#1 */
 
-/* Telemetry grid on the Iris page canvas. */
-html.app-theme-carbon-volt body.apex-theme-iris .t-Body {
-    --carbon-canvas-ink: color-mix(in srgb, var(--app-color-info) 6%, transparent);
-    background-image: linear-gradient(90deg, var(--carbon-canvas-ink) 1px, transparent 1px),
-        linear-gradient(var(--carbon-canvas-ink) 1px, transparent 1px);
+/* Instrument dot field on the Iris page canvas. */
+html.app-theme-carbon-volt:not([data-app-patterns="off"]) body.apex-theme-iris .t-Body {
+    --carbon-volt-canvas-ink: color-mix(in srgb, var(--app-color-primary) 15%, transparent);
+    background-image: radial-gradient(circle at 1px 1px, var(--carbon-volt-canvas-ink) 1px, transparent 1.4px);
     background-size: 24px 24px;
 }
 /* identity: hard module boundaries and offset telemetry panels */

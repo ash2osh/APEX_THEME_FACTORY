@@ -139,9 +139,12 @@
 }
 /* @adapter-end dark/shell#1 */
 
-/* Terminal dot matrix on the Iris page canvas. */
-html.app-theme-solarized-dark body.apex-theme-iris .t-Body {
-    --solarized-canvas-ink: color-mix(in srgb, var(--app-color-primary) 10%, transparent);
-    background-image: radial-gradient(circle, var(--solarized-canvas-ink) 1px, transparent 1.5px);
-    background-size: 16px 16px;
+/* Phosphor haze on the Iris page canvas. */
+html.app-theme-solarized-dark:not([data-app-patterns="off"]) body.apex-theme-iris .t-Body {
+    --solarized-dark-canvas-ink: color-mix(in srgb, var(--app-color-primary) 11%, transparent);
+    --solarized-dark-canvas-wash: color-mix(in srgb, var(--app-color-info) 8%, transparent);
+    background-image: radial-gradient(ellipse at 12% 0, var(--solarized-dark-canvas-ink), transparent 56%),
+        radial-gradient(ellipse at 90% 0, var(--solarized-dark-canvas-wash), transparent 48%);
+    background-size: 100% 35rem;
+    background-repeat: no-repeat;
 }

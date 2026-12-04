@@ -85,6 +85,7 @@ Translations:
 ## Optional switcher
 The installer supports three switcher modes:
 - Default (no flag): preserves the target's existing switcher state; a target without Theme Factory integration gets fixed-theme mode.
+- `--background-patterns off` starts with a plain canvas. Pass `on` to enable patterns. Omit the flag to preserve the current default. Visitors can call `ApexThemePatterns.setEnabled(false)`, `true` to enable, or `null` to reset.
 - `--with-switcher`: Enables the native navigation bar theme switcher and pre-paint bootstrap.
 - `--without-switcher`: Disables the theme switcher and removes runtime JavaScript references.
 

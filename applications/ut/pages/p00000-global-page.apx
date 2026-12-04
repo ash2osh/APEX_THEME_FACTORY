@@ -13,12 +13,35 @@ page 0 (
                   appId: &APP_ID.,
                   defaultTheme: "linen",
                   switcherEnabled: true,
+                  backgroundPatterns: true,
                   themes: [{"name": "carbon-volt", "title": "Carbon Volt", "className": "app-theme-carbon-volt"}, {"name": "citrus-pop", "title": "Citrus Pop", "className": "app-theme-citrus-pop"}, {"name": "cobalt-press", "title": "Cobalt Press", "className": "app-theme-cobalt-press"}, {"name": "coin-cavern", "title": "Coin Cavern", "className": "app-theme-coin-cavern"}, {"name": "estate-slate-dark", "title": "Estate Slate Dark", "className": "app-theme-estate-slate-dark"}, {"name": "estate-slate", "title": "Estate Slate", "className": "app-theme-estate-slate"}, {"name": "linen", "title": "Linen", "className": "app-theme-linen"}, {"name": "solarized-dark", "title": "Solarized Dark", "className": "app-theme-solarized-dark"}, {"name": "velvet-signal", "title": "Velvet Signal", "className": "app-theme-velvet-signal"}]
                 };
                 (function (doc, config) {
                   "use strict";
                   var root = doc.documentElement;
                   var key = "apex.themeFactory." + config.appId;
+                  var patternKey = key + ".patterns";
+                  var patternDefault = config.backgroundPatterns ? "on" : "off";
+                  var patterns = patternDefault;
+                  try {
+                    var stored = window.localStorage.getItem(patternKey);
+                    if (stored === "on" || stored === "off") { patterns = stored; }
+                  } catch (e) {}
+                  root.dataset.appPatterns = patterns;
+                  window.ApexThemePatterns = Object.freeze({
+                    setEnabled: function (enabled) {
+                      if (enabled !== true && enabled !== false && enabled !== null) {
+                        throw new TypeError("Expected true, false or null");
+                      }
+                      var value = enabled === null ? patternDefault : (enabled ? "on" : "off");
+                      root.dataset.appPatterns = value;
+                      try {
+                        if (enabled === null) { window.localStorage.removeItem(patternKey); }
+                        else { window.localStorage.setItem(patternKey, value); }
+                      } catch (e) {}
+                      return value === "on";
+                    }
+                  });
                   var allowed = ["iris"].concat(config.themes.map(function (theme) { return theme.name; }));
                   var selected = config.defaultTheme;
                   if (config.switcherEnabled) {
@@ -89,12 +112,35 @@ page 0 (
                   appId: &APP_ID.,
                   defaultTheme: "linen",
                   switcherEnabled: true,
+                  backgroundPatterns: true,
                   themes: [{"name": "carbon-volt", "title": "Carbon Volt", "className": "app-theme-carbon-volt"}, {"name": "citrus-pop", "title": "Citrus Pop", "className": "app-theme-citrus-pop"}, {"name": "cobalt-press", "title": "Cobalt Press", "className": "app-theme-cobalt-press"}, {"name": "coin-cavern", "title": "Coin Cavern", "className": "app-theme-coin-cavern"}, {"name": "estate-slate-dark", "title": "Estate Slate Dark", "className": "app-theme-estate-slate-dark"}, {"name": "estate-slate", "title": "Estate Slate", "className": "app-theme-estate-slate"}, {"name": "linen", "title": "Linen", "className": "app-theme-linen"}, {"name": "solarized-dark", "title": "Solarized Dark", "className": "app-theme-solarized-dark"}, {"name": "velvet-signal", "title": "Velvet Signal", "className": "app-theme-velvet-signal"}]
                 };
                 (function (doc, config) {
                   "use strict";
                   var root = doc.documentElement;
                   var key = "apex.themeFactory." + config.appId;
+                  var patternKey = key + ".patterns";
+                  var patternDefault = config.backgroundPatterns ? "on" : "off";
+                  var patterns = patternDefault;
+                  try {
+                    var stored = window.localStorage.getItem(patternKey);
+                    if (stored === "on" || stored === "off") { patterns = stored; }
+                  } catch (e) {}
+                  root.dataset.appPatterns = patterns;
+                  window.ApexThemePatterns = Object.freeze({
+                    setEnabled: function (enabled) {
+                      if (enabled !== true && enabled !== false && enabled !== null) {
+                        throw new TypeError("Expected true, false or null");
+                      }
+                      var value = enabled === null ? patternDefault : (enabled ? "on" : "off");
+                      root.dataset.appPatterns = value;
+                      try {
+                        if (enabled === null) { window.localStorage.removeItem(patternKey); }
+                        else { window.localStorage.setItem(patternKey, value); }
+                      } catch (e) {}
+                      return value === "on";
+                    }
+                  });
                   var allowed = ["iris"].concat(config.themes.map(function (theme) { return theme.name; }));
                   var selected = config.defaultTheme;
                   if (config.switcherEnabled) {

@@ -78,7 +78,7 @@ class RealShapeLifecycleTests(unittest.TestCase):
         }
 
         # 1. install linen with the switcher into a comment-free real-shaped target
-        result = self.install("linen", "--with-switcher")
+        result = self.install("linen", "--with-switcher", "--background-patterns", "off")
         self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
         self.assertIn("Status: IMPORTED", result.stdout)
         export = self.current_export()
@@ -93,6 +93,7 @@ class RealShapeLifecycleTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
         export = self.current_export()
         page_zero = (export / "pages/p00000-global-page.apx").read_text(encoding="utf-8")
+        self.assertEqual(page_zero.count("backgroundPatterns: false"), 2)
         self.assertEqual(page_zero.count("region theme_factory_bootstrap ("), 1)
         self.assertEqual(page_zero.count("region theme_factory_bootstrap_dialog ("), 1)
         self.assertEqual(page_zero.count("region business-global-banner ("), 1)
@@ -126,6 +127,7 @@ class RealShapeLifecycleTests(unittest.TestCase):
         self.assertIn("Status: UNINSTALLED", result.stdout)
         export = self.current_export()
         packages, default_theme, _ = read_install_state(export)
+        self.assertEqual((export / "pages/p00000-global-page.apx").read_text().count("backgroundPatterns: false"), 2)
         self.assertEqual([package.name for package in packages], ["solarized-dark"])
         self.assertEqual(default_theme, "solarized-dark")
         self.assertIn("region theme_factory_bootstrap (", (export / "pages/p00000-global-page.apx").read_text(encoding="utf-8"))

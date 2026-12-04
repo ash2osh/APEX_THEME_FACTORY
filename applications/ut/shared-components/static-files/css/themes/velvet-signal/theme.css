@@ -507,6 +507,14 @@ html.app-theme-velvet-signal:not([data-app-patterns="off"]) body.apex-theme-iris
     background-size: 100% 35rem;
     background-repeat: no-repeat;
 }
+
+@media (max-width: 640px) {
+    html.app-theme-velvet-signal:not([data-app-patterns="off"]) body.apex-theme-iris .t-Body {
+        --velvet-signal-canvas-ink: color-mix(in srgb, var(--app-color-primary) 7%, transparent);
+        --velvet-signal-canvas-wash: color-mix(in srgb, var(--app-color-primary) 5%, transparent);
+        background-size: 100% 13rem;
+    }
+}
 /* identity: sculpted layered surface and nested aubergine cards */
 .app-theme-velvet-signal .apex-theme-iris .t-Region,
 .app-theme-velvet-signal .apex-theme-iris .t-CardsRegion { border-radius: var(--app-radius-lg); box-shadow: var(--app-shadow-md); overflow: hidden; }

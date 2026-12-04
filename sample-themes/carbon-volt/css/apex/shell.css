@@ -145,3 +145,10 @@ html.app-theme-carbon-volt:not([data-app-patterns="off"]) body.apex-theme-iris .
     background-image: radial-gradient(circle at 1px 1px, var(--carbon-volt-canvas-ink) 1px, transparent 1.4px);
     background-size: 24px 24px;
 }
+
+@media (max-width: 640px) {
+    html.app-theme-carbon-volt:not([data-app-patterns="off"]) body.apex-theme-iris .t-Body {
+        --carbon-volt-canvas-ink: color-mix(in srgb, var(--app-color-primary) 7%, transparent);
+        background-size: 32px 32px;
+    }
+}

@@ -329,6 +329,16 @@ html.app-theme-citrus-pop:not([data-app-patterns="off"]) body.apex-theme-iris .t
     background-size: 100% 25rem;
     background-repeat: no-repeat;
 }
+
+@media (max-width: 640px) {
+    html.app-theme-citrus-pop:not([data-app-patterns="off"]) body.apex-theme-iris .t-Body {
+        --citrus-pop-canvas-ink: color-mix(in srgb, var(--app-color-primary) 6%, transparent);
+        --citrus-pop-canvas-wash: color-mix(in srgb, var(--app-color-primary) 3%, transparent);
+        background-size: 14rem 10rem;
+        background-position: top right;
+        background-image: radial-gradient(circle at 110% -3rem, transparent 0 7rem, var(--citrus-pop-canvas-ink) 7rem 7.3rem, transparent 7.4rem 8.6rem, var(--citrus-pop-canvas-wash) 8.7rem 11rem, transparent 11.1rem);
+    }
+}
 /* identity: buoyant card lift with generous playful spacing */
 .app-theme-citrus-pop .apex-theme-iris .t-Region,
 .app-theme-citrus-pop .apex-theme-iris .t-CardsRegion { border-radius: var(--app-radius-lg); transition: transform var(--app-motion-duration) ease, box-shadow var(--app-motion-duration) ease; }

@@ -535,3 +535,8 @@ file "css/themes/solarized-dark/artwork/hero.jpg" (
 file "css/themes/velvet-signal/artwork/hero.jpg" (
     mimeType: image/jpeg
 )
+
+file "css/pages/gallery-specimen.css" (
+    mimeType: text/css
+    charSet: utf-8
+)

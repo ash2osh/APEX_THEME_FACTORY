@@ -140,3 +140,11 @@ html.app-theme-estate-slate-dark:not([data-app-patterns="off"]) body.apex-theme-
     background-size: 100% 32rem;
     background-repeat: no-repeat;
 }
+
+@media (max-width: 640px) {
+    html.app-theme-estate-slate-dark:not([data-app-patterns="off"]) body.apex-theme-iris .t-Body {
+        --estate-slate-dark-canvas-ink: color-mix(in srgb, var(--app-color-primary) 6%, transparent);
+        --estate-slate-dark-canvas-wash: color-mix(in srgb, var(--app-color-primary) 4%, transparent);
+        background-size: 100% 14rem;
+    }
+}

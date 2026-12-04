@@ -54,6 +54,8 @@ covers every step.
 
 All nine themes include an optional page background. Add `--background-patterns off` to a single-theme or all-themes install to start with a plain canvas. Use `on` to enable it again. Omitting the option preserves the installed default.
 
+In the Theme menu, open **Background pattern** and choose **App default**, **On**, or **Off**.
+
 Call `ApexThemePatterns.setEnabled(false)` to hide the pattern immediately, `true` to show it, or `null` to return to the installed default. The choice follows the visitor across pages and themes in this app, including installations without the switcher. Hero artwork is controlled separately.
 
 ## Before you install on a live app

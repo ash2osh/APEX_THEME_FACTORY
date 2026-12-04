@@ -183,6 +183,14 @@ html.app-theme-linen:not([data-app-patterns="off"]) body.apex-theme-iris .t-Body
     background-size: 37px 19px, 47px 23px, 71px 31px, 100% 38rem;
     background-repeat: repeat, repeat, repeat, no-repeat;
 }
+
+@media (max-width: 640px) {
+    html.app-theme-linen:not([data-app-patterns="off"]) body.apex-theme-iris .t-Body {
+        --linen-canvas-ink: color-mix(in srgb, var(--app-color-primary) 3%, transparent);
+        --linen-canvas-wash: color-mix(in srgb, var(--app-color-primary) 3%, transparent);
+        background-size: 53px 29px, 67px 37px, 89px 43px, 100% 16rem;
+    }
+}
 /* Regions, cards, content blocks, breadcrumb title.
    Scoped token overrides (see shell.css for the technique). Hooks verified on p1201 / p500,
    26.1.4 / Iris — .agents/knowledge/ut-dom-regions.md. */

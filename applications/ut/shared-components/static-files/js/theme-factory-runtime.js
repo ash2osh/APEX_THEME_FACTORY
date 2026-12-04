@@ -69,12 +69,32 @@
           return;
         }
         try {
-          menu.menu("option", "items", [{
+          var items = [{
             type: "radioGroup",
             get: window.ApexThemeFactory.current,
             set: window.ApexThemeFactory.use,
             choices: window.ApexThemeFactory.choices()
-          }]);
+          }];
+          var patterns = window.ApexThemePatterns;
+          if (patterns && patterns.getPreference) {
+            items.push({ type: "separator" }, {
+              type: "subMenu",
+              label: "Background pattern",
+              menu: { items: [{
+                type: "radioGroup",
+                get: patterns.getPreference,
+                set: function (choice) {
+                  patterns.setEnabled(choice === "default" ? null : choice === "on");
+                },
+                choices: [
+                  { label: "App default", value: "default" },
+                  { label: "On", value: "on" },
+                  { label: "Off", value: "off" }
+                ]
+              }] }
+            });
+          }
+          menu.menu("option", "items", items);
         } catch (e) {
           /* menu widget not created on this page (e.g. a dialog); the plain list entries still work */
         }

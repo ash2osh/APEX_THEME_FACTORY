@@ -574,6 +574,14 @@ html.app-theme-coin-cavern:not([data-app-patterns="off"]) body.apex-theme-iris .
     background-size: 79px 67px, 113px 97px;
     background-position: 0 0, 31px 19px;
 }
+
+@media (max-width: 640px) {
+    html.app-theme-coin-cavern:not([data-app-patterns="off"]) body.apex-theme-iris .t-Body {
+        --coin-cavern-canvas-ink: color-mix(in srgb, var(--app-color-primary) 8%, transparent);
+        --coin-cavern-canvas-wash: color-mix(in srgb, var(--app-color-primary) 5%, transparent);
+        background-size: 97px 83px, 149px 121px;
+    }
+}
 /* Coin Cavern — 8-bit subterranean block regions and cards */
 
 /* @adapter dark/regions#1 prefix=coin - generated from theme-templates/adapters/dark/regions.css.tmpl; edit there, then run scripts/theme.sh adapters */

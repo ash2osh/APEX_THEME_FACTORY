@@ -70,18 +70,20 @@ window.APEX_THEME_FACTORY_CONFIG = {{
   var key = "apex.themeFactory." + config.appId;
   var patternKey = key + ".patterns";
   var patternDefault = config.backgroundPatterns ? "on" : "off";
-  var patterns = patternDefault;
+  var preference = "default";
   try {{
     var stored = window.localStorage.getItem(patternKey);
-    if (stored === "on" || stored === "off") {{ patterns = stored; }}
+    if (stored === "on" || stored === "off") {{ preference = stored; }}
   }} catch (e) {{}}
-  root.dataset.appPatterns = patterns;
+  root.dataset.appPatterns = preference === "default" ? patternDefault : preference;
   window.ApexThemePatterns = Object.freeze({{
+    getPreference: function () {{ return preference; }},
     setEnabled: function (enabled) {{
       if (enabled !== true && enabled !== false && enabled !== null) {{
         throw new TypeError("Expected true, false or null");
       }}
       var value = enabled === null ? patternDefault : (enabled ? "on" : "off");
+      preference = enabled === null ? "default" : value;
       root.dataset.appPatterns = value;
       try {{
         if (enabled === null) {{ window.localStorage.removeItem(patternKey); }}

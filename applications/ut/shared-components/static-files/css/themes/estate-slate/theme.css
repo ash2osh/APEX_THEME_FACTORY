@@ -330,6 +330,14 @@ html.app-theme-estate-slate:not([data-app-patterns="off"]) body.apex-theme-iris 
     background-size: 100% 27rem;
     background-repeat: no-repeat;
 }
+
+@media (max-width: 640px) {
+    html.app-theme-estate-slate:not([data-app-patterns="off"]) body.apex-theme-iris .t-Body {
+        --estate-slate-canvas-ink: color-mix(in srgb, var(--app-color-primary) 4%, transparent);
+        --estate-slate-canvas-wash: color-mix(in srgb, var(--app-color-primary) 3%, transparent);
+        background-size: 100% 13rem;
+    }
+}
 /* @adapter light/regions#1 prefix=est - generated from theme-templates/adapters/light/regions.css.tmpl; edit there, then run scripts/theme.sh adapters */
 /* Regions, cards, content blocks, breadcrumb title.
    Scoped to .app-theme-estate-slate .apex-theme-iris. */

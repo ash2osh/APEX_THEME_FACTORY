@@ -318,6 +318,13 @@ html.app-theme-cobalt-press:not([data-app-patterns="off"]) body.apex-theme-iris 
     background-size: 100% 100%;
     background-repeat: no-repeat;
 }
+
+@media (max-width: 640px) {
+    html.app-theme-cobalt-press:not([data-app-patterns="off"]) body.apex-theme-iris .t-Body {
+        --cobalt-press-canvas-ink: color-mix(in srgb, var(--app-color-primary) 6%, transparent);
+        background-position: -1rem 0;
+    }
+}
 /* identity: offset sheets with paper-white cards */
 .app-theme-cobalt-press .apex-theme-iris .t-Region,
 .app-theme-cobalt-press .apex-theme-iris .t-CardsRegion { box-shadow: var(--app-shadow-md); border-radius: var(--app-radius-sm); }

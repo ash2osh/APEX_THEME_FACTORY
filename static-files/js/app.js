@@ -36,3 +36,45 @@ apex.jQuery(document).on('tablemodelviewpagechange', '#theme_packages_cards', fu
         card.classList.add('is-current');
     });
 });
+
+/* Each specimen uses its own document so the package's html-scoped rules apply
+   independently of the gallery theme. Only the real Preview link is interactive. */
+apex.jQuery(document).on('tablemodelviewpagechange', '#theme_packages_cards', function (event) {
+    var stylesheet = document.querySelector('link[href*="/css/app.css"]');
+    if (!stylesheet) { return; }
+
+    var sheets = Array.from(document.querySelectorAll('link[rel="stylesheet"]'))
+        .filter(function (link) { return link.href !== stylesheet.href; })
+        .map(function (link) { return link.cloneNode(false).outerHTML; }).join('');
+    var names = window.APEX_THEME_FACTORY_CONFIG.themes.map(function (theme) { return theme.name; });
+
+    function localSheet(path) {
+        var link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = new URL(path, stylesheet.href).href;
+        return link.outerHTML;
+    }
+
+    event.currentTarget.querySelectorAll('.app-theme-card').forEach(function (card) {
+        var name = names.find(function (id) { return card.classList.contains('app-theme-card--' + id); });
+        if (!name && !card.classList.contains('app-theme-card--none')) { return; }
+        if (card.querySelector('.app-gallery-specimen')) { return; }
+        var frame = document.createElement('iframe');
+        frame.className = 'app-gallery-specimen';
+        frame.title = 'Component preview';
+        frame.loading = 'lazy';
+        frame.tabIndex = -1;
+        frame.inert = true;
+        frame.setAttribute('aria-hidden', 'true');
+        var packageClass = name ? 'app-theme-' + name : '';
+        frame.srcdoc = '<!doctype html><html class="' + packageClass + '"><head>' + sheets +
+            localSheet('foundation/tokens.css') + (name ? localSheet('themes/' + name + '/theme.css') : '') +
+            localSheet('pages/gallery-specimen.css') + '</head><body class="apex-theme-iris">' +
+            '<div class="t-Report"><table class="t-Report-report"><thead><tr>' +
+            '<th class="t-Report-colHead">Project</th><th class="t-Report-colHead">Status</th></tr></thead>' +
+            '<tbody><tr><td class="t-Report-cell">Website</td><td class="t-Report-cell">Active</td></tr></tbody></table></div>' +
+            '<div class="sample-controls"><input class="apex-item-text" aria-label="Project" value="Website" readonly>' +
+            '<button type="button" class="t-Button t-Button--hot">Save</button></div></body></html>';
+        card.querySelector('.a-CardView-body').appendChild(frame);
+    });
+});

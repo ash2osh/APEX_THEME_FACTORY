@@ -8,3 +8,12 @@ html.page-405 .app-theme-card:not(.is-current) .a-CardView-badge {
 html.page-405 .app-theme-card.is-current {
     --a-cv-border-color: var(--app-color-primary);   /* Cards atom (Core: declared on :root, consumed by .a-CardView) */
 }
+html.page-405 .app-gallery-specimen {
+    display: block;
+    width: 100%;
+    height: 9rem;
+    margin-block-start: .75rem;
+    border: var(--app-border-hairline);
+    border-radius: var(--app-radius-md);
+    pointer-events: none;
+}

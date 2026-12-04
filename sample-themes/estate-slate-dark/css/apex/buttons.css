@@ -59,5 +59,5 @@
 /* Keyboard focus on buttons */
 .app-theme-estate-slate-dark .apex-theme-iris .t-Button:focus-visible {
     box-shadow: var(--app-focus-ring);
-    outline: none;
+    outline: 2px solid transparent; /* Preserve focus when forced colors suppress shadows. */
 }

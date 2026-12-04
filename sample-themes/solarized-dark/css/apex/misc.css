@@ -313,3 +313,8 @@
     color: var(--ut-palette-danger-text);
 }
 /* @adapter-end dark/misc#3 */
+
+/* Keep wide documentation examples scrollable inside their region. */
+.app-theme-solarized-dark pre.dm-Code {
+    overflow-x: auto;
+}

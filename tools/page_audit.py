@@ -49,7 +49,8 @@ OVERFLOW_JS = """() => {
     .filter(e => e.getBoundingClientRect().right > right && e.getBoundingClientRect().width > 0)
     .slice(0, 3).map(e => e.tagName.toLowerCase() + '.' + String(e.className).trim().split(/\\s+/).slice(0, 2).join('.'));
   return { width: innerWidth, scrollWidth: document.documentElement.scrollWidth,
-           overflow: document.documentElement.scrollWidth > right, wide: wide };
+           overflow: document.documentElement.scrollWidth > right, wide: wide,
+           themes: Array.from(document.documentElement.classList).filter(c => c.startsWith('app-theme-')) };
 }"""
 
 GRID_TOOLBAR_JS = """() => {
@@ -74,9 +75,20 @@ def page_ids(pages_dir: Path) -> List[int]:
 
 
 def inject_css_js(urls: List[str]) -> str:
-    return ("async () => { const urls = " + json.dumps(urls) + "; for (const u of urls) { await new Promise(res => {"
-            " const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = u; l.dataset.tfAudit = '1';"
-            " l.onload = res; l.onerror = res; document.head.appendChild(l); }); } return document.querySelectorAll('link[data-tf-audit]').length; }")
+    return """async () => {
+      for (const url of %s) {
+        await new Promise((resolve, reject) => {
+          const link = document.createElement('link');
+          link.rel = 'stylesheet';
+          link.href = url;
+          link.onload = resolve;
+          link.onerror = () => reject(new Error('Failed to load stylesheet: ' + url));
+          document.head.appendChild(link);
+        });
+      }
+      return { loaded: true };
+    }""" % json.dumps(urls)
+
 
 
 BARE = "bare"   # the control: stock Iris with no theme package class
@@ -138,6 +150,24 @@ def chart_contrast(client: BrowserClient, page_id: int, url: str, themes: List[s
     return result
 
 
+def measure_theme_layouts(browser, themes, width, in_frame):
+    def run(source):
+        return browser.call("evaluate_script", function=phone_run_js(source) if in_frame else source)
+
+    layouts = {}
+    try:
+        for theme in themes:
+            run(theme_swap_js(theme))
+            layout = _json_result(run(OVERFLOW_JS))
+            expected = [] if theme == BARE else [f"app-theme-{theme}"]
+            if layout["width"] != width or layout["themes"] != expected:
+                raise ValueError(f"Expected {theme} at {width}px, measured {layout}")
+            layouts[theme] = layout
+    finally:
+        run(theme_restore_js())
+    return layouts
+
+
 def audit_page(client: BrowserClient, page_id: int, url: str, host: str, themes: List[str],
                css_urls: List[str], widths: List[int], shots: Optional[Path] = None, label: str = "",
                chart_reload_themes: Optional[List[str]] = None, require_grid_toolbar: bool = False) -> Dict:
@@ -148,7 +178,7 @@ def audit_page(client: BrowserClient, page_id: int, url: str, host: str, themes:
     time.sleep(2.5)
     record: Dict = {"page": int(url.rsplit("/", 1)[-1]), "url": url}
     if css_urls:
-        client.call_tool("evaluate_script", {"pageId": page_id, "function": inject_css_js(css_urls)})
+        browser.evaluate(inject_css_js(css_urls), timeout=30000)
         time.sleep(0.5)
     record.update(_json_result(client.call_tool("evaluate_script", {"pageId": page_id, "function": PAGE_INFO_JS})))
     if require_grid_toolbar:
@@ -166,35 +196,35 @@ def audit_page(client: BrowserClient, page_id: int, url: str, host: str, themes:
     for width in widths:
         if width >= DESKTOP_MIN_WIDTH:
             client.call_tool("emulate", {"pageId": page_id, "viewport": f"{width}x900x1"})
-            record[f"overflow_{width}"] = _json_result(client.call_tool("evaluate_script", {
-                "pageId": page_id, "function": OVERFLOW_JS}))
-            measured = record[f"overflow_{width}"]["width"]
-            if measured != width:
-                raise ValueError(f"Requested {width}px desktop viewport, measured {measured}px")
+            viewport = browser.evaluate(OVERFLOW_JS)
+            if viewport["width"] == width:
+                record[f"overflow_{width}"] = viewport
+                viewport["byTheme"] = measure_theme_layouts(browser, themes, width, False)
+                if require_grid_toolbar:
+                    record[f"gridToolbar_{width}"] = check_grid_toolbar(client, page_id)
+                if shots is not None:
+                    record[f"screenshot_{width}"] = save_screenshot(
+                        client, page_id, shots / f"{label}-p{number}-{width}.png")
+                continue
+        # A frame also covers desktop requests wider than the host display.
+        browser.row_started_ms = time.time() * 1000
+        record[f"overflow_{width}"] = browser.evaluate(phone_open_js(width), timeout=30000)
+        try:
+            if css_urls:
+                browser.evaluate(phone_run_js(inject_css_js(css_urls)), timeout=30000)
+            record[f"overflow_{width}"]["byTheme"] = measure_theme_layouts(browser, themes, width, True)
             if require_grid_toolbar:
-                record[f"gridToolbar_{width}"] = check_grid_toolbar(client, page_id)
+                record[f"gridToolbar_{width}"] = check_grid_toolbar(client, page_id, phone=True)
             if shots is not None:
                 record[f"screenshot_{width}"] = save_screenshot(
                     client, page_id, shots / f"{label}-p{number}-{width}.png")
-            continue
-        # Firefox cannot shrink the window below about 500 px, so a phone width is measured inside a same-origin frame
-        browser.row_started_ms = time.time() * 1000
-        record[f"overflow_{width}"] = browser.evaluate(phone_open_js(width), timeout=30000)
-        if require_grid_toolbar:
-            try:
-                record[f"gridToolbar_{width}"] = check_grid_toolbar(client, page_id, phone=True)
-            except Exception:
-                client.call_tool("evaluate_script", {"pageId": page_id, "function": PHONE_CLOSE_JS})
-                raise
-        if shots is not None:
-            record[f"screenshot_{width}"] = save_screenshot(
-                client, page_id, shots / f"{label}-p{number}-{width}.png")
-        client.call_tool("evaluate_script", {"pageId": page_id, "function": PHONE_CLOSE_JS})
+        finally:
+            client.call_tool("evaluate_script", {"pageId": page_id, "function": PHONE_CLOSE_JS})
         for key, lines, seen in (("console", browser.console_errors(), seen_console),
                                  ("failed", browser.failed_requests(app_only=True), seen_failed)):
             for line in lines:
                 if client.backend.key == "firefox" or line not in seen:
-                    record[key].append(f"phone {width}px: {line}")
+                    record[key].append(f"frame {width}px: {line}")
                     seen.add(line)
     if record.get("svgText") and chart_reload_themes:
         record["chartContrast"] = chart_contrast(client, page_id, url, chart_reload_themes)
@@ -256,7 +286,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     server = start_css_server(args.css_port) if args.inject_css else None
     client = BrowserClient()
     page_id = None
-    grid_failed = False
+    audit_failed = False
     check_grid = (Path(args.app_dir) / "pages/p01410-interactive-grid.apx").is_file()
     try:
         time.sleep(1.0 if server else 0)
@@ -276,7 +306,10 @@ def main(argv: Optional[List[str]] = None) -> int:
                                 not item.get(f"gridToolbar_{w}") for w in widths
                             ):
                                 continue
-                        done.add(item["url"])
+                        if "error" not in item and all(
+                            set(themes) <= item.get(f"overflow_{w}", {}).get("byTheme", {}).keys() for w in widths
+                        ):
+                            done.add(item["url"])
         with open(args.out, "a" if args.resume else "w", encoding="utf-8") as out:
             for number in pages:
                 url = f"{args.base}/{number}"
@@ -297,13 +330,14 @@ def main(argv: Optional[List[str]] = None) -> int:
                 out.write(json.dumps(record, ensure_ascii=False) + "\n")
                 out.flush()
                 if "error" in record:
-                    if check_grid and number == 1410:
-                        grid_failed = True
+                    audit_failed = True
                     print(f"{args.label} page {number}: ERROR {record['error'][:120]}", flush=True)
                     continue
+                overflow = {w: [t for t, layout in record[f"overflow_{w}"]["byTheme"].items()
+                                if layout["overflow"]] for w in widths}
                 print(f"{args.label} page {number}: contrast={ {t: v.get('failures') for t, v in record['contrast'].items()} } "
                       f"console={len(record['console'])} failed={len(record['failed'])} "
-                      f"overflow={[record.get(f'overflow_{w}', {}).get('overflow') for w in widths]}", flush=True)
+                      f"overflow={overflow}", flush=True)
     finally:
         if page_id is not None:
             try:
@@ -312,7 +346,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                 pass
         if server is not None:
             server.terminate()
-    return int(grid_failed)
+    return int(audit_failed)
 
 
 if __name__ == "__main__":

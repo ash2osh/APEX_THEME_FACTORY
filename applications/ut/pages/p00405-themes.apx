@@ -109,7 +109,7 @@ page 405 (
                 select 'none' name,
                        'Iris' title,
                        'Universal Theme''s own style, no package applied.' tagline,
-                       'The 26.1 baseline every package is layered on: Oracle Sans, dark header and side navigation, 2 / 4 / 8 px radii.' direction,
+                       'The 26.1 baseline every package is layered on: system UI font, dark header and side navigation, 2 / 4 / 8 px radii.' direction,
                        'Current' badge,
                        'app-theme-card--none' card_class,
                        '#APP_FILES#theme_styles/iris.png' image,

@@ -62,5 +62,5 @@
 .app-theme-__NAME__ .apex-theme-iris .apex-item-group--rc input:focus-visible + label {
     box-shadow: 0 0 0 3px var(--app-focus-halo-color);
     border-color: var(--__PREFIX__-cyan);
-    outline: none;
+    outline: 2px solid transparent; /* Preserve focus when forced colors suppress shadows. */
 }

@@ -70,7 +70,7 @@
 /* Visible keyboard focus on every button, consistent with fields */
 .app-theme-velvet-signal .apex-theme-iris .t-Button:focus-visible {
     box-shadow: var(--app-focus-ring);
-    outline: none;
+    outline: 2px solid transparent; /* Preserve focus when forced colors suppress shadows. */
 }
 
 /* Button groups and segmented controls: preserve square inner joints */

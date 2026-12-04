@@ -26,6 +26,6 @@
 .app-theme-cobalt-press .apex-theme-iris .apex-item-select:focus-visible,
 .app-theme-cobalt-press .apex-theme-iris .apex-item-group--rc input:focus-visible + label {
     box-shadow: 0 0 0 3px var(--app-accent-shade);
-    outline: none;
+    outline: 2px solid transparent; /* Preserve focus when forced colors suppress shadows. */
 }
 /* @adapter-end light/forms#1 */

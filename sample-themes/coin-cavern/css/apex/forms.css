@@ -60,7 +60,7 @@
 .app-theme-coin-cavern .apex-theme-iris .apex-item-group--rc input:focus-visible + label {
     box-shadow: 0 0 0 3px var(--app-focus-halo-color);
     border-color: var(--coin-cyan);
-    outline: none;
+    outline: 2px solid transparent; /* Preserve focus when forced colors suppress shadows. */
 }
 /* @adapter-end dark/forms#1 */
 

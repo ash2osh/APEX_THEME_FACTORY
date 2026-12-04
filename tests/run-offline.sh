@@ -4,7 +4,9 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
-bash -n scripts/*.sh installer/*.sh tests/*.sh
+for script in scripts/*.sh installer/*.sh tests/*.sh; do
+  bash -n "$script"
+done
 unit_log="$(mktemp)"
 trap 'rm -f -- "$unit_log"' EXIT
 python3 -m unittest discover -s tests -t . -p 'test_*.py' -v > "$unit_log" 2>&1 || { cat "$unit_log"; exit 1; }

@@ -6,24 +6,20 @@ browser asks for permission once instead of on every call.
 
 ## Start Firefox first
 
-The daemon needs Marionette. Start Firefox with `--marionette`; the MCP attaches on port 2828 (its default).
-The WebDriver BiDi endpoint is optional and any free port works, for example `--remote-debugging-port=9300`.
-Use a launcher or a shell alias so you don't have to retype the flags:
+The daemon needs one thing: a running Firefox with Marionette listening on 127.0.0.1:2828 (the MCP's default).
+How you start it is up to you: a shell command, an alias, a desktop launcher, any Firefox build or package.
+For example:
 
-    /snap/bin/firefox --marionette --remote-debugging-port=9300   # on Ubuntu; elsewhere plain `firefox`
+    firefox --marionette --remote-debugging-port 9333 --no-remote --profile <profile dir>
 
-- `--marionette` is what the daemon uses. Without it the MCP answers `No Marionette listener`.
-- `--no-remote --profile <dir>` keeps the check on its own profile; a profile locked by another Firefox
-  makes the new process exit silently.
+- `--marionette` is the required part. Without it the MCP answers `No Marionette listener`.
+- `--remote-debugging-port` turns on the WebDriver BiDi endpoint. It is optional; any free port works.
+- `--no-remote --profile <dir>` picks the profile explicitly. If another Firefox already holds that profile, the new
+  process exits silently.
 
-> **Ubuntu 26.04: start the snap build (verified 2026-12-05).** `/usr/bin/firefox` (the `/usr/lib/firefox` build)
-> fails with Marionette: it logs `Wayland Proxy ... bind() error : Permission denied` and
-> `unshare(CLONE_NEWPID): EPERM`, never opens port 2828, and the stuck processes refuse even `kill -9` from your
-> own shell (pitfalls §4.15). `/snap/bin/firefox` works. A desktop launcher that runs it with the flags:
->
->     Exec=/snap/bin/firefox --marionette --remote-debugging-port 9333 %u
->
-> Use the Chrome route below only if the snap build is not available.
+To check that it worked, run `ss -ltnp | grep 2828`. If nothing is listening there, the Firefox you started did
+not enable Marionette, even when its window opened. Pitfalls §4.15 has a case seen on Ubuntu 26.04, where one
+Firefox build failed this way and a different build of Firefox worked.
 
 ## Chrome alternative
 

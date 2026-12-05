@@ -164,10 +164,11 @@ Part of the [pitfalls index](../pitfalls.md); entry numbers are stable and cited
   (`tools/phone_frame.py`). Check the frame's own `innerWidth` against the width asked for; the phone row fails if
   they differ. Same-origin means the parent can script the frame, so the theme and contrast checks run inside it.
 
-### 4.15 On Ubuntu 26.04 only the snap Firefox runs with Marionette
-- **Symptom (2026-12-05):** `firefox --marionette …` (`/usr/bin/firefox`, i.e. `/usr/lib/firefox`) starts, logs
-  `Wayland Proxy … bind() error : Permission denied` and `unshare(CLONE_NEWPID): EPERM`, and never listens on 2828.
-  The leftover processes then refuse `kill` and `kill -9` with "Permission denied", even from the user's own terminal,
-  and keep the profile locked. Starting from an agent sandbox makes no difference; the user's shell fails the same way.
-- **Fix:** start `/snap/bin/firefox --marionette --remote-debugging-port <port>` (the user's desktop launcher does).
-  Stuck `/usr/lib/firefox` processes go away with the session or with `sudo kill`.
+### 4.15 Firefox can open without Marionette listening: check port 2828, not the window
+- **Symptom (2026-12-05, Ubuntu 26.04):** `/usr/bin/firefox --marionette …` (the `/usr/lib/firefox` build) opened
+  normally but never listened on 2828. It logged `Wayland Proxy … bind() error : Permission denied` and
+  `unshare(CLONE_NEWPID): EPERM`. The leftover processes then refused `kill` and `kill -9` and kept the profile
+  locked. It made no difference whether the agent's sandbox or the user's own shell started it.
+- **Fix:** start Firefox in whatever way ends with Marionette listening on 2828; how is the user's choice. That
+  day a different Firefox build started with the same flags worked. Before blaming the daemon, check with
+  `ss -ltnp | grep 2828`. Stuck processes go away when the session ends, or with `sudo kill`.

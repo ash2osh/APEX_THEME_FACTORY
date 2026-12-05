@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Firefox DevTools MCP daemon: the shared browser daemon bound to the Firefox backend.
 
-Start Firefox first with --marionette (the daemon attaches on port 2828; the debug port is optional). See
-docs/FIREFOX_DEVTOOLS_MCP.md for the known Firefox 161 startup blocker and the Chrome alternative. The daemon
+Start Firefox first, by any means, with --marionette (the daemon attaches on port 2828; the debug port is
+optional). See docs/FIREFOX_DEVTOOLS_MCP.md for checking the port and the Chrome alternative. The daemon
 keeps one `@mozilla/firefox-devtools-mcp --connect-existing` child alive. Settings:
 THEME_FACTORY_FIREFOX_MCP_SOCKET, _TIMEOUT, _TOKEN_DIR, _EXECUTABLE.
 """

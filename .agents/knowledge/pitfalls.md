@@ -73,7 +73,7 @@ work; read a layer file when one of its headings touches the task.
 - **§4.12** JET charts paint their colours once: measure them after a reload in the theme
 - **§4.13** Pages can look broken when they are not: hidden labels, transparent text, direct dialog access
 - **§4.14** Firefox cannot shrink its window below about 500 px, so a 375 px resize measures 500 px: measure phone widths in a same-origin frame
-- **§4.15** On Ubuntu 26.04 only the snap Firefox (`/snap/bin/firefox`) runs with Marionette
+- **§4.15** Firefox can open without Marionette listening: check that port 2828 is listening, not that the window opened
 
 ## 5. Workflow — [pitfalls/5-workflow.md](pitfalls/5-workflow.md)
 - **§5.1** Another agent may be editing the same tree

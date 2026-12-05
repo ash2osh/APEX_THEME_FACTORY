@@ -91,7 +91,7 @@ FIREFOX = Backend(
     daemon_label="Firefox MCP",
     process_name="firefox-devtools-mcp",
     # --connect-existing attaches to a Firefox started with --marionette and --remote-debugging-port
-    # (the Start-menu launcher passes both; the debugging port is 9333). Marionette is on 2828 by default.
+    # (started however the user likes; only Marionette is required). Marionette is on 2828 by default.
     command=("npx", "-y", "@mozilla/firefox-devtools-mcp@0.10.6", "--connect-existing",
              "--marionette-port", "2828", "--tool-preset", "developer"),
     env_prefix="THEME_FACTORY_FIREFOX_MCP",

@@ -6,15 +6,27 @@ browser asks for permission once instead of on every call.
 
 ## Start Firefox first
 
-Start Firefox with both of the flags the MCP needs. Use a launcher or a shell alias so you don't have to retype them:
+The daemon needs Marionette. Start Firefox with `--marionette`; the MCP attaches on port 2828 (its default).
+The WebDriver BiDi endpoint is optional and any free port works, for example `--remote-debugging-port=9300`.
+Use a launcher or a shell alias so you don't have to retype the flags:
 
-    firefox --remote-debugging-port=9333 --marionette
+    firefox --marionette --remote-debugging-port=9300 --no-remote --profile ~/.cache/tf-firefox-profile
 
-- `--remote-debugging-port=9333` opens the WebDriver BiDi endpoint on port 9333.
-- `--marionette` opens Marionette, which the MCP attaches to on port 2828 (its default).
+- `--marionette` is what the daemon uses. Without it the MCP answers `No Marionette listener`.
+- `--no-remote --profile <dir>` keeps the check on its own profile; a profile locked by another Firefox
+  makes the new process exit silently.
 
-If Firefox was started with only one of the flags, the MCP answers with `No Marionette listener` or asks
-for both flags. Close Firefox and start it again with both flags.
+> **Known blocker (Firefox 161 on Ubuntu 26.04, verified 2026-12-05):** Firefox exits right after start with
+> `Wayland Proxy ... bind() error : Permission denied`, and its GPU helper can crash in Mesa's Wayland EGL path
+> (`gfxtest ... SEGV`). The parent then reports `Firefox is already running, but is not responding`. Starting with
+> `MOZ_ENABLE_WAYLAND=0` or `LIBGL_ALWAYS_SOFTWARE=1 MOZ_DISABLE_GPU_PROCESS=1` did not stop the exit. Until this is
+> fixed at the system level, use the Chrome route below.
+
+## Chrome alternative
+
+Set `THEME_FACTORY_BROWSER=chrome` and start `python3 tools/chrome_mcp_daemon.py` (see `CHROME_DEVTOOLS_MCP.md`).
+Chrome asks for remote-debugging consent on the first call. Accept it in Chrome, and open a tab on the app, because
+the daemon lists no pages until one exists.
 
 > Marionette sets `navigator.webdriver` and other fingerprint signals. Restart Firefox normally after the
 > checks. The MCP can reach every tab, cookie and login in the profile it attaches to, so use a dedicated

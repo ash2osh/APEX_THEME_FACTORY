@@ -215,7 +215,7 @@ html.app-theme-linen:not([data-app-patterns="off"]) body.apex-theme-iris .t-Body
 /* Nested branches (for example Design > Mobile Patterns) receive the same ancestor hover class while the
    pointer crosses their children. Keep the branch at its resting fill; its own row or label still highlights. */
 .app-theme-linen .apex-theme-iris .t-TreeNav .a-TreeView-node:has(> ul:hover)
-> .a-TreeView-row.is-hover:not(.is-current--top, .is-selected, .is-focused) {
+> .a-TreeView-row:not(.is-current--top, .is-selected) {
     background-color: transparent !important; /* Iris: .a-TreeView-row.is-hover{…!important} */
     transition: none;
 }

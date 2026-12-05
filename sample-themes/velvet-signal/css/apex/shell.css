@@ -72,12 +72,6 @@
 .app-theme-velvet-signal .apex-theme-iris .t-TreeNav .a-TreeView-node > .a-TreeView-row.is-hover + .a-TreeView-toggle + .a-TreeView-content {
     color: var(--app-text-emphasized);
 }
-/* TreeView briefly updates the ancestor's hover class as the pointer crosses child rows.
-   Keep the parent at its resting fill; APEX marks the row itself as current or selected. */
-.app-theme-velvet-signal .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel:has(> ul:hover) > .a-TreeView-row {
-    background-color: transparent !important; /* Iris: .a-TreeView-row.is-hover */
-    transition: none;
-}
 .app-theme-velvet-signal .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel:has(> ul:hover) > .a-TreeView-row:is(.is-selected, .is-current--top) {
     background-color: var(--app-surface-selected) !important; /* Iris: .is-current--top.is-hover */
 }
@@ -182,7 +176,7 @@ html.app-theme-velvet-signal:not([data-app-patterns="off"]) body.apex-theme-iris
 /* Nested branches (for example Design > Mobile Patterns) receive the same ancestor hover class while the
    pointer crosses their children. Keep the branch at its resting fill; its own row or label still highlights. */
 .app-theme-velvet-signal .apex-theme-iris .t-TreeNav .a-TreeView-node:has(> ul:hover)
-> .a-TreeView-row.is-hover:not(.is-current--top, .is-selected, .is-focused) {
+> .a-TreeView-row:not(.is-current--top, .is-selected) {
     background-color: transparent !important; /* Iris: .a-TreeView-row.is-hover{…!important} */
     transition: none;
 }

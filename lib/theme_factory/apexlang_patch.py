@@ -28,6 +28,7 @@ def plan_install(
     package_root: Path,
     mode: str = "preserve",
     background_patterns: Optional[bool] = None,
+    server_preference: Optional[bool] = None,
 ) -> InstallPatch:
     """Plan staged changes for installing a theme package into an APEXLang export."""
     if mode not in ("preserve", "enable", "disable"):
@@ -42,6 +43,8 @@ def plan_install(
     registry_document = read_registry_document(export_dir)
     if background_patterns is None:
         background_patterns = (registry_document or {}).get("backgroundPatterns", True)
+    if server_preference is None:
+        server_preference = bool((registry_document or {}).get("serverPreference", False))
     verify_runtime_ownership(export_dir, registry_document)
 
     # The first install records the app's own navigation menu style so the last uninstall can put it back.
@@ -188,6 +191,8 @@ def plan_install(
     }
     if has_original_style:
         registry_payload["originalNavigationMenuStyle"] = original_nav_style
+    if server_preference:
+        registry_payload["serverPreference"] = True  # written only when on, so default installs keep their registry
     reg_rel = Path("shared-components/static-files/theme-factory/runtime/registry.json")
     after_files[reg_rel] = json.dumps(registry_payload, indent=2) + "\n"
 
@@ -252,7 +257,9 @@ def plan_install(
         before_files[p0_rel] = before_p0
 
     # Build bootstrap regions
-    bootstrap_regions = build_bootstrap_regions(default_theme, switcher_enabled, all_pkgs, background_patterns=background_patterns)
+    bootstrap_regions = build_bootstrap_regions(default_theme, switcher_enabled, all_pkgs,
+                                                background_patterns=background_patterns,
+                                                server_preference=server_preference)
 
     if not before_p0:
         after_p0 = f"page 0 (\n    name: Global Page\n{bootstrap_regions}\n)\n"

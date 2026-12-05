@@ -3,9 +3,12 @@ import tempfile
 import unittest
 
 from lib.theme_factory.css_bundle import (
+    build_app_bundle,
     build_theme_css,
     flatten_css,
     render_font_css,
+    URL_RE,
+    rewrite_relative_urls,
 )
 from lib.theme_factory.manifest import FontFace, FontRole, ThemeManifest
 
@@ -218,3 +221,92 @@ class CssBundleTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AppBundleTests(unittest.TestCase):
+    """build_app_bundle: one stylesheet, same order as app.css, every relative url() rebased to css/."""
+
+    APP_CSS = (
+        "/* header */\n"
+        '@import "foundation/a.css";\n'
+        '@import "pages/p.css";\n'
+        "/* @themes:start */\n"
+        '@import "themes/t1/theme.css";\n'
+        '@import "themes/t2/theme.css";\n'
+        "/* @themes:end */\n"
+    )
+
+    def make_tree(self, root: Path) -> Path:
+        css = root / "css"
+        (css / "foundation").mkdir(parents=True)
+        (css / "pages").mkdir(parents=True)
+        (css / "foundation/a.css").write_text(".foundation { color: red; }\n", encoding="utf-8")
+        (css / "pages/p.css").write_text(".page { background: url(../img/bg.png); }\n", encoding="utf-8")
+        return css
+
+    def test_bundle_has_no_import_and_keeps_order(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            css = self.make_tree(Path(tmp))
+            bundle = build_app_bundle(css, self.APP_CSS, {
+                "t1": ".t1 { color: blue; }\n",
+                "t2": ".t2 { color: green; }\n",
+            })
+            self.assertNotIn("@import", bundle)
+            order = [bundle.index(token) for token in (".foundation", ".page", ".t1", ".t2", "@themes:end")]
+            self.assertEqual(order, sorted(order))
+
+    def test_theme_relative_urls_are_rebased_under_the_theme_folder(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            css = self.make_tree(Path(tmp))
+            font = '@font-face { src: url("./fonts/body.woff2") format("woff2"); }\n'
+            art = '.hero::after { background-image: url("./artwork/hero.jpg"); }\n'
+            bundle = build_app_bundle(css, self.APP_CSS, {"t1": font + art, "t2": "/* none */\n"})
+            self.assertIn('url("themes/t1/fonts/body.woff2")', bundle)
+            self.assertIn('url("themes/t1/artwork/hero.jpg")', bundle)
+            self.assertNotIn("./fonts/", bundle)
+
+    def test_foundation_and_page_urls_are_rebased_from_their_own_folder(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            css = self.make_tree(Path(tmp))
+            bundle = build_app_bundle(css, self.APP_CSS, {"t1": "", "t2": ""})
+            self.assertIn("url(img/bg.png)", bundle)  # pages/p.css -> ../img/bg.png, normalised from css/
+
+    def test_rewrite_leaves_absolute_and_data_urls_alone(self):
+        text = '.a { background: url("data:image/png;base64,AA") url(https://x.example/a.png) url(/abs.png) url(#frag) url(\'./b.png\'); }'
+        out = rewrite_relative_urls(text, "themes/t")
+        self.assertIn("url(\"data:image/png;base64,AA\")", out)
+        self.assertIn("url(https://x.example/a.png)", out)
+        self.assertIn("url(/abs.png)", out)
+        self.assertIn("url(#frag)", out)
+        self.assertIn("url('themes/t/b.png')", out)
+
+    def test_bundle_is_deterministic(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            css = self.make_tree(Path(tmp))
+            first = build_app_bundle(css, self.APP_CSS, {"t1": "a{}\n", "t2": "b{}\n"})
+            second = build_app_bundle(css, self.APP_CSS, {"t1": "a{}\n", "t2": "b{}\n"})
+            self.assertEqual(first, second)
+
+
+class AppBundleExportTests(unittest.TestCase):
+    """The bundle as shipped in the app 102 export: it must load from css/ with no @import and no dead url()."""
+
+    REPO = Path(__file__).resolve().parent.parent
+    EXPORT_CSS = REPO / "applications/ut/shared-components/static-files/css"
+
+    def test_shipped_bundle_has_no_import(self):
+        bundle = (self.EXPORT_CSS / "app.bundle.css").read_text(encoding="utf-8")
+        self.assertNotIn("@import", bundle)
+
+    def test_every_relative_url_in_the_bundle_exists_under_css(self):
+        bundle = (self.EXPORT_CSS / "app.bundle.css").read_text(encoding="utf-8")
+        targets = [m.group("u") for m in URL_RE.finditer(bundle)]
+        relative = [t for t in targets if not t.startswith(("data:", "http:", "https:", "//", "/", "#"))]
+        self.assertTrue(relative, "expected the theme fonts and artwork to be referenced")
+        missing = [t for t in relative if not (self.EXPORT_CSS / t).is_file()]
+        self.assertEqual(missing, [])
+
+    def test_application_loads_the_bundle_not_the_import_chain(self):
+        application = (self.REPO / "applications/ut/application.apx").read_text(encoding="utf-8")
+        self.assertIn("fileUrls: #APP_FILES#css/app.bundle.css", application)
+        self.assertNotIn("#APP_FILES#css/app.css", application)

@@ -131,5 +131,28 @@ class ThemeRecipeTests(unittest.TestCase):
         self.assertEqual(round(contrast_ratio("#777777", "#FFFFFF"), 2), 4.48)
 
 
+    def test_shared_adapters_is_an_optional_list_of_known_families(self):
+        raw = self.valid_raw()
+        self.assertEqual(self.load(raw).identity.name, raw["identity"]["name"])  # absent: fine
+        cases = [
+            (["dark-chrome"], None),
+            ([], None),
+            ("dark-chrome", "must be a list"),
+            ([1], "must be a list"),
+            (["dark-chrome", "dark-chrome"], "unique"),
+            (["no-such-family"], "Unknown shared adapter family"),
+        ]
+        for index, (value, message) in enumerate(cases):
+            raw = self.valid_raw()
+            directory = f"shared-adapters-{index}"
+            raw["identity"]["name"] = directory
+            raw["sharedAdapters"] = value
+            if message is None:
+                self.load(raw, directory)
+            else:
+                with self.assertRaisesRegex(PackageError, message):
+                    self.load(raw, directory)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,3 +1,4 @@
 {
-  "defaultTheme": "linen"
+  "defaultTheme": "linen",
+  "serverPreference": false
 }

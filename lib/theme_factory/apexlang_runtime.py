@@ -23,24 +23,20 @@ def build_bootstrap_html(
     switcher_enabled: bool,
     themes_json_str: str,
     hash_links: bool = False,
-    legacy_key: Optional[str] = None,
     background_patterns: bool = True,
+    server_preference: bool = False,
 ) -> str:
     if default_theme != "iris" and NAME_REGEX.fullmatch(str(default_theme)) is None:
         raise PackageError(f"Unsafe default theme name '{default_theme}'")
     extras = ""
-    if legacy_key:
-        extras += f"""
-      var legacy = window.localStorage.getItem({json.dumps(legacy_key)});
-      if (legacy) {{
-        if (!window.localStorage.getItem(key)) {{
-          var migrated = legacy === "none" ? "iris" : legacy;
-          if (allowed.indexOf(migrated) !== -1) {{
-            window.localStorage.setItem(key, migrated);
-          }}
-        }}
-        window.localStorage.removeItem({json.dumps(legacy_key)});
-      }}"""
+    if server_preference:
+        # the server's saved choice seeds an empty browser store; a hash link below still wins over it
+        extras += """
+      var serverTheme = config.serverTheme || "";
+      if (/^[a-z0-9-]{1,40}$/.test(serverTheme) && allowed.indexOf(serverTheme) !== -1
+          && window.localStorage.getItem(key) === null) {
+        window.localStorage.setItem(key, serverTheme);
+      }"""
     if hash_links:
         extras += """
       var match = /(?:^#|&)theme=([a-z0-9-]{1,40})(?:&|$)/.exec(window.location.hash);
@@ -55,6 +51,8 @@ def build_bootstrap_html(
           }
         }
       }"""
+    server_lines = ('  serverPreference: true,\n  serverTheme: "&P0_THEME_FACTORY_PREFERENCE.",\n'
+                    if server_preference else "")
     return f"""{MARKER_HTML}
 <script>
 window.APEX_THEME_FACTORY_CONFIG = {{
@@ -62,7 +60,7 @@ window.APEX_THEME_FACTORY_CONFIG = {{
   defaultTheme: "{default_theme}",
   switcherEnabled: {"true" if switcher_enabled else "false"},
   backgroundPatterns: {"true" if background_patterns else "false"},
-  themes: {themes_json_str}
+{server_lines}  themes: {themes_json_str}
 }};
 (function (doc, config) {{
   "use strict";
@@ -124,8 +122,8 @@ def build_bootstrap_regions(
     switcher_enabled: bool,
     themes: list,
     hash_links: bool = False,
-    legacy_key: Optional[str] = None,
     background_patterns: bool = True,
+    server_preference: bool = False,
 ) -> str:
     """Generate APEXLang for the two owned Page 0 bootstrap regions (standard + dialog slots)."""
     themes_data = [
@@ -142,8 +140,8 @@ def build_bootstrap_regions(
             switcher_enabled,
             script_json(themes_data),
             hash_links=hash_links,
-            legacy_key=legacy_key,
             background_patterns=background_patterns,
+            server_preference=server_preference,
         ),
         " " * 16,
     )
@@ -222,3 +220,51 @@ def build_switcher_entries(themes: list) -> str:
         sequence += 10
     chunks.append(entry(f"{SWITCHER_ENTRY_PREFIX}choice-iris", "Iris", sequence, SWITCHER_PARENT_ID))
     return "\n".join(chunks)
+
+
+def build_preference_plsql(theme_names) -> dict:
+    """PL/SQL for the optional server-side theme preference (flag: serverPreference in theme-factory.json).
+
+    "save" is the body of the application process THEME_FACTORY_SAVE_PREFERENCE (an Ajax callback that the runtime
+    calls with x01 = theme name, or empty for the app default). "seed" is the body of a page 0 before-header process
+    that sets the page item P0_THEME_FACTORY_PREFERENCE, which the bootstrap substitutes into serverTheme.
+    Both accept only "iris" and the installed theme names, so a request cannot store an arbitrary value.
+    """
+    names = ["iris", *[str(name) for name in theme_names]]
+    for name in names:
+        if name != "iris" and NAME_REGEX.fullmatch(name) is None:
+            raise PackageError(f"Unsafe theme name '{name}'")
+    allowed = ", ".join(f"'{name}'" for name in names)
+    save = f"""declare
+  l_theme varchar2(40) := apex_application.g_x01;
+begin
+  if l_theme is null then
+    apex_util.remove_preference('THEME_FACTORY_THEME_' || :APP_ID);
+  elsif l_theme in ({allowed}) then
+    apex_util.set_preference('THEME_FACTORY_THEME_' || :APP_ID, l_theme);
+  else
+    raise_application_error(-20001, 'Unknown theme');
+  end if;
+end;"""
+    seed = f"""declare
+  l_theme varchar2(40) := apex_util.get_preference('THEME_FACTORY_THEME_' || :APP_ID);
+begin
+  :P0_THEME_FACTORY_PREFERENCE := case when l_theme in ({allowed}) then l_theme end;
+end;"""
+    return {"save": save, "seed": seed}
+
+
+if __name__ == "__main__":
+    import argparse
+    from pathlib import Path
+
+    from lib.theme_factory.discovery import theme_names
+
+    parser = argparse.ArgumentParser(description="Print the PL/SQL for the optional server-side theme preference")
+    parser.add_argument("--repo-root", type=Path, default=Path(__file__).resolve().parents[2])
+    args = parser.parse_args()
+    snippets = build_preference_plsql(theme_names(args.repo_root))
+    print("-- Application process THEME_FACTORY_SAVE_PREFERENCE: type PL/SQL code, point Ajax Callback")
+    print(snippets["save"])
+    print("-- Page 0 process (point: Before Header) that sets the hidden item P0_THEME_FACTORY_PREFERENCE")
+    print(snippets["seed"])

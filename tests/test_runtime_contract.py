@@ -1,4 +1,5 @@
 from pathlib import Path
+import json
 import shutil
 import unittest
 
@@ -96,8 +97,10 @@ console.log(JSON.stringify({{ storage, classes: Array.from(classList), dataset }
         res = subprocess.run([NODE_BIN, "-e", runner], capture_output=True, text=True, check=True)
         return json.loads(res.stdout)
 
-    def _use_in_node(self, name: str, storage: dict, hash_str: str = "", blocked: bool = False) -> dict:
-        """Load the runtime with a config (default linen), call ApexThemeFactory.use(name)."""
+    def _use_in_node(self, name: str, storage: dict, hash_str: str = "", blocked: bool = False, apex_js: str = "undefined",
+                     config_extra: str = "") -> dict:
+        """Load the runtime with a config (default linen), call ApexThemeFactory.use(name).
+        apex_js is the JavaScript value of window.apex (the runtime reads its text messages from it)."""
         import json, subprocess
         runtime = (Path(__file__).resolve().parent.parent / "installer/theme-factory-runtime.js").read_text(encoding="utf-8")
         runner = f"""
@@ -106,10 +109,11 @@ let reloaded = false, replaced = null, notice = null;
 const classes = new Set(["app-theme-linen", "page-405"]);
 globalThis.CustomEvent = class {{ constructor(type) {{ this.type = type; }} }};
 globalThis.window = {{
-  APEX_THEME_FACTORY_CONFIG: {{ appId: 102, defaultTheme: "linen", switcherEnabled: true,
+  APEX_THEME_FACTORY_CONFIG: {{ appId: 102, defaultTheme: "linen", switcherEnabled: true, {config_extra}
     themes: [{{ name: "linen", title: "Linen" }}, {{ name: "cobalt-press", title: "Cobalt Press" }}] }},
   location: {{ hash: {json.dumps(hash_str)}, pathname: "/p", search: "", reload: () => {{ reloaded = true; }} }},
   history: {{ replaceState: (a, b, url) => {{ replaced = url; }} }},
+  apex: {apex_js},
   localStorage: {{
     getItem: (k) => Object.prototype.hasOwnProperty.call(storage, k) ? storage[k] : null,
     setItem: (k, v) => {{ storage[k] = String(v); }},
@@ -125,7 +129,8 @@ globalThis.document = {{ documentElement: {{ dataset: {{}}, classList: {{
 }} }}, dispatchEvent: () => true }};
 {runtime}
 const result = window.ApexThemeFactory.use({json.dumps(name)});
-console.log(JSON.stringify({{ result, storage, reloaded, replaced, notice, classes: [...classes], current: window.ApexThemeFactory.current() }}));
+console.log(JSON.stringify({{ result, storage, reloaded, replaced, notice, classes: [...classes], current: window.ApexThemeFactory.current(),
+  server: globalThis.__server || [] }}));
 """
         res = subprocess.run([NODE_BIN, "-e", runner], capture_output=True, text=True, check=True)
         return json.loads(res.stdout)
@@ -140,6 +145,59 @@ console.log(JSON.stringify({{ result, storage, reloaded, replaced, notice, class
             expected = {"page-405"} if current == "iris" else {"page-405", "app-theme-" + current}
             self.assertEqual(set(result["classes"]), expected)
             self.assertIn("could not save", result["notice"])
+
+    @unittest.skipUnless(NODE_BIN, "node is not installed")
+    def test_runtime_translates_the_error_message_through_apex_text_messages(self):
+        messages = {"THEME_FACTORY.APPLIED_NOT_SAVED": "Thème appliqué. Le navigateur n'a pas pu enregistrer le choix."}
+
+        def apex_with(lookup: str) -> str:
+            # apex.message.alert forwards to window.alert so the test can read what the visitor would see
+            return ("{ lang: { getMessage: (k) => " + lookup + " }, "
+                    "message: { alert: (m) => window.alert(m) } }")
+
+        translated = self._use_in_node("cobalt-press", {}, blocked=True,
+                                       apex_js=apex_with("(" + json.dumps(messages) + ")[k]"))
+        self.assertIn("Thème appliqué", translated["notice"])
+        # getMessage answers with the key itself when no message exists: the English fallback is used
+        untranslated = self._use_in_node("cobalt-press", {}, blocked=True, apex_js=apex_with("k"))
+        self.assertEqual(untranslated["notice"], "Theme applied to this page. Your browser could not save the choice.")
+        # no apex.lang at all (e.g. a page without APEX JavaScript): still the English text, no exception
+        bare = self._use_in_node("cobalt-press", {}, blocked=True, apex_js="{ message: {} }")
+        self.assertIn("could not save", bare["notice"])
+
+    SERVER_STUB = ("{ server: { process: (n, d, o) => { (globalThis.__server = globalThis.__server || []).push([n, d, o]); "
+                   "return { then: (ok, fail) => ok() }; } } }")
+
+    @unittest.skipUnless(NODE_BIN, "node is not installed")
+    def test_server_preference_saves_through_the_process_and_reloads_after_it(self):
+        on = self._use_in_node("cobalt-press", {}, apex_js=self.SERVER_STUB, config_extra="serverPreference: true,")
+        self.assertEqual(on["server"], [["THEME_FACTORY_SAVE_PREFERENCE", {"x01": "cobalt-press"}, {"dataType": "text"}]])
+        self.assertTrue(on["reloaded"])
+        # the app default is sent empty, so the server forgets the choice as the browser does
+        default = self._use_in_node("default", {}, apex_js=self.SERVER_STUB, config_extra="serverPreference: true,")
+        self.assertEqual(default["server"][0][1], {"x01": ""})
+        # blocked browser storage: the server still gets the choice, and the page is not reloaded
+        blocked = self._use_in_node("cobalt-press", {}, blocked=True, apex_js=self.SERVER_STUB,
+                                    config_extra="serverPreference: true,")
+        self.assertEqual(blocked["server"][0][1], {"x01": "cobalt-press"})
+        self.assertFalse(blocked["reloaded"])
+        # off (the default): no request at all, and the reload happens straight away
+        off = self._use_in_node("cobalt-press", {}, apex_js=self.SERVER_STUB)
+        self.assertEqual(off["server"], [])
+        self.assertTrue(off["reloaded"])
+
+    def test_preference_plsql_only_accepts_the_installed_names(self):
+        from lib.theme_factory.apexlang_runtime import build_preference_plsql
+        from lib.theme_factory.errors import PackageError
+        plsql = build_preference_plsql(["linen", "cobalt-press"])
+        self.assertIn("elsif l_theme in ('iris', 'linen', 'cobalt-press') then", plsql["save"])
+        self.assertIn("apex_util.set_preference('THEME_FACTORY_THEME_' || :APP_ID, l_theme);", plsql["save"])
+        self.assertIn("raise_application_error(-20001, 'Unknown theme');", plsql["save"])
+        self.assertIn("apex_util.remove_preference('THEME_FACTORY_THEME_' || :APP_ID);", plsql["save"])
+        self.assertIn(":P0_THEME_FACTORY_PREFERENCE := case when l_theme in ('iris', 'linen', 'cobalt-press') then l_theme end;",
+                      plsql["seed"])
+        with self.assertRaises(PackageError):
+            build_preference_plsql(["bad';drop"])
 
     @unittest.skipUnless(NODE_BIN, "node is not installed")
     def test_runtime_use_stores_choices_and_forgets_the_app_default(self):
@@ -164,7 +222,7 @@ console.log(JSON.stringify({{ result, storage, reloaded, replaced, notice, class
             {"name": "solarized-dark", "title": "Solarized Dark", "className": "app-theme-solarized-dark"},
         ]
         themes_json = script_json(themes)
-        html_app = build_bootstrap_html("linen", True, themes_json, hash_links=True, legacy_key="app.theme")
+        html_app = build_bootstrap_html("linen", True, themes_json, hash_links=True)
         html_inst = build_bootstrap_html("linen", True, themes_json, hash_links=False)
 
         # 1. Typo in storage
@@ -177,25 +235,13 @@ console.log(JSON.stringify({{ result, storage, reloaded, replaced, notice, class
         self.assertEqual(r["dataset"]["appThemeCurrent"], "linen")
         self.assertNotIn("apex.themeFactory.102", r["storage"])
 
-        # 3. Legacy migration none -> iris
-        r = self._run_bootstrap_in_node(html_app, {"app.theme": "none"})
-        self.assertEqual(r["dataset"]["appThemeCurrent"], "iris")
-        self.assertEqual(r["storage"].get("apex.themeFactory.102"), "iris")
-        self.assertNotIn("app.theme", r["storage"])
-        self.assertFalse(any(c.startswith("app-theme-") for c in r["classes"]))
-
-        # 4. Legacy migration solarized-dark
-        r = self._run_bootstrap_in_node(html_app, {"app.theme": "solarized-dark"})
-        self.assertEqual(r["dataset"]["appThemeCurrent"], "solarized-dark")
-        self.assertEqual(r["storage"].get("apex.themeFactory.102"), "solarized-dark")
-        self.assertNotIn("app.theme", r["storage"])
-        self.assertIn("app-theme-solarized-dark", r["classes"])
-
-        # 5. Legacy migration invalid theme
-        r = self._run_bootstrap_in_node(html_app, {"app.theme": "typo"})
-        self.assertEqual(r["dataset"]["appThemeCurrent"], "linen")
-        self.assertNotIn("app.theme", r["storage"])
-        self.assertNotIn("apex.themeFactory.102", r["storage"])
+        # 3. The legacy "app.theme" key is no longer read or migrated: a stale value is left alone
+        for legacy in ("none", "solarized-dark"):
+            r = self._run_bootstrap_in_node(html_app, {"app.theme": legacy})
+            self.assertEqual(r["dataset"]["appThemeCurrent"], "linen")
+            self.assertNotIn("apex.themeFactory.102", r["storage"])
+            self.assertEqual(r["storage"].get("app.theme"), legacy)
+            self.assertFalse(any(c.startswith("app-theme-") and c != "app-theme-linen" for c in r["classes"]))
 
         # 6. Hash link #theme=cobalt-press
         r = self._run_bootstrap_in_node(html_app, {}, "#theme=cobalt-press")

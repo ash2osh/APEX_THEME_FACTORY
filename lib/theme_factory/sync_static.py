@@ -4,6 +4,8 @@
   sample-themes/<name>/css/theme.css (+ its @imports) -> …/css/themes/<name>/theme.css  (one flattened file,
                                                           + generated @font-face; 1 request instead of 9)
   sample-themes/<name>/fonts/**/*.woff2     -> …/css/themes/<name>/fonts/  (only when the theme declares fonts)
+  static-files/css/app.css + every theme   -> …/css/app.bundle.css  (one flattened stylesheet, no @import; the app's
+                                                          CSS file URL. css/app.css stays for backward compatibility)
   sample-themes/<name>/theme.json           -> …/css/themes/<name>/theme.json  (read by the switcher and page 405)
   sample-themes/<name>/artwork/hero.jpg     -> …/css/themes/<name>/artwork/hero.jpg (optional)
   sample-themes/<name>/preview/cover.jpg    -> …/css/themes/<name>/cover.jpg
@@ -24,7 +26,7 @@ import re
 
 from lib.theme_factory.apexlang_parser import find_file_block, remove_file_blocks
 from lib.theme_factory.apexlang_runtime import build_bootstrap_html, script_json
-from lib.theme_factory.css_bundle import flatten_css, render_font_css, render_hero_artwork_css
+from lib.theme_factory.css_bundle import build_app_bundle, flatten_css, render_font_css, render_hero_artwork_css
 from lib.theme_factory.manifest import load_manifest
 from lib.theme_factory.static_files import file_block
 
@@ -55,6 +57,17 @@ def _replace_region_html(text: str, region: str, html: str) -> str:
         raise ValueError(f"{PAGE_ZERO}: region '{region}' has no ```html source block")
     body = "\n".join(opening["indent"] + line if line.strip() else line for line in html.splitlines())
     return text[:opening.end()] + "\n" + body + "\n" + text[closing.start():]
+
+
+def _server_preference(root: Path) -> bool:
+    """The optional "serverPreference" flag in applications/ut/theme-factory.json (default false)."""
+    path = root / THEME_FACTORY_JSON
+    if not path.is_file():
+        return False
+    value = json.loads(path.read_text(encoding="utf-8")).get("serverPreference", False)
+    if not isinstance(value, bool):
+        raise ValueError(f"{THEME_FACTORY_JSON}: serverPreference must be true or false")
+    return value
 
 
 def _default_theme(root: Path, themes: list[str]) -> str:
@@ -185,7 +198,7 @@ def sync(root: Path, *, check: bool = False) -> SyncReport:
             True,
             script_json(themes_data),
             hash_links=True,
-            legacy_key="app.theme",
+            server_preference=_server_preference(root),
         )
         new_p0 = _replace_region_html(current_p0, "theme", boot)
         new_p0 = _replace_region_html(new_p0, "theme_dialog", DIALOG_NOTE + boot)
@@ -215,6 +228,9 @@ def sync(root: Path, *, check: bool = False) -> SyncReport:
             wanted[rel] = new_css.encode("utf-8") if path == app_css else path.read_bytes()
     for name in themes:
         wanted.update(_theme_files(root / "sample-themes" / name, name))
+    # (2b) one bundle for the app: foundation, pages and every theme, in app.css order (see build_app_bundle)
+    theme_bundles = {name: wanted[f"css/themes/{name}/theme.css"].decode("utf-8") for name in themes}
+    wanted["css/app.bundle.css"] = build_app_bundle(source / "css", new_css, theme_bundles).encode("utf-8")
 
     # (3) copy + register
     original_apx = apx.read_text(encoding="utf-8")

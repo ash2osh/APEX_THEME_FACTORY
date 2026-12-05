@@ -29,20 +29,23 @@
     color: var(--app-color-primary);
 }
 
+/* @adapter dark-chrome/shell#1 prefix=est - generated from theme-templates/adapters/dark-chrome/shell.css.tmpl; edit there, then run scripts/theme.sh adapters */
+/* Nav-bar / menu-toggle buttons: readable at rest, emphasized on hover */
 .app-theme-estate-slate-dark .apex-theme-iris .t-Header .t-Button--header {
     --a-button-text-color: var(--app-text-emphasized);
     --a-button-hover-text-color: var(--app-text-emphasized);
     --a-button-border-radius: var(--app-radius-sm);
 }
 
-/* ---- Side navigation: deep command rail ------------------------------------------------- */
+/* ---- Side navigation: side-bar surface, selection pill with light text ----------- */
 .app-theme-estate-slate-dark .apex-theme-iris .t-Body-nav {
     --ut-body-nav-background-color: var(--app-surface-chrome);
-    --ut-body-nav-text-color: var(--app-text-secondary);
+    --ut-body-nav-text-color: var(--app-text-secondary);            /* ≥ 4.5:1 on the side bar */
     --ut-body-nav-border-color: var(--app-border-color);
     --ut-body-nav-scrollbar-thumb-background-color: var(--app-border-strong);
     --ut-body-nav-scrollbar-track-background-color: var(--app-surface-chrome);
 }
+/* @adapter-end dark-chrome/shell#1 */
 
 .app-theme-estate-slate-dark .apex-theme-iris .t-Body-nav .t-TreeNav {
     --a-treeview-node-selected-background-color: var(--app-surface-selected);
@@ -53,18 +56,20 @@
     --a-treeview-node-font-weight: var(--app-font-weight-medium);
 }
 
+/* @adapter dark-chrome/shell#2 prefix=est - generated from theme-templates/adapters/dark-chrome/shell.css.tmpl; edit there, then run scripts/theme.sh adapters */
+/* Iris paints current/expanded top-level rows white-on-translucent for its dark nav; neutralise. */
 .app-theme-estate-slate-dark .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel .a-TreeView-row.is-current--top,
 .app-theme-estate-slate-dark .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel ul,
 .app-theme-estate-slate-dark .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel.is-collapsible > .a-TreeView-row {
     background-color: transparent;
     color: inherit;
 }
-
 .app-theme-estate-slate-dark .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel .a-TreeView-row.is-current,
 .app-theme-estate-slate-dark .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel .a-TreeView-row.is-current--top.is-selected,
 .app-theme-estate-slate-dark .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel .a-TreeView-row.is-selected {
     background-color: var(--app-surface-selected);
 }
+/* @adapter-end dark-chrome/shell#2 */
 
 .app-theme-estate-slate-dark .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel .a-TreeView-row.is-hover {
     background-color: var(--app-surface-hover) !important; /* Iris: .a-TreeView-row.is-hover{...!important} */
@@ -76,34 +81,30 @@
     color: var(--app-text-emphasized);
 }
 
-/* Style B Navigation Menu */
+/* @adapter dark-chrome/shell#3 prefix=est - generated from theme-templates/adapters/dark-chrome/shell.css.tmpl; edit there, then run scripts/theme.sh adapters */
+/* Style B (template option on the Side Navigation Menu list) gives the pill geometry; Iris fills the current
+   pill teal + white — keep the pill, use the selection surface and light text. */
 .app-theme-estate-slate-dark .apex-theme-iris .t-TreeNav--styleB .a-TreeView-node--topLevel .a-TreeView-row {
     border-radius: var(--app-radius-sm);
 }
-
 .app-theme-estate-slate-dark .apex-theme-iris .t-TreeNav--styleB .a-TreeView-node--topLevel .a-TreeView-row.is-current--top,
 .app-theme-estate-slate-dark .apex-theme-iris .t-TreeNav--styleB .a-TreeView-node--topLevel .a-TreeView-row.is-current--top.is-selected {
     background-color: var(--app-surface-selected);
 }
-
 .app-theme-estate-slate-dark .apex-theme-iris .t-TreeNav--styleB .a-TreeView-node--topLevel .a-TreeView-content.is-current--top,
 .app-theme-estate-slate-dark .apex-theme-iris .t-TreeNav--styleB .a-TreeView-node--topLevel .a-TreeView-row.is-current--top.is-selected + .a-TreeView-toggle {
     color: var(--app-text-emphasized);
 }
-
 .app-theme-estate-slate-dark .apex-theme-iris .t-TreeNav--styleB .a-TreeView-node--topLevel .a-TreeView-content.is-current--top.is-hover {
-    color: var(--app-text-emphasized) !important; /* Iris: color:#fff!important */
+    color: var(--app-text-emphasized) !important;      /* Iris: `color:#fff!important` */
 }
-
 .app-theme-estate-slate-dark .apex-theme-iris .t-TreeNav--styleB .a-TreeView-node--topLevel .a-TreeView-row.is-current--top.is-hover {
-    background-color: var(--app-surface-selected) !important; /* Iris: #006c91!important */
+    background-color: var(--app-surface-selected) !important;   /* Iris: `#006c91!important` */
 }
-
 /* Style A fallback */
 .app-theme-estate-slate-dark .apex-theme-iris .t-TreeNav--styleA .a-TreeView-node--topLevel {
     border-bottom-color: var(--ut-component-inner-border-color);
 }
-
 .app-theme-estate-slate-dark .apex-theme-iris .t-TreeNav--styleA .a-TreeView-node--topLevel.is-collapsible {
     color: inherit;
 }
@@ -116,20 +117,22 @@
     --ut-body-title-border-color: var(--app-border-color);
     --ut-body-title-text-color: var(--app-text-emphasized);
 }
-
 .app-theme-estate-slate-dark .apex-theme-iris .t-HeroRegion-title {
     color: var(--app-text-emphasized);
 }
+/* @adapter-end dark-chrome/shell#3 */
 
 .app-theme-estate-slate-dark .apex-theme-iris .t-HeroRegion-icon {
     color: var(--app-color-primary);
 }
 
+/* @adapter dark-chrome/shell#4 prefix=est - generated from theme-templates/adapters/dark-chrome/shell.css.tmpl; edit there, then run scripts/theme.sh adapters */
 /* ---- Footer: hairline separator, muted text ------------------------------------------------ */
 .app-theme-estate-slate-dark .apex-theme-iris .t-Footer {
     border-top-color: var(--app-border-color);
     color: var(--app-text-secondary);
 }
+/* @adapter-end dark-chrome/shell#4 */
 
 /* Overlapping architectural planes on the Iris page canvas. */
 html.app-theme-estate-slate-dark:not([data-app-patterns="off"]) body.apex-theme-iris .t-Body {

@@ -1,5 +1,6 @@
 """Shared adapter segments: rendering, drift detection, fence errors, and the copied-CSS measure."""
 
+import json
 from pathlib import Path
 import shutil
 import tempfile
@@ -82,6 +83,75 @@ class AdapterSyncTests(unittest.TestCase):
             self.css.write_text(text, encoding="utf-8")
             with self.assertRaises(PackageError, msg=label):
                 sync(self.root, check=True)
+
+
+class OptInAdapterTests(unittest.TestCase):
+    """A family in OPT_IN_FAMILIES is carried only by a theme whose recipe lists it in sharedAdapters."""
+
+    TEMPLATE = "/* @segment 1 */\n.app-theme-__NAME__ .t-Region { color: var(--app-text-primary); }\n"
+
+    def setUp(self):
+        self.root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.root)
+        template = self.root / "theme-templates/adapters/dark-chrome/shell.css.tmpl"
+        template.parent.mkdir(parents=True)
+        template.write_text(self.TEMPLATE, encoding="utf-8")
+
+    def make_theme(self, name: str, fenced: bool, listed) -> Path:
+        theme = self.root / "sample-themes" / name
+        (theme / "css/apex").mkdir(parents=True)
+        (theme / "theme.json").write_text("{}", encoding="utf-8")
+        body = begin_line("dark-chrome", "shell", 1, "dk") + "\n" + end_line("dark-chrome", "shell", 1) + "\n" \
+            if fenced else ".app-theme-%s .t-Region { color: red; }\n" % name
+        (theme / "css/apex/shell.css").write_text(body, encoding="utf-8")
+        recipe = {"identity": {"name": name}}
+        if listed is not None:
+            recipe["sharedAdapters"] = listed
+        (theme / "theme.recipe.json").write_text(json.dumps(recipe), encoding="utf-8")
+        return theme
+
+    def test_opted_in_theme_with_fences_renders(self):
+        self.make_theme("opted", fenced=True, listed=["dark-chrome"])
+        report = sync(self.root)
+        self.assertEqual(report.segments, 1)
+        self.assertIn(".app-theme-opted .t-Region { color: var(--app-text-primary); }",
+                      (self.root / "sample-themes/opted/css/apex/shell.css").read_text(encoding="utf-8"))
+
+    def test_fences_without_opt_in_are_refused(self):
+        self.make_theme("sneaky", fenced=True, listed=None)
+        with self.assertRaisesRegex(PackageError, "does not list it in theme.recipe.json sharedAdapters"):
+            sync(self.root, check=True)
+
+    def test_opt_in_without_fences_is_refused(self):
+        self.make_theme("lazy", fenced=False, listed=["dark-chrome"])
+        with self.assertRaisesRegex(PackageError, "carries no 'dark-chrome' fence"):
+            sync(self.root, check=True)
+
+    def test_unknown_family_in_the_recipe_is_refused(self):
+        self.make_theme("typo", fenced=False, listed=["dark-chrom"])
+        with self.assertRaisesRegex(PackageError, "unknown family 'dark-chrom'"):
+            sync(self.root, check=True)
+
+
+class DarkChromeRepositoryTests(unittest.TestCase):
+    DARK = ("carbon-volt", "coin-cavern", "solarized-dark", "velvet-signal", "estate-slate-dark")
+
+    def test_exactly_the_dark_themes_opt_in(self):
+        import json as _json
+        opted = []
+        for recipe in sorted((REPO_ROOT / "sample-themes").glob("*/theme.recipe.json")):
+            listed = _json.loads(recipe.read_text(encoding="utf-8")).get("sharedAdapters", [])
+            if listed:
+                opted.append(recipe.parent.name)
+                self.assertEqual(listed, ["dark-chrome"])
+        self.assertEqual(sorted(opted), sorted(self.DARK))
+
+    def test_each_dark_theme_carries_all_four_segments_once(self):
+        for theme in self.DARK:
+            text = (REPO_ROOT / "sample-themes" / theme / "css/apex/shell.css").read_text(encoding="utf-8")
+            for number in range(1, 5):
+                self.assertEqual(text.count(f"/* @adapter dark-chrome/shell#{number} "), 1, (theme, number))
+                self.assertEqual(text.count(f"/* @adapter-end dark-chrome/shell#{number} */"), 1, (theme, number))
 
 
 class RepositoryAdapterTests(unittest.TestCase):

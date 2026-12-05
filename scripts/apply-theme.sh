@@ -14,8 +14,13 @@ import json,re,sys
 root,name,jp=sys.argv[1:4]; th=json.load(open(jp, encoding="utf-8"))
 tf_path=f"{root}/applications/ut/theme-factory.json"
 # UTF-8 and LF explicitly: the platform defaults (cp1252, CRLF on Windows) would rewrite the export
+try:
+    document = json.load(open(tf_path, encoding="utf-8"))
+except FileNotFoundError:
+    document = {}
+document["defaultTheme"] = name  # other keys (serverPreference) are kept
 with open(tf_path, "w", encoding="utf-8", newline="\n") as f:
-    json.dump({"defaultTheme": name}, f, indent=2)
+    json.dump(document, f, indent=2)
     f.write("\n")
 nav=th.get("templateOptions",{}).get("navigationMenuStyle")  # schema v1 key (see schemas/theme-package.schema.json)
 if nav:

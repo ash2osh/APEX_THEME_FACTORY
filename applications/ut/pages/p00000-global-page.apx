@@ -48,16 +48,6 @@ page 0 (
                   var selected = config.defaultTheme;
                   if (config.switcherEnabled) {
                     try {
-                      var legacy = window.localStorage.getItem("app.theme");
-                      if (legacy) {
-                        if (!window.localStorage.getItem(key)) {
-                          var migrated = legacy === "none" ? "iris" : legacy;
-                          if (allowed.indexOf(migrated) !== -1) {
-                            window.localStorage.setItem(key, migrated);
-                          }
-                        }
-                        window.localStorage.removeItem("app.theme");
-                      }
                       var match = /(?:^#|&)theme=([a-z0-9-]{1,40})(?:&|$)/.exec(window.location.hash);
                       if (match) {
                         var hashTheme = match[1];
@@ -149,16 +139,6 @@ page 0 (
                   var selected = config.defaultTheme;
                   if (config.switcherEnabled) {
                     try {
-                      var legacy = window.localStorage.getItem("app.theme");
-                      if (legacy) {
-                        if (!window.localStorage.getItem(key)) {
-                          var migrated = legacy === "none" ? "iris" : legacy;
-                          if (allowed.indexOf(migrated) !== -1) {
-                            window.localStorage.setItem(key, migrated);
-                          }
-                        }
-                        window.localStorage.removeItem("app.theme");
-                      }
                       var match = /(?:^#|&)theme=([a-z0-9-]{1,40})(?:&|$)/.exec(window.location.hash);
                       if (match) {
                         var hashTheme = match[1];

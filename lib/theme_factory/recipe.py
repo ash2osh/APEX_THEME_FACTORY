@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 from typing import Any
 
+from lib.theme_factory.adapters import OPT_IN_FAMILIES
 from lib.theme_factory.errors import PackageError
 from lib.theme_factory.manifest import APEX_COMPATIBILITY, FONT_NAME_REGEX, NAME_REGEX, VALID_WEIGHTS
 
@@ -238,7 +239,7 @@ def load_recipe(path: Path) -> ThemeRecipe:
         raise PackageError("Recipe root must be an object")
 
     required_root_keys = {"schemaVersion", "identity", "palette", "typography", "geometry", "focus", "components"}
-    root_keys = {*required_root_keys, "fontProvenance", "rhythm", "interaction", "responsive"}
+    root_keys = {*required_root_keys, "fontProvenance", "rhythm", "interaction", "responsive", "sharedAdapters"}
     _check_allowed_keys(raw, root_keys, "")
     missing = sorted(required_root_keys - raw.keys())
     if missing:
@@ -246,6 +247,14 @@ def load_recipe(path: Path) -> ThemeRecipe:
     schema_version = raw["schemaVersion"]
     if schema_version not in {1, 2}:
         raise PackageError("schemaVersion must be 1 or 2")
+    shared_adapters = raw.get("sharedAdapters", [])
+    if not isinstance(shared_adapters, list) or not all(isinstance(item, str) for item in shared_adapters):
+        raise PackageError("'sharedAdapters' must be a list of adapter family names")
+    if len(shared_adapters) != len(set(shared_adapters)):
+        raise PackageError("'sharedAdapters' must contain unique values")
+    for family in shared_adapters:
+        if family not in OPT_IN_FAMILIES:
+            raise PackageError(f"Unknown shared adapter family '{family}' (known: {', '.join(OPT_IN_FAMILIES)})")
 
     identity_raw = _object(
         raw,

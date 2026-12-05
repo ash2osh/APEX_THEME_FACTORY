@@ -42,6 +42,7 @@ class InstallOptions:
     assume_yes: bool = False
     discard_translations: bool = False
     background_patterns: Optional[bool] = None
+    server_preference: Optional[bool] = None
 
 
 @dataclass(frozen=True)
@@ -357,7 +358,8 @@ def _run_install(options: InstallOptions, staging: list, state: dict) -> Operati
     diffs = []
     try:
         for package_root in package_roots:
-            patch = plan_install(staged_dir, package_root, options.switcher_mode, options.background_patterns)
+            patch = plan_install(staged_dir, package_root, options.switcher_mode, options.background_patterns,
+                                 options.server_preference)
             apply_patch(patch)
             diffs.append(patch.diff)
         staged_digest = canonical_digest(staged_dir)
@@ -519,6 +521,7 @@ def run_install_cli(args) -> None:
         app_id=args.app_id,
         switcher_mode=switcher_mode,
         background_patterns=None if args.background_patterns is None else args.background_patterns == "on",
+        server_preference=True if getattr(args, "server_preference", False) else None,
         backup_dir=getattr(args, "backup_dir", None),
         apply=getattr(args, "apply", False),
         discard_translations=getattr(args, "discard_translations", False),

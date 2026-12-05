@@ -44,7 +44,7 @@ app UT (
         ]
     }
     css {
-        fileUrls: #APP_FILES#css/app.css
+        fileUrls: #APP_FILES#css/app.bundle.css
     }
     authentication {
         scheme: @application-express

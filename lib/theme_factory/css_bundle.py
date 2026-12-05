@@ -1,8 +1,10 @@
 """CSS flattener, font renderer, and theme stylesheet bundler."""
 
+from collections.abc import Callable, Mapping
 from pathlib import Path
+import posixpath
 import re
-from typing import Sequence
+from typing import Optional, Sequence
 
 from lib.theme_factory.manifest import FontFace, ThemeManifest
 
@@ -41,10 +43,41 @@ HEADING_SELECTORS = (
 )
 
 
-def flatten_css(entry: Path, allowed_roots: Sequence[Path]) -> str:
-    """Recursively flatten CSS @import statements into a single stylesheet."""
+URL_RE = re.compile(r"url\(\s*(?P<q>[\"']?)(?P<u>[^\"')\s]+)(?P=q)\s*\)")
+_ABSOLUTE_URL_PREFIXES = ("data:", "http:", "https:", "//", "/", "#")
+
+
+def rewrite_relative_urls(text: str, base: str) -> str:
+    """Rebase every relative url(...) in `text` from directory `base` (POSIX, relative to the css root, '' for the root)
+    so it still resolves once the text is moved into css/app.bundle.css. Absolute, protocol-relative, data: and
+    fragment URLs are left alone."""
+    def _sub(match: re.Match) -> str:
+        target = match.group("u")
+        if target.startswith(_ABSOLUTE_URL_PREFIXES) or "://" in target:
+            return match.group(0)
+        quote = match.group("q")
+        rebased = posixpath.normpath(posixpath.join(base, target)) if base else posixpath.normpath(target)
+        return f"url({quote}{rebased}{quote})"
+    return URL_RE.sub(_sub, text)
+
+
+def flatten_css(
+    entry: Path,
+    allowed_roots: Sequence[Path],
+    *,
+    entry_text: Optional[str] = None,
+    overrides: Optional[Mapping[Path, str]] = None,
+    rewrite: Optional[Callable[[str, Path], str]] = None,
+) -> str:
+    """Recursively flatten CSS @import statements into a single stylesheet.
+
+    entry_text replaces the entry file's content (the caller may have just generated it). overrides maps a resolved
+    import target to text that is inlined instead of read from disk (used for theme bundles that are generated
+    elsewhere). rewrite, when given, is applied to each file's text before its own imports are resolved.
+    """
     entry = entry.resolve()
     resolved_roots = tuple(r.resolve() for r in allowed_roots)
+    overrides = {Path(k).resolve(): v for k, v in (overrides or {}).items()}
 
     visited: set[Path] = set()
     active_stack: list[Path] = []
@@ -55,16 +88,24 @@ def flatten_css(entry: Path, allowed_roots: Sequence[Path]) -> str:
         if file_path in visited:
             raise ValueError(f"duplicate CSS import: {file_path}")
 
+        if file_path in overrides:
+            visited.add(file_path)
+            res = overrides[file_path]
+            return res if res.endswith("\n") or not res else res + "\n"
+
         if not any(file_path.is_relative_to(r) for r in resolved_roots):
             raise ValueError(f"CSS file '{file_path}' escapes allowed roots")
 
-        if not file_path.exists() or not file_path.is_file():
+        from_entry_text = file_path == entry and entry_text is not None
+        if not from_entry_text and (not file_path.exists() or not file_path.is_file()):
             raise ValueError(f"CSS file not found: {file_path}")
 
         visited.add(file_path)
         active_stack.append(file_path)
 
-        content = file_path.read_text(encoding="utf-8")
+        content = entry_text if from_entry_text else file_path.read_text(encoding="utf-8")
+        if rewrite is not None:
+            content = rewrite(content, file_path)
         scan_content = _mask_comments(content)
         out_chunks = []
         last_idx = 0
@@ -120,6 +161,27 @@ def flatten_css(entry: Path, allowed_roots: Sequence[Path]) -> str:
         return res
 
     return _process_file(entry)
+
+
+def build_app_bundle(static_css: Path, app_css_text: str, theme_css: Mapping[str, str]) -> str:
+    """One stylesheet for the app: the foundation and page imports of app.css, then every theme bundle in the
+    same order the @themes block lists them, with relative url(...) rebased so the bundle resolves from css/.
+
+    theme_css maps theme name -> that theme's exported css/themes/<name>/theme.css text (already flattened and
+    relative to css/themes/<name>/). The output has no @import: one request instead of sixteen serial ones.
+    """
+    static_css = Path(static_css).resolve()
+    overrides = {
+        static_css / "themes" / name / "theme.css": rewrite_relative_urls(text, f"themes/{name}")
+        for name, text in theme_css.items()
+    }
+
+    def _rebase(text: str, path: Path) -> str:
+        base = path.parent.relative_to(static_css).as_posix()
+        return rewrite_relative_urls(text, "" if base == "." else base)
+
+    return flatten_css(static_css / "app.css", (static_css,), entry_text=app_css_text,
+                       overrides=overrides, rewrite=_rebase)
 
 
 def internal_family(theme_name: str, role: str) -> str:

@@ -105,5 +105,6 @@
         "sha256": "d2c51b0337e794967113daea6b0f894997466f24132f700dd8d8eb8345a2827e"
       }
     ]
-  }
+  },
+  "sharedAdapters": ["dark-chrome"]
 }

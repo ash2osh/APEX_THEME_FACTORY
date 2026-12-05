@@ -55,7 +55,7 @@ APEX_THEME_FACTORY/
 | Tool | Purpose | Doc |
 |---|---|---|
 | Firefox DevTools daemon (default; `--connect-existing` to the user's running Firefox, Marionette 2828) | runtime truth: DOM, console, network, screenshots | [FIREFOX_DEVTOOLS_MCP.md](FIREFOX_DEVTOOLS_MCP.md) |
-| Chrome DevTools daemon (`THEME_FACTORY_BROWSER=chrome`; `--autoConnect` to the user's running Chrome) | the same checks in Chrome; theme cover images | [CHROME_DEVTOOLS_MCP.md](CHROME_DEVTOOLS_MCP.md) |
+| Chrome DevTools daemon (optional: `THEME_FACTORY_BROWSER=chrome`; `--autoConnect` to the user's running Chrome) | the same checks in Chrome, for when Firefox is unavailable; theme cover images | [CHROME_DEVTOOLS_MCP.md](CHROME_DEVTOOLS_MCP.md) |
 | SQLcl `docker-demo` | `apex export / validate / import` in APEXLang | [APEXLANG_ROUNDTRIP.md](APEXLANG_ROUNDTRIP.md) |
 | `scripts/build-demo.sh` | Builds the public demo ZIP from app 102 | [PUBLIC_DEMO.md](PUBLIC_DEMO.md) |
 | `scripts/install-all-themes.sh` | Installs any/all theme packages into any APEX application with switcher | [README.md](../README.md) |
@@ -68,7 +68,7 @@ APEX_THEME_FACTORY/
 | Pitfalls record | every trap met in this project, by layer, with the fix | [`.agents/knowledge/pitfalls.md`](../.agents/knowledge/pitfalls.md) |
 
 CI runs `tests/run-offline.sh` on every push and pull request. Live checks need the local database and the
-approved Chrome session, so they run locally through `scripts/theme.sh release NAME`.
+approved Firefox session (or the Chrome session when `THEME_FACTORY_BROWSER=chrome`), so they run locally through `scripts/theme.sh release NAME`.
 
 ## Gallery and background patterns
 
@@ -82,7 +82,7 @@ The branch preview uses local app **94660**. [Open the preview gallery](http://l
 
 - ~~Static files upload path~~ decided 2026-09-13: `scripts/sync-static.sh` assembles `static-files/css|js/**` and
   `sample-themes/*/css/**` into `applications/ut/shared-components/static-files/` (registering `file` entries,
-  pruning stale ones); the app references `#APP_FILES#css/app.css` and `#APP_FILES#js/app.js`. Theme *linen*
+  pruning stale ones); the app references `#APP_FILES#css/app.bundle.css` (one flattened stylesheet built from `css/app.css`; `css/app.css` is kept too) and `#APP_FILES#js/app.js`. Theme *linen*
   is the default in app 102 (declared in `applications/ut/theme-factory.json`); visitors switch with the nav-bar **Theme** menu or page 405 *Themes* (both discover
   packages from `css/themes/<name>/theme.json` in the static files) — see `sample-themes/README.md`.
 - Known: APEX session-state protection rejects unknown query parameters on friendly URLs, so runtime switches

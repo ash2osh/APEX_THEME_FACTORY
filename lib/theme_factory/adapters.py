@@ -23,6 +23,7 @@ from __future__ import annotations
 import argparse
 from dataclasses import dataclass
 import difflib
+import json
 from pathlib import Path
 import re
 import sys
@@ -30,6 +31,10 @@ import sys
 from lib.theme_factory.errors import PackageError
 
 TEMPLATE_ROOT = Path("theme-templates/adapters")
+# Families a theme must opt into: its theme.recipe.json lists them in "sharedAdapters", and its CSS carries their fences
+# only in that case. The family-palette directories (dark, light, shared) need no opt-in and are not listed here.
+OPT_IN_FAMILIES = ("dark-chrome",)
+BEGIN_FAMILY_RE = re.compile(r"^/\* @adapter (?P<family>[a-z0-9-]+)/", re.M)
 BEGIN_RE = re.compile(
     r"^/\* @adapter (?P<family>[a-z0-9-]+)/(?P<file>[a-z0-9-]+)#(?P<segment>[0-9]+) "
     r"prefix=(?P<prefix>[a-z0-9]*)(?: .*)? \*/$"
@@ -123,17 +128,45 @@ def sync_file(repo_root: Path, css_path: Path, theme: str,
     return "\n".join(out) + "\n", count
 
 
+def opted_in_families(theme_root: Path) -> tuple[str, ...]:
+    """The families a theme's recipe lists in "sharedAdapters" (recipe.py validates the names and the shape)."""
+    path = theme_root / "theme.recipe.json"
+    if not path.is_file():
+        return ()
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    listed = raw.get("sharedAdapters", [])
+    return tuple(listed) if isinstance(listed, list) else ()
+
+
+def check_opt_in(theme_root: Path, carried: set[str]) -> None:
+    """Refuse a theme whose opt-in families and carried fences disagree, in either direction."""
+    listed = set(opted_in_families(theme_root))
+    for family in sorted(listed - set(OPT_IN_FAMILIES)):
+        raise PackageError(f"{theme_root.name}: sharedAdapters lists unknown family '{family}'")
+    for family in OPT_IN_FAMILIES:
+        if family in carried and family not in listed:
+            raise PackageError(f"{theme_root.name}: carries '{family}' adapter fences but does not list it in "
+                               "theme.recipe.json sharedAdapters")
+        if family in listed and family not in carried:
+            raise PackageError(f"{theme_root.name}: lists '{family}' in sharedAdapters but carries no '{family}' fence")
+
+
 def sync(repo_root: Path, check: bool = False) -> AdapterReport:
-    """Re-render every fenced segment in sample-themes/*/css; with check, only report drift."""
+    """Re-render every fenced segment in sample-themes/*/css; with check, only report drift.
+
+    Also enforces the opt-in: a family in OPT_IN_FAMILIES is carried by a theme only when its recipe lists it.
+    """
     repo_root = Path(repo_root).resolve()
     cache: dict[Path, dict[int, list[str]]] = {}
     drift: list[str] = []
     files = segments = 0
+    carried: dict[str, set[str]] = {}
     for css_path in sorted((repo_root / "sample-themes").glob("*/css/**/*.css")):
         text = css_path.read_text(encoding="utf-8")
         if "/* @adapter " not in text and "/* @adapter-end " not in text:
             continue
         theme = css_path.relative_to(repo_root / "sample-themes").parts[0]
+        carried.setdefault(theme, set()).update(m["family"] for m in BEGIN_FAMILY_RE.finditer(text))
         rendered, count = sync_file(repo_root, css_path, theme, cache)
         files += 1
         segments += count
@@ -141,6 +174,8 @@ def sync(repo_root: Path, check: bool = False) -> AdapterReport:
             drift.append(css_path.relative_to(repo_root).as_posix())
             if not check:
                 css_path.write_text(rendered, encoding="utf-8", newline="\n")
+    for theme_root in sorted(p for p in (repo_root / "sample-themes").iterdir() if (p / "theme.json").is_file()):
+        check_opt_in(theme_root, carried.get(theme_root.name, set()))
     return AdapterReport(files, segments, tuple(drift))
 
 

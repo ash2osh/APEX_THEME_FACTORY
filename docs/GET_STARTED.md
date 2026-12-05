@@ -270,6 +270,7 @@ In Windows PowerShell, the script is `.\scripts\install-all-themes.ps1`.
 | `--packages <zip,...>` | Installs these exact ZIP files instead. |
 | `--with-switcher` / `--without-switcher` | Adds the **Theme** menu or leaves it out. The default adds it, and a navigation bar that isn't a static list is refused. |
 | `--background-patterns on` / `off` | Sets the default page background for this app. Visitors can override it in their browser. |
+| `--server-preference` | Also saves each visitor's theme choice in the database. See [Server-side theme preference](#server-side-theme-preference). |
 | `--backup-dir <dir>` | Sets where the backup goes. The default is `theme-factory-backups/`. |
 | `--discard-translations` | Accepts that the import erases translated text. |
 
@@ -293,3 +294,51 @@ Running the installer again is safe: it finds its previous install and upgrades 
 
 Each SQLcl call stops after 30 minutes. For a very large app, set `THEME_FACTORY_SQLCL_TIMEOUT` to a higher number of
 seconds. If a call is stopped during the import, check the app and restore the backup if it needs it.
+
+### Translating the switcher
+
+The **Theme** menu labels and the one error message come from APEX text messages, so a translated app shows them in
+the visitor's language. Create these text messages in **Shared Components**, under **Text Messages**, with the names
+below exactly, and mark each one **Used in JavaScript**. Translate them for each application language as you would any
+other text message.
+
+| Name | English text |
+|---|---|
+| `THEME_FACTORY.IRIS` | Iris |
+| `THEME_FACTORY.BACKGROUND_PATTERN` | Background pattern |
+| `THEME_FACTORY.APP_DEFAULT` | App default |
+| `THEME_FACTORY.ON` | On |
+| `THEME_FACTORY.OFF` | Off |
+| `THEME_FACTORY.APPLIED_NOT_SAVED` | Theme applied to this page. Your browser could not save the choice. |
+
+A missing message is not an error: the runtime falls back to the English text above, so the switcher works before you
+create any of them.
+
+### Server-side theme preference
+
+By default a visitor's choice is kept in their browser only. The optional server-side preference also keeps it per user
+in the database, so it follows them to another browser:
+
+- Set `"serverPreference": true` in `applications/ut/theme-factory.json` (it is `false` by default), then run
+  `scripts/sync-static.sh` and import the app. For a consumer app, install with `--server-preference` (the install and
+  `install-all-themes` commands both take it; a later install keeps the setting from the registry).
+- When a visitor picks a theme, the runtime also calls the application process **THEME_FACTORY_SAVE_PREFERENCE**,
+  which stores `APEX_UTIL.SET_PREFERENCE('THEME_FACTORY_THEME_' || :APP_ID, theme)`. Choosing the app default removes it.
+- On a page load with nothing stored in the browser, the page 0 bootstrap uses the server value, read from the hidden
+  item **P0_THEME_FACTORY_PREFERENCE**. A choice already stored in the browser, and a `#theme=` link, still win.
+- The server accepts only `iris` and the installed theme names. Anything else is refused.
+
+The flag only changes the generated page 0 bootstrap. The two APEX objects it uses are not created by the installer; create them
+once, with the PL/SQL that this command prints for your installed themes:
+
+```bash
+python3 -m lib.theme_factory.apexlang_runtime --repo-root .
+```
+
+1. An application process **THEME_FACTORY_SAVE_PREFERENCE**: type *PL/SQL Code*, point *Ajax Callback*, with the first
+   snippet as its source.
+2. A hidden page 0 item **P0_THEME_FACTORY_PREFERENCE**, and a page 0 process (point *Before Header*) with the second
+   snippet as its source.
+
+> Not verified against a live APEX instance. The offline tests check the generated bootstrap in Node and the PL/SQL text,
+> but not that APEX runs the process or substitutes the item in the page 0 region. Check it in a test app first.

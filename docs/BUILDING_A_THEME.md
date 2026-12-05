@@ -123,7 +123,7 @@ See [Releasing a theme](#releasing-a-theme). `scripts/theme.sh release midnight 
 uninstaller and manual instructions.
 
 Every package needs a 960 px cover, so capture one once the theme shows in app 102. The `cover` command needs the
-Chrome daemon (`THEME_FACTORY_BROWSER=chrome`; see [docs/CHROME_DEVTOOLS_MCP.md](CHROME_DEVTOOLS_MCP.md)). It ignores
+browser daemon: Firefox by default, or Chrome with `THEME_FACTORY_BROWSER=chrome` (see [docs/FIREFOX_DEVTOOLS_MCP.md](FIREFOX_DEVTOOLS_MCP.md) and [docs/CHROME_DEVTOOLS_MCP.md](CHROME_DEVTOOLS_MCP.md)). It ignores
 a missing cover but refuses any other `check` error. You can also save your own 960 px JPEG at `preview/cover.jpg`.
 
 ```bash
@@ -148,7 +148,8 @@ holds numbered segments; each member theme carries the rendered text between fen
 /* @adapter-end dark/shell#1 */
 ```
 
-- Families today: **dark**: solarized-dark, carbon-volt, velvet-signal. **light**: estate-slate, citrus-pop, cobalt-press.
+- Families today: **dark**: solarized-dark, carbon-volt, velvet-signal, coin-cavern. **light**: estate-slate, citrus-pop,
+  cobalt-press. The **shared** family (shell) goes into every theme.
 - Change shared rules in the template, then run `scripts/theme.sh adapters`. `tests/run-offline.sh` fails while any
   fenced block differs from its template (`scripts/theme.sh adapters --check`), so a hand edit inside a fence
   cannot slip through.
@@ -156,6 +157,27 @@ holds numbered segments; each member theme carries the rendered text between fen
   the rendered CSS is committed in every theme.
 - `scripts/theme.sh check` warns `COPIED_CSS` when 65 % or more of a theme's own CSS is copied in blocks from
   another theme: share it through a family instead.
+
+### Opt-in families
+
+Some shared rules belong to a group of themes rather than to a palette family. A family listed in `OPT_IN_FAMILIES`
+(`lib/theme_factory/adapters.py`) is carried only by themes that ask for it in `theme.recipe.json`:
+
+```json
+"sharedAdapters": ["dark-chrome"]
+```
+
+- `dark-chrome` (`theme-templates/adapters/dark-chrome/shell.css.tmpl`) holds the Universal Theme side navigation,
+  tree, header, body title and footer overrides that all five dark themes restate identically: carbon-volt,
+  coin-cavern, solarized-dark, velvet-signal and estate-slate-dark. Each theme carries four `dark-chrome/shell`
+  fences in `css/apex/shell.css`, at the positions the rules had before, so the cascade is unchanged.
+- The check runs in both directions: a theme whose CSS carries an opt-in family's fences without listing it fails,
+  and a theme that lists a family but carries none of its fences fails. An unknown name in `sharedAdapters` fails
+  `load_recipe`. The palette families (`dark`, `light`, `shared`) need no opt-in.
+- To add a rule to the group, edit the template, then run `scripts/theme.sh adapters`. To add a theme to the group,
+  list the family in its recipe and run the same command, which renders the fences.
+- Identical text is not enough to share a rule: the shared rule must sit at the same place in each theme's cascade,
+  or the move changes which rule wins. Moving a run of rules together, in place, keeps the order exactly.
 
 ### The one trap that will bite you
 

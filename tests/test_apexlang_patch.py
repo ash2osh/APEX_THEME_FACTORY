@@ -226,9 +226,11 @@ class RuntimeEscapingTests(unittest.TestCase):
 
     def test_bootstrap_opt_in_features(self):
         from lib.theme_factory.apexlang_runtime import build_bootstrap_html
-        html = build_bootstrap_html("linen", True, "[]", hash_links=True, legacy_key="app.theme")
-        self.assertIn('window.localStorage.getItem("app.theme")', html)
+        html = build_bootstrap_html("linen", True, "[]", hash_links=True)
         self.assertIn("theme=([a-z0-9-]{1,40})", html)
+        # the pre-release "app.theme" key migration was removed from the generator: nothing reads it any more
+        self.assertNotIn("app.theme", html)
+        self.assertNotIn("legacy", html)
 
     def write_registry(self, payload: dict) -> Path:
         tmp = Path(tempfile.mkdtemp())

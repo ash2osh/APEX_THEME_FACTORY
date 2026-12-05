@@ -211,7 +211,8 @@ def plan_and_apply_uninstall(staged_dir: Path, theme_name: str) -> None:
         for t in themes
     ]
     _rewrite_page_zero(target, build_bootstrap_regions(new_default, switcher_enabled, remaining,
-        background_patterns=reg.get("backgroundPatterns", True)))
+        background_patterns=reg.get("backgroundPatterns", True),
+        server_preference=bool(reg.get("serverPreference", False))))
     _rewrite_navigation(target, build_switcher_entries(remaining) if switcher_enabled else None)
 
 

@@ -58,7 +58,7 @@ apex.jQuery(function () {
 });
 
 apex.jQuery(document).on('tablemodelviewpagechange', '#theme_packages_cards', function (event) {
-    var stylesheet = document.querySelector('link[href*="/css/app.css"]');
+    var stylesheet = document.querySelector('link[href*="/css/app.bundle.css"], link[href*="/css/app.css"]');
     if (!stylesheet) { return; }
 
     var sheets = Array.from(document.querySelectorAll('link[rel="stylesheet"]'))

@@ -1,0 +1,81 @@
+/* dark-chrome: Universal Theme / Iris side navigation, tree, header, body title and footer overrides that every
+   dark theme restates identically. A theme opts in with "sharedAdapters": ["dark-chrome"] in theme.recipe.json
+   and carries the rendered text between its @adapter fences (scripts/theme.sh adapters). Edit here, not there. */
+
+/* @segment 1 */
+/* Nav-bar / menu-toggle buttons: readable at rest, emphasized on hover */
+.app-theme-__NAME__ .apex-theme-iris .t-Header .t-Button--header {
+    --a-button-text-color: var(--app-text-emphasized);
+    --a-button-hover-text-color: var(--app-text-emphasized);
+    --a-button-border-radius: var(--app-radius-sm);
+}
+
+/* ---- Side navigation: side-bar surface, selection pill with light text ----------- */
+.app-theme-__NAME__ .apex-theme-iris .t-Body-nav {
+    --ut-body-nav-background-color: var(--app-surface-chrome);
+    --ut-body-nav-text-color: var(--app-text-secondary);            /* ≥ 4.5:1 on the side bar */
+    --ut-body-nav-border-color: var(--app-border-color);
+    --ut-body-nav-scrollbar-thumb-background-color: var(--app-border-strong);
+    --ut-body-nav-scrollbar-track-background-color: var(--app-surface-chrome);
+}
+
+/* @segment 2 */
+/* Iris paints current/expanded top-level rows white-on-translucent for its dark nav; neutralise. */
+.app-theme-__NAME__ .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel .a-TreeView-row.is-current--top,
+.app-theme-__NAME__ .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel ul,
+.app-theme-__NAME__ .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel.is-collapsible > .a-TreeView-row {
+    background-color: transparent;
+    color: inherit;
+}
+.app-theme-__NAME__ .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel .a-TreeView-row.is-current,
+.app-theme-__NAME__ .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel .a-TreeView-row.is-current--top.is-selected,
+.app-theme-__NAME__ .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel .a-TreeView-row.is-selected {
+    background-color: var(--app-surface-selected);
+}
+
+/* @segment 3 */
+/* Style B (template option on the Side Navigation Menu list) gives the pill geometry; Iris fills the current
+   pill teal + white — keep the pill, use the selection surface and light text. */
+.app-theme-__NAME__ .apex-theme-iris .t-TreeNav--styleB .a-TreeView-node--topLevel .a-TreeView-row {
+    border-radius: var(--app-radius-sm);
+}
+.app-theme-__NAME__ .apex-theme-iris .t-TreeNav--styleB .a-TreeView-node--topLevel .a-TreeView-row.is-current--top,
+.app-theme-__NAME__ .apex-theme-iris .t-TreeNav--styleB .a-TreeView-node--topLevel .a-TreeView-row.is-current--top.is-selected {
+    background-color: var(--app-surface-selected);
+}
+.app-theme-__NAME__ .apex-theme-iris .t-TreeNav--styleB .a-TreeView-node--topLevel .a-TreeView-content.is-current--top,
+.app-theme-__NAME__ .apex-theme-iris .t-TreeNav--styleB .a-TreeView-node--topLevel .a-TreeView-row.is-current--top.is-selected + .a-TreeView-toggle {
+    color: var(--app-text-emphasized);
+}
+.app-theme-__NAME__ .apex-theme-iris .t-TreeNav--styleB .a-TreeView-node--topLevel .a-TreeView-content.is-current--top.is-hover {
+    color: var(--app-text-emphasized) !important;      /* Iris: `color:#fff!important` */
+}
+.app-theme-__NAME__ .apex-theme-iris .t-TreeNav--styleB .a-TreeView-node--topLevel .a-TreeView-row.is-current--top.is-hover {
+    background-color: var(--app-surface-selected) !important;   /* Iris: `#006c91!important` */
+}
+/* Style A fallback */
+.app-theme-__NAME__ .apex-theme-iris .t-TreeNav--styleA .a-TreeView-node--topLevel {
+    border-bottom-color: var(--ut-component-inner-border-color);
+}
+.app-theme-__NAME__ .apex-theme-iris .t-TreeNav--styleA .a-TreeView-node--topLevel.is-collapsible {
+    color: inherit;
+}
+
+/* ---- Title bar: canvas surface, hairline, light title ------------------------------------- */
+.app-theme-__NAME__ .apex-theme-iris .t-Body-title {
+    --ut-body-title-background-color: var(--app-surface-page);
+    --ut-body-title-box-shadow: none;
+    --ut-body-title-border-width: 1px;
+    --ut-body-title-border-color: var(--app-border-color);
+    --ut-body-title-text-color: var(--app-text-emphasized);
+}
+.app-theme-__NAME__ .apex-theme-iris .t-HeroRegion-title {
+    color: var(--app-text-emphasized);
+}
+
+/* @segment 4 */
+/* ---- Footer: hairline separator, muted text ------------------------------------------------ */
+.app-theme-__NAME__ .apex-theme-iris .t-Footer {
+    border-top-color: var(--app-border-color);
+    color: var(--app-text-secondary);
+}

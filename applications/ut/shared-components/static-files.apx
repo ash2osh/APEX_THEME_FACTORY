@@ -576,3 +576,8 @@ file "css/themes/coin-cavern/artwork/hero.jpg" (
 file "css/themes/linen/artwork/hero.jpg" (
     mimeType: image/jpeg
 )
+
+file "css/app.bundle.css" (
+    mimeType: text/css
+    charSet: utf-8
+)

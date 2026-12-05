@@ -169,6 +169,54 @@ class SyncStaticTests(unittest.TestCase):
         self.assertEqual((linen / "artwork/hero.jpg").read_bytes(),
                          (self.root / "sample-themes/linen/artwork/hero.jpg").read_bytes())
 
+    def test_server_preference_flag_reaches_the_page_zero_bootstrap(self):
+        self.write_page_zero()
+        self.write_default('{"defaultTheme": "linen", "serverPreference": true}\n')
+        sync(self.root)
+        page = (self.root / "applications/ut/pages/p00000-global-page.apx").read_text(encoding="utf-8")
+        self.assertIn("serverPreference: true,", page)
+        self.assertIn('serverTheme: "&P0_THEME_FACTORY_PREFERENCE.",', page)
+        self.assertEqual(page.count("serverPreference: true,"), 2)  # standard and dialog regions
+
+    def test_default_flag_leaves_page_zero_without_server_lines(self):
+        self.write_page_zero()
+        sync(self.root)
+        page = (self.root / "applications/ut/pages/p00000-global-page.apx").read_text(encoding="utf-8")
+        self.assertNotIn("serverPreference", page)
+        self.assertNotIn("serverTheme", page)
+
+    def test_server_preference_must_be_a_boolean(self):
+        self.write_page_zero()
+        self.write_default('{"defaultTheme": "linen", "serverPreference": "yes"}\n')
+        with self.assertRaisesRegex(ValueError, "serverPreference must be true or false"):
+            sync(self.root)
+
+    def test_app_bundle_is_one_flat_stylesheet_that_is_registered_and_checked(self):
+        sync(self.root)
+        bundle_path = self.dst / "css/app.bundle.css"
+        bundle = bundle_path.read_text(encoding="utf-8")
+        self.assertNotIn("@import", bundle)
+        self.assertIn("@font-face", bundle)  # cobalt-press ships its fonts inside the bundle
+        self.assertIn('url("themes/cobalt-press/fonts/', bundle)
+        self.assertIn(file_block("css/app.bundle.css"), self.apx.read_text(encoding="utf-8"))
+        self.assertTrue((self.dst / "css/app.css").is_file())  # kept for backward compatibility
+        self.assertEqual(sync(self.root, check=True).drift, [])
+        bundle_path.write_text(bundle + "/* hand edit */\n", encoding="utf-8")
+        self.assertEqual(sync(self.root, check=True).drift, ["css/app.bundle.css: content"])
+        sync(self.root)
+        self.assertEqual(bundle_path.read_text(encoding="utf-8"), bundle)
+
+    def test_app_bundle_follows_a_source_change_in_a_theme(self):
+        sync(self.root)
+        before = (self.dst / "css/app.bundle.css").read_text(encoding="utf-8")
+        entry = self.root / "sample-themes/linen/css/theme.css"
+        original = entry.read_text(encoding="utf-8")
+        entry.write_text(original + ".app-theme-linen .zz-marker { color: rgb(1, 2, 3); }\n", encoding="utf-8")
+        report = sync(self.root, check=True)
+        self.assertIn("css/app.bundle.css: content", report.drift)
+        sync(self.root)
+        self.assertNotEqual((self.dst / "css/app.bundle.css").read_text(encoding="utf-8"), before)
+
     def test_previously_synced_module_files_are_pruned(self):
         module = self.dst / "css/themes/linen/apex/shell.css"
         module.parent.mkdir(parents=True)

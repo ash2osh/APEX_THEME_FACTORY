@@ -137,7 +137,7 @@ go to **Supporting Objects**, and choose **Deinstall**.
 | A sign-in page appears for visitors | Check that you used the `/r/` URL from Step 5. Then check **Shared Components > Security** in the app. |
 | Pages show ORA-00942 | Do Step 4. |
 | The airports script fails | Your database may lack spatial types. The rest of the sample data still works, and only the map pages are affected. |
-| The themes don't appear | Open the browser's developer tools. `css/app.css` should load without errors. If it doesn't, import the ZIP again. |
+| The themes don't appear | Open the browser's developer tools. `css/app.bundle.css` should load without errors. If it doesn't, import the ZIP again. |
 
 ## What has been tested
 

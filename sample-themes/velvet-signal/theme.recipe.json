@@ -44,5 +44,6 @@
   },
   "rhythm": {"density": "spacious", "spacing": "soft", "typeScale": "display"},
   "interaction": {"hover": "lift", "selected": "fill", "motion": "smooth"},
-  "responsive": {"strategy": "stack", "compactControlsAt": 768}
+  "responsive": {"strategy": "stack", "compactControlsAt": 768},
+  "sharedAdapters": ["dark-chrome"]
 }

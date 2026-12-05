@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.2.1 (2026-12-05)
+
+### Themes
+
+- Removed the thin vertical margin lines that Cobalt Press drew on the Iris page canvas. It was the only theme that drew them. Cobalt Press is 1.3.5.
+
 ## 1.2.0 (2026-12-05)
 
 ### Installer and gallery

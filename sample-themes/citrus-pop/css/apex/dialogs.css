@@ -29,12 +29,9 @@
     --a-menu-focused-accel-text-color: var(--app-text-emphasized);
 }
 
-/* Popup menus: geometry, rounded corners and clipping */
+/* Keep rounded menu surfaces while allowing native submenus to extend outside them. */
 .app-theme-citrus-pop .apex-theme-iris .a-Menu,
 .app-theme-citrus-pop .apex-theme-iris .a-Menu-content {
     border-radius: var(--a-menu-border-radius, var(--app-radius-md));
-}
-.app-theme-citrus-pop .apex-theme-iris .a-Menu-content {
-    overflow: hidden;
 }
 /* @adapter-end light/dialogs#1 */

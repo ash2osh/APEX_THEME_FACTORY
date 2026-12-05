@@ -443,18 +443,14 @@ html.app-theme-solarized-dark {
 .app-theme-solarized-dark .apex-theme-iris .t-TreeNav .a-TreeView-node > .a-TreeView-row.is-hover + .a-TreeView-toggle + .a-TreeView-content {
     color: var(--app-text-emphasized);
 }
-/* Neutralize top-level row hover when pointer moves into child list */
-.app-theme-solarized-dark .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel:has(ul:hover) > .a-TreeView-row.is-hover {
-    background-color: transparent !important; /* Iris: `.a-TreeView-row.is-hover{…!important}` */
+/* TreeView briefly updates the ancestor's hover class as the pointer crosses child rows.
+   Keep the parent at its resting fill; APEX marks the row itself as current or selected. */
+.app-theme-solarized-dark .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel:has(> ul:hover) > .a-TreeView-row {
+    background-color: transparent !important; /* Iris: .a-TreeView-row.is-hover */
+    transition: none;
 }
-.app-theme-solarized-dark .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel:has(ul:hover) > .a-TreeView-row.is-hover + .a-TreeView-content,
-.app-theme-solarized-dark .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel:has(ul:hover) > .a-TreeView-row.is-hover + .a-TreeView-toggle,
-.app-theme-solarized-dark .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel:has(ul:hover) > .a-TreeView-row.is-hover + .a-TreeView-toggle + .a-TreeView-content {
-    color: inherit;
-}
-.app-theme-solarized-dark .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel.is-selected:has(ul:hover) > .a-TreeView-row,
-.app-theme-solarized-dark .apex-theme-iris .t-TreeNav--styleB .a-TreeView-node--topLevel.is-selected:has(ul:hover) > .a-TreeView-row {
-    background-color: var(--app-surface-selected) !important; /* Iris: `#006c91!important` */
+.app-theme-solarized-dark .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel:has(> ul:hover) > .a-TreeView-row:is(.is-selected, .is-current--top) {
+    background-color: var(--app-surface-selected) !important; /* Iris: .is-current--top.is-hover */
 }
 .app-theme-solarized-dark .apex-theme-iris .t-TreeNav .a-TreeView-row {
     transition: background-color var(--app-motion-duration) ease, color var(--app-motion-duration) ease;
@@ -528,6 +524,41 @@ html.app-theme-solarized-dark:not([data-app-patterns="off"]) body.apex-theme-iri
         background-size: 100% 15rem;
     }
 }
+
+/* @adapter shared/shell#1 prefix= - generated from theme-templates/adapters/shared/shell.css.tmpl; edit there, then run scripts/theme.sh adapters */
+/* TreeView can mark an ancestor as hovered while the pointer crosses its descendants.
+   Only the parent's own row, label area or disclosure control should light up its header. */
+.app-theme-solarized-dark .apex-theme-iris .t-TreeNav
+.a-TreeView-node--topLevel.is-collapsible:not(:has(> :is(.a-TreeView-content, .a-TreeView-toggle, .a-TreeView-row):hover))
+> .a-TreeView-row:not(.is-current--top, .is-selected, .is-focused) {
+    transition: none;
+}
+
+.app-theme-solarized-dark .apex-theme-iris .t-TreeNav
+.a-TreeView-node--topLevel.is-collapsible:not(:has(> :is(.a-TreeView-content, .a-TreeView-toggle, .a-TreeView-row):hover))
+> .a-TreeView-row:not(.is-current--top, .is-selected, .is-focused) ~ :is(.a-TreeView-content, .a-TreeView-toggle) {
+    color: inherit;
+}
+
+.app-theme-solarized-dark .apex-theme-iris .t-TreeNav
+.a-TreeView-node--topLevel.is-collapsible > .a-TreeView-toggle {
+    transition-property: opacity, visibility;
+}
+
+/* Nested branches (for example Design > Mobile Patterns) receive the same ancestor hover class while the
+   pointer crosses their children. Keep the branch at its resting fill; its own row or label still highlights. */
+.app-theme-solarized-dark .apex-theme-iris .t-TreeNav .a-TreeView-node:has(> ul:hover)
+> .a-TreeView-row.is-hover:not(.is-current--top, .is-selected, .is-focused) {
+    background-color: transparent !important; /* Iris: .a-TreeView-row.is-hover{…!important} */
+    transition: none;
+}
+
+.app-theme-solarized-dark .apex-theme-iris .t-TreeNav .a-TreeView-node:has(> ul:hover)
+> .a-TreeView-row.is-hover:not(.is-current--top, .is-selected, .is-focused) ~ :is(.a-TreeView-content, .a-TreeView-toggle) {
+    color: inherit;
+    transition: none;
+}
+/* @adapter-end shared/shell#1 */
 /* identity: flat pane regions with low-elevation terminal surfaces */
 .app-theme-solarized-dark .apex-theme-iris .t-Region { box-shadow: none; border-radius: var(--app-radius-sm); }
 /* Regions, cards, card regions, wizards, metric cards, content blocks, breadcrumb title.
@@ -1076,13 +1107,10 @@ html.app-theme-solarized-dark:not([data-app-patterns="off"]) body.apex-theme-iri
     --a-menu-callout-border-color: var(--app-border-color);
 }
 
-/* Popup menus: geometry, rounded corners and clipping */
+/* Keep rounded menu surfaces while allowing native submenus to extend outside them. */
 .app-theme-solarized-dark .apex-theme-iris .a-Menu,
 .app-theme-solarized-dark .apex-theme-iris .a-Menu-content {
     border-radius: var(--a-menu-border-radius, var(--app-radius-md));
-}
-.app-theme-solarized-dark .apex-theme-iris .a-Menu-content {
-    overflow: hidden;
 }
 
 /* Wizard Modal Dialog pages (the page inside the iframe): canvas body, chrome header and footer */

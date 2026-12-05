@@ -146,3 +146,38 @@ html.app-theme-linen:not([data-app-patterns="off"]) body.apex-theme-iris .t-Body
         background-size: 53px 29px, 67px 37px, 89px 43px, 100% 16rem;
     }
 }
+
+/* @adapter shared/shell#1 prefix= - generated from theme-templates/adapters/shared/shell.css.tmpl; edit there, then run scripts/theme.sh adapters */
+/* TreeView can mark an ancestor as hovered while the pointer crosses its descendants.
+   Only the parent's own row, label area or disclosure control should light up its header. */
+.app-theme-linen .apex-theme-iris .t-TreeNav
+.a-TreeView-node--topLevel.is-collapsible:not(:has(> :is(.a-TreeView-content, .a-TreeView-toggle, .a-TreeView-row):hover))
+> .a-TreeView-row:not(.is-current--top, .is-selected, .is-focused) {
+    transition: none;
+}
+
+.app-theme-linen .apex-theme-iris .t-TreeNav
+.a-TreeView-node--topLevel.is-collapsible:not(:has(> :is(.a-TreeView-content, .a-TreeView-toggle, .a-TreeView-row):hover))
+> .a-TreeView-row:not(.is-current--top, .is-selected, .is-focused) ~ :is(.a-TreeView-content, .a-TreeView-toggle) {
+    color: inherit;
+}
+
+.app-theme-linen .apex-theme-iris .t-TreeNav
+.a-TreeView-node--topLevel.is-collapsible > .a-TreeView-toggle {
+    transition-property: opacity, visibility;
+}
+
+/* Nested branches (for example Design > Mobile Patterns) receive the same ancestor hover class while the
+   pointer crosses their children. Keep the branch at its resting fill; its own row or label still highlights. */
+.app-theme-linen .apex-theme-iris .t-TreeNav .a-TreeView-node:has(> ul:hover)
+> .a-TreeView-row.is-hover:not(.is-current--top, .is-selected, .is-focused) {
+    background-color: transparent !important; /* Iris: .a-TreeView-row.is-hover{…!important} */
+    transition: none;
+}
+
+.app-theme-linen .apex-theme-iris .t-TreeNav .a-TreeView-node:has(> ul:hover)
+> .a-TreeView-row.is-hover:not(.is-current--top, .is-selected, .is-focused) ~ :is(.a-TreeView-content, .a-TreeView-toggle) {
+    color: inherit;
+    transition: none;
+}
+/* @adapter-end shared/shell#1 */

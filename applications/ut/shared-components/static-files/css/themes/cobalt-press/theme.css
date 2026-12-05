@@ -240,22 +240,15 @@ html.app-theme-cobalt-press {
     color: var(--app-text-chrome);
 }
 
-/* Neutralize top-level row hover when pointer moves into child list */
-.app-theme-cobalt-press .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel:has(ul:hover) > .a-TreeView-row.is-hover {
-    background-color: transparent !important; /* Iris: .is-hover{...!important} */
+/* TreeView briefly updates the ancestor's hover class as the pointer crosses child rows.
+   Keep the parent at its resting fill; APEX marks the row itself as current or selected. */
+.app-theme-cobalt-press .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel:has(> ul:hover) > .a-TreeView-row {
+    background-color: transparent !important; /* Iris: .a-TreeView-row.is-hover */
+    transition: none;
 }
-
-.app-theme-cobalt-press .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel:has(ul:hover) > .a-TreeView-row.is-hover + .a-TreeView-content,
-.app-theme-cobalt-press .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel:has(ul:hover) > .a-TreeView-row.is-hover + .a-TreeView-toggle,
-.app-theme-cobalt-press .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel:has(ul:hover) > .a-TreeView-row.is-hover + .a-TreeView-toggle + .a-TreeView-content {
-    color: inherit;
+.app-theme-cobalt-press .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel:has(> ul:hover) > .a-TreeView-row:is(.is-selected, .is-current--top) {
+    background-color: var(--app-accent-shade) !important; /* Iris: .is-current--top.is-hover */
 }
-
-.app-theme-cobalt-press .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel.is-selected:has(ul:hover) > .a-TreeView-row,
-.app-theme-cobalt-press .apex-theme-iris .t-TreeNav--styleB .a-TreeView-node--topLevel.is-selected:has(ul:hover) > .a-TreeView-row {
-    background-color: var(--app-accent-shade) !important; /* Iris: #006c91!important */
-}
-
 .app-theme-cobalt-press .apex-theme-iris .t-TreeNav .a-TreeView-row {
     transition: background-color var(--app-motion-duration) ease, color var(--app-motion-duration) ease;
 }
@@ -325,6 +318,41 @@ html.app-theme-cobalt-press:not([data-app-patterns="off"]) body.apex-theme-iris 
         background-position: -1rem 0;
     }
 }
+
+/* @adapter shared/shell#1 prefix= - generated from theme-templates/adapters/shared/shell.css.tmpl; edit there, then run scripts/theme.sh adapters */
+/* TreeView can mark an ancestor as hovered while the pointer crosses its descendants.
+   Only the parent's own row, label area or disclosure control should light up its header. */
+.app-theme-cobalt-press .apex-theme-iris .t-TreeNav
+.a-TreeView-node--topLevel.is-collapsible:not(:has(> :is(.a-TreeView-content, .a-TreeView-toggle, .a-TreeView-row):hover))
+> .a-TreeView-row:not(.is-current--top, .is-selected, .is-focused) {
+    transition: none;
+}
+
+.app-theme-cobalt-press .apex-theme-iris .t-TreeNav
+.a-TreeView-node--topLevel.is-collapsible:not(:has(> :is(.a-TreeView-content, .a-TreeView-toggle, .a-TreeView-row):hover))
+> .a-TreeView-row:not(.is-current--top, .is-selected, .is-focused) ~ :is(.a-TreeView-content, .a-TreeView-toggle) {
+    color: inherit;
+}
+
+.app-theme-cobalt-press .apex-theme-iris .t-TreeNav
+.a-TreeView-node--topLevel.is-collapsible > .a-TreeView-toggle {
+    transition-property: opacity, visibility;
+}
+
+/* Nested branches (for example Design > Mobile Patterns) receive the same ancestor hover class while the
+   pointer crosses their children. Keep the branch at its resting fill; its own row or label still highlights. */
+.app-theme-cobalt-press .apex-theme-iris .t-TreeNav .a-TreeView-node:has(> ul:hover)
+> .a-TreeView-row.is-hover:not(.is-current--top, .is-selected, .is-focused) {
+    background-color: transparent !important; /* Iris: .a-TreeView-row.is-hover{…!important} */
+    transition: none;
+}
+
+.app-theme-cobalt-press .apex-theme-iris .t-TreeNav .a-TreeView-node:has(> ul:hover)
+> .a-TreeView-row.is-hover:not(.is-current--top, .is-selected, .is-focused) ~ :is(.a-TreeView-content, .a-TreeView-toggle) {
+    color: inherit;
+    transition: none;
+}
+/* @adapter-end shared/shell#1 */
 /* identity: offset sheets with paper-white cards */
 .app-theme-cobalt-press .apex-theme-iris .t-Region,
 .app-theme-cobalt-press .apex-theme-iris .t-CardsRegion { box-shadow: var(--app-shadow-md); border-radius: var(--app-radius-sm); }
@@ -642,13 +670,10 @@ html.app-theme-cobalt-press:not([data-app-patterns="off"]) body.apex-theme-iris 
     --a-menu-focused-accel-text-color: var(--app-text-emphasized);
 }
 
-/* Popup menus: geometry, rounded corners and clipping */
+/* Keep rounded menu surfaces while allowing native submenus to extend outside them. */
 .app-theme-cobalt-press .apex-theme-iris .a-Menu,
 .app-theme-cobalt-press .apex-theme-iris .a-Menu-content {
     border-radius: var(--a-menu-border-radius, var(--app-radius-md));
-}
-.app-theme-cobalt-press .apex-theme-iris .a-Menu-content {
-    overflow: hidden;
 }
 /* @adapter-end light/dialogs#1 */
 /* identity: cobalt underline tabs and vermilion marks */

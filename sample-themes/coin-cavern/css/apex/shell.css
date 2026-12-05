@@ -69,18 +69,14 @@ html.app-theme-coin-cavern .t-Body {
 .app-theme-coin-cavern .apex-theme-iris .t-TreeNav .a-TreeView-node > .a-TreeView-row.is-hover + .a-TreeView-toggle + .a-TreeView-content {
     color: var(--app-text-emphasized);
 }
-/* Neutralize top-level row hover when pointer moves into child list */
-.app-theme-coin-cavern .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel:has(ul:hover) > .a-TreeView-row.is-hover {
-    background-color: transparent !important; /* Iris: `.a-TreeView-row.is-hover{…!important}` */
+/* TreeView briefly updates the ancestor's hover class as the pointer crosses child rows.
+   Keep the parent at its resting fill; APEX marks the row itself as current or selected. */
+.app-theme-coin-cavern .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel:has(> ul:hover) > .a-TreeView-row {
+    background-color: transparent !important; /* Iris: .a-TreeView-row.is-hover */
+    transition: none;
 }
-.app-theme-coin-cavern .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel:has(ul:hover) > .a-TreeView-row.is-hover + .a-TreeView-content,
-.app-theme-coin-cavern .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel:has(ul:hover) > .a-TreeView-row.is-hover + .a-TreeView-toggle,
-.app-theme-coin-cavern .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel:has(ul:hover) > .a-TreeView-row.is-hover + .a-TreeView-toggle + .a-TreeView-content {
-    color: inherit;
-}
-.app-theme-coin-cavern .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel.is-selected:has(ul:hover) > .a-TreeView-row,
-.app-theme-coin-cavern .apex-theme-iris .t-TreeNav--styleB .a-TreeView-node--topLevel.is-selected:has(ul:hover) > .a-TreeView-row {
-    background-color: var(--app-surface-selected) !important; /* Iris: `#006c91!important` */
+.app-theme-coin-cavern .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel:has(> ul:hover) > .a-TreeView-row:is(.is-selected, .is-current--top) {
+    background-color: var(--app-surface-selected) !important; /* Iris: .is-current--top.is-hover */
 }
 .app-theme-coin-cavern .apex-theme-iris .t-TreeNav .a-TreeView-row {
     transition: background-color var(--app-motion-duration) ease, color var(--app-motion-duration) ease;
@@ -147,7 +143,6 @@ html.app-theme-coin-cavern .t-Header-logo-link {
 /* Minimalist retro navigation tree */
 html.app-theme-coin-cavern .t-TreeNav .a-TreeView-node--topLevel > .a-TreeView-content {
   border-radius: var(--app-radius-sm);
-  transition: background-color var(--app-motion-duration) ease, color var(--app-motion-duration) ease;
 }
 
 html.app-theme-coin-cavern .t-TreeNav .a-TreeView-content:hover {
@@ -188,3 +183,38 @@ html.app-theme-coin-cavern:not([data-app-patterns="off"]) body.apex-theme-iris .
         background-size: 97px 83px, 149px 121px;
     }
 }
+
+/* @adapter shared/shell#1 prefix= - generated from theme-templates/adapters/shared/shell.css.tmpl; edit there, then run scripts/theme.sh adapters */
+/* TreeView can mark an ancestor as hovered while the pointer crosses its descendants.
+   Only the parent's own row, label area or disclosure control should light up its header. */
+.app-theme-coin-cavern .apex-theme-iris .t-TreeNav
+.a-TreeView-node--topLevel.is-collapsible:not(:has(> :is(.a-TreeView-content, .a-TreeView-toggle, .a-TreeView-row):hover))
+> .a-TreeView-row:not(.is-current--top, .is-selected, .is-focused) {
+    transition: none;
+}
+
+.app-theme-coin-cavern .apex-theme-iris .t-TreeNav
+.a-TreeView-node--topLevel.is-collapsible:not(:has(> :is(.a-TreeView-content, .a-TreeView-toggle, .a-TreeView-row):hover))
+> .a-TreeView-row:not(.is-current--top, .is-selected, .is-focused) ~ :is(.a-TreeView-content, .a-TreeView-toggle) {
+    color: inherit;
+}
+
+.app-theme-coin-cavern .apex-theme-iris .t-TreeNav
+.a-TreeView-node--topLevel.is-collapsible > .a-TreeView-toggle {
+    transition-property: opacity, visibility;
+}
+
+/* Nested branches (for example Design > Mobile Patterns) receive the same ancestor hover class while the
+   pointer crosses their children. Keep the branch at its resting fill; its own row or label still highlights. */
+.app-theme-coin-cavern .apex-theme-iris .t-TreeNav .a-TreeView-node:has(> ul:hover)
+> .a-TreeView-row.is-hover:not(.is-current--top, .is-selected, .is-focused) {
+    background-color: transparent !important; /* Iris: .a-TreeView-row.is-hover{…!important} */
+    transition: none;
+}
+
+.app-theme-coin-cavern .apex-theme-iris .t-TreeNav .a-TreeView-node:has(> ul:hover)
+> .a-TreeView-row.is-hover:not(.is-current--top, .is-selected, .is-focused) ~ :is(.a-TreeView-content, .a-TreeView-toggle) {
+    color: inherit;
+    transition: none;
+}
+/* @adapter-end shared/shell#1 */

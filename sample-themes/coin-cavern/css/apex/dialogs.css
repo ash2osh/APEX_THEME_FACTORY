@@ -37,13 +37,10 @@
     --a-menu-callout-border-color: var(--app-border-color);
 }
 
-/* Popup menus: geometry, rounded corners and clipping */
+/* Keep rounded menu surfaces while allowing native submenus to extend outside them. */
 .app-theme-coin-cavern .apex-theme-iris .a-Menu,
 .app-theme-coin-cavern .apex-theme-iris .a-Menu-content {
     border-radius: var(--a-menu-border-radius, var(--app-radius-md));
-}
-.app-theme-coin-cavern .apex-theme-iris .a-Menu-content {
-    overflow: hidden;
 }
 
 /* Wizard Modal Dialog pages (the page inside the iframe): canvas body, chrome header and footer */

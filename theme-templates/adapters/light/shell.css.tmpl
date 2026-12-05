@@ -60,22 +60,15 @@
     color: var(--app-text-chrome);
 }
 
-/* Neutralize top-level row hover when pointer moves into child list */
-.app-theme-__NAME__ .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel:has(ul:hover) > .a-TreeView-row.is-hover {
-    background-color: transparent !important; /* Iris: .is-hover{...!important} */
+/* TreeView briefly updates the ancestor's hover class as the pointer crosses child rows.
+   Keep the parent at its resting fill; APEX marks the row itself as current or selected. */
+.app-theme-__NAME__ .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel:has(> ul:hover) > .a-TreeView-row {
+    background-color: transparent !important; /* Iris: .a-TreeView-row.is-hover */
+    transition: none;
 }
-
-.app-theme-__NAME__ .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel:has(ul:hover) > .a-TreeView-row.is-hover + .a-TreeView-content,
-.app-theme-__NAME__ .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel:has(ul:hover) > .a-TreeView-row.is-hover + .a-TreeView-toggle,
-.app-theme-__NAME__ .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel:has(ul:hover) > .a-TreeView-row.is-hover + .a-TreeView-toggle + .a-TreeView-content {
-    color: inherit;
+.app-theme-__NAME__ .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel:has(> ul:hover) > .a-TreeView-row:is(.is-selected, .is-current--top) {
+    background-color: var(--app-accent-shade) !important; /* Iris: .is-current--top.is-hover */
 }
-
-.app-theme-__NAME__ .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel.is-selected:has(ul:hover) > .a-TreeView-row,
-.app-theme-__NAME__ .apex-theme-iris .t-TreeNav--styleB .a-TreeView-node--topLevel.is-selected:has(ul:hover) > .a-TreeView-row {
-    background-color: var(--app-accent-shade) !important; /* Iris: #006c91!important */
-}
-
 .app-theme-__NAME__ .apex-theme-iris .t-TreeNav .a-TreeView-row {
     transition: background-color var(--app-motion-duration) ease, color var(--app-motion-duration) ease;
 }

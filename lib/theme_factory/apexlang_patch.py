@@ -12,7 +12,7 @@ from lib.theme_factory.manifest import load_manifest
 from lib.theme_factory.apexlang_model import InstallPatch, InstalledPackage
 from lib.theme_factory.apexlang_parser import (
     _find_matching_brace, insert_switcher_entries, last_close_paren, remove_file_blocks,
-    strip_bootstrap_regions, strip_switcher_entries,
+    strip_bootstrap_regions, strip_preference_item, strip_switcher_entries,
 )
 from lib.theme_factory.apexlang_runtime import build_bootstrap_regions, build_switcher_entries
 from lib.theme_factory.apexlang_state import (
@@ -265,7 +265,7 @@ def plan_install(
         after_p0 = f"page 0 (\n    name: Global Page\n{bootstrap_regions}\n)\n"
     else:
         # Strip existing marked or managed regions
-        clean_p0 = strip_bootstrap_regions(before_p0)
+        clean_p0 = strip_bootstrap_regions(strip_preference_item(before_p0))
         last_paren = last_close_paren(clean_p0, "Page 0")
         after_p0 = clean_p0[:last_paren].rstrip() + "\n" + bootstrap_regions + "\n)\n"
 

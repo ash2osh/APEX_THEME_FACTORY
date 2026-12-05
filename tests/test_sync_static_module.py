@@ -175,7 +175,8 @@ class SyncStaticTests(unittest.TestCase):
         sync(self.root)
         page = (self.root / "applications/ut/pages/p00000-global-page.apx").read_text(encoding="utf-8")
         self.assertIn("serverPreference: true,", page)
-        self.assertIn('serverTheme: "&P0_THEME_FACTORY_PREFERENCE.",', page)
+        self.assertIn('serverTheme: "&APP_USER!JS." === "nobody" ? "" : "&P0_THEME_FACTORY_THEME!JS.",', page)
+        self.assertEqual(page.count("pageItem P0_THEME_FACTORY_THEME ("), 1)
         self.assertEqual(page.count("serverPreference: true,"), 2)  # standard and dialog regions
 
     def test_default_flag_leaves_page_zero_without_server_lines(self):
@@ -184,6 +185,16 @@ class SyncStaticTests(unittest.TestCase):
         page = (self.root / "applications/ut/pages/p00000-global-page.apx").read_text(encoding="utf-8")
         self.assertNotIn("serverPreference", page)
         self.assertNotIn("serverTheme", page)
+        self.assertNotIn("pageItem P0_THEME_FACTORY_THEME", page)
+
+    def test_turning_the_flag_off_removes_the_item_again(self):
+        self.write_page_zero()
+        self.write_default('{"defaultTheme": "linen", "serverPreference": true}\n')
+        sync(self.root)
+        self.write_default('{"defaultTheme": "linen"}\n')
+        sync(self.root)
+        page = (self.root / "applications/ut/pages/p00000-global-page.apx").read_text(encoding="utf-8")
+        self.assertNotIn("P0_THEME_FACTORY_THEME", page)
 
     def test_server_preference_must_be_a_boolean(self):
         self.write_page_zero()

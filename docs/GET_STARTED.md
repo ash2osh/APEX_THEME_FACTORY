@@ -270,7 +270,7 @@ In Windows PowerShell, the script is `.\scripts\install-all-themes.ps1`.
 | `--packages <zip,...>` | Installs these exact ZIP files instead. |
 | `--with-switcher` / `--without-switcher` | Adds the **Theme** menu or leaves it out. The default adds it, and a navigation bar that isn't a static list is refused. |
 | `--background-patterns on` / `off` | Sets the default page background for this app. Visitors can override it in their browser. |
-| `--server-preference` | Also saves each visitor's theme choice in the database. See [Server-side theme preference](#server-side-theme-preference). |
+| `--server-preference` / `--no-server-preference` | Turns the optional per-user theme preference on or off. It's off by default, and leaving the option out keeps the current setting. See [Server-side theme preference](#server-side-theme-preference). |
 | `--backup-dir <dir>` | Sets where the backup goes. The default is `theme-factory-backups/`. |
 | `--discard-translations` | Accepts that the import erases translated text. |
 
@@ -286,6 +286,8 @@ Everything it owns is marked, so it can be removed exactly.
 - **Sets** the Side Navigation Menu's style option when the theme asks for one (most use Style B). The first install
   records the old value, and removing the last theme puts it back.
 - **With `--with-switcher` only:** adds list entries with the `theme-factory-` Static ID prefix, and the switcher script.
+- **With `--server-preference` only:** adds the hidden Page 0 item `P0_THEME_FACTORY_THEME`, marked
+  `APEX_THEME_FACTORY_MANAGED:PREFERENCE` in its Comments. `--no-server-preference` removes it.
 
 It doesn't touch your pages, processes, items, or any file it didn't create. It records a SHA-256 for each file it owns.
 Running the installer again is safe: it finds its previous install and upgrades in place.
@@ -321,29 +323,44 @@ create any of them.
 
 ### Server-side theme preference
 
-By default a visitor's choice is kept in their browser only. The optional server-side preference also keeps it per user
-in the database, so it follows them to another browser:
+By default, a visitor's theme choice is kept in their browser only. This optional setting also keeps a signed-in user's
+choice in APEX, so it follows them to another browser or device. It's off by default. Turning it on adds no
+processes, application items or PL/SQL, and you don't create anything by hand.
 
-- Set `"serverPreference": true` in `applications/ut/theme-factory.json` (it is `false` by default), then run
-  `scripts/sync-static.sh` and import the app. For a consumer app, install with `--server-preference` (the install and
-  `install-all-themes` commands both take it; a later install keeps the setting from the registry).
-- When a visitor picks a theme, the runtime also calls the application process **THEME_FACTORY_SAVE_PREFERENCE**,
-  which stores `APEX_UTIL.SET_PREFERENCE('THEME_FACTORY_THEME_' || :APP_ID, theme)`. Choosing the app default removes it.
-- On a page load with nothing stored in the browser, the page 0 bootstrap uses the server value, read from the hidden
-  item **P0_THEME_FACTORY_PREFERENCE**. A choice already stored in the browser, and a `#theme=` link, still win.
-- The server accepts only `iris` and the installed theme names. Anything else is refused.
+**Turn it on or off**
 
-The flag only changes the generated page 0 bootstrap. The two APEX objects it uses are not created by the installer; create them
-once, with the PL/SQL that this command prints for your installed themes:
+- For a consumer app, install with `--server-preference`, or with `--no-server-preference` to turn it off. Both the
+  install and `install-all-themes` commands take these options. If you leave the option out, a later install keeps the
+  current setting.
+- For the demo app (102), set `"serverPreference": true` in `applications/ut/theme-factory.json`, run
+  `scripts/sync-static.sh`, and import the app.
 
-```bash
-python3 -m lib.theme_factory.apexlang_runtime --repo-root .
-```
+**How it works**
 
-1. An application process **THEME_FACTORY_SAVE_PREFERENCE**: type *PL/SQL Code*, point *Ajax Callback*, with the first
-   snippet as its source.
-2. A hidden page 0 item **P0_THEME_FACTORY_PREFERENCE**, and a page 0 process (point *Before Header*) with the second
-   snippet as its source.
+- The installer adds one hidden Page 0 item, `P0_THEME_FACTORY_THEME`. Its Storage is **Per User (Persistent)**, so APEX
+  saves its value as a built-in user preference named `PERSISTENT_ITEM_P0_THEME_FACTORY_THEME`.
+- When a signed-in user picks a theme, the switcher sets the item and sends it to APEX in an Ajax request, and APEX
+  saves it. Choosing the app default saves `default`.
+- On every page, the Page 0 bootstrap reads the saved value, and it wins over the value stored in the browser. A user
+  who has saved nothing gets `default`, so a theme left in a shared browser by another user is not shown to them.
+  A `#theme=` link still wins, and it is saved too.
+- The preference belongs to the workspace, not to one app. Every app in the workspace that has the item shares the
+  user's choice. If the saved theme isn't installed in an app, that app shows its own default.
 
-> Not verified against a live APEX instance. The offline tests check the generated bootstrap in Node and the PL/SQL text,
-> but not that APEX runs the process or substitutes the item in the page 0 region. Check it in a test app first.
+**Visitors who aren't signed in**
+
+Every anonymous visitor is the same APEX user, `nobody`, so a saved value would be shared by all of them. The item is not
+rendered for them, nothing is saved for them, and the bootstrap ignores any value stored for `nobody`. Their choice stays
+in their browser, as it does without this setting.
+
+**Safety**
+
+- The bootstrap reads the value through the `!JS` escape, and it applies only `default`, `iris` or an installed theme
+  name. Anything else a user manages to store is ignored, and it only ever affects that user.
+- The ownership marker in the item's Comments lets reinstalls and uninstalls remove exactly this item. If an item
+  named `P0_THEME_FACTORY_THEME` exists without the marker, the installer stops and changes nothing.
+
+> **Verified on APEX 26.2.** The Ajax request names the process `THEME_FACTORY_SAVE_PREFERENCE`, which doesn't need to
+> exist: APEX saves submitted items before it looks for the process. This relies on APEX behaviour that isn't
+> documented. If a later APEX release stops saving items for an unknown process, create an empty Ajax Callback
+> application process with that name.

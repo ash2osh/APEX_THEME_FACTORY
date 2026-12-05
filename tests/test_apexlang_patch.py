@@ -111,6 +111,28 @@ class ApexLangPatchTests(unittest.TestCase):
         nav_text2 = (root / "shared-components/navigation/lists/navigation-bar.apx").read_text(encoding="utf-8")
         self.assertNotIn("theme-factory-managed-switcher", nav_text2)
 
+    def test_server_preference_flag_on_kept_and_off(self):
+        root = self.fixture_copy("with-existing-assets")
+        package = Path("tests/fixtures/packages/valid-basic")
+        p0 = root / "pages/p00000-global-page.apx"
+        registry = root / "shared-components/static-files/theme-factory/runtime/registry.json"
+
+        apply_patch(plan_install(root, package, "enable"))
+        self.assertNotIn("P0_THEME_FACTORY_THEME", p0.read_text(encoding="utf-8"))  # off by default
+
+        apply_patch(plan_install(root, package, "preserve", server_preference=True))
+        on = p0.read_text(encoding="utf-8")
+        self.assertEqual(on.count("pageItem P0_THEME_FACTORY_THEME ("), 1)
+        self.assertIn("storage: user", on)
+        self.assertTrue(json.loads(registry.read_text(encoding="utf-8"))["serverPreference"])
+
+        apply_patch(plan_install(root, package, "preserve"))  # omitted: the registry keeps it on
+        self.assertEqual(p0.read_text(encoding="utf-8").count("pageItem P0_THEME_FACTORY_THEME ("), 1)
+
+        apply_patch(plan_install(root, package, "preserve", server_preference=False))
+        self.assertNotIn("P0_THEME_FACTORY_THEME", p0.read_text(encoding="utf-8"))
+        self.assertNotIn("serverPreference", json.loads(registry.read_text(encoding="utf-8")))
+
     def test_reinstall_idempotence(self):
         root = self.fixture_copy("minimal")
         patch1 = plan_install(root, Path("tests/fixtures/packages/valid-basic"), "preserve")

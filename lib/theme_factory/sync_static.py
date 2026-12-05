@@ -24,8 +24,8 @@ import json
 from pathlib import Path
 import re
 
-from lib.theme_factory.apexlang_parser import find_file_block, remove_file_blocks
-from lib.theme_factory.apexlang_runtime import build_bootstrap_html, script_json
+from lib.theme_factory.apexlang_parser import find_file_block, last_close_paren, remove_file_blocks, strip_preference_item
+from lib.theme_factory.apexlang_runtime import build_bootstrap_html, build_preference_item, script_json
 from lib.theme_factory.css_bundle import build_app_bundle, flatten_css, render_font_css, render_hero_artwork_css
 from lib.theme_factory.manifest import load_manifest
 from lib.theme_factory.static_files import file_block
@@ -40,6 +40,15 @@ DIALOG_NOTE = (
     "     breadcrumbBar = #REGION_POSITION_01# = the first position of the Modal Dialog, Drawer and\n"
     "     Wizard Modal Dialog templates (those have no banner slot). Idempotent with region \"theme\". -->\n"
 )
+
+
+def _with_preference_item(text: str, enabled: bool) -> str:
+    """Page 0 with the server-side preference item in the `theme` region when the flag is on, without it when off."""
+    text = strip_preference_item(text)
+    if not enabled:
+        return text
+    close = last_close_paren(text, "Page 0")
+    return text[:close].rstrip() + "\n\n" + build_preference_item("theme") + "\n" + text[close:]
 
 
 def _replace_region_html(text: str, region: str, html: str) -> str:
@@ -202,6 +211,7 @@ def sync(root: Path, *, check: bool = False) -> SyncReport:
         )
         new_p0 = _replace_region_html(current_p0, "theme", boot)
         new_p0 = _replace_region_html(new_p0, "theme_dialog", DIALOG_NOTE + boot)
+        new_p0 = _with_preference_item(new_p0, _server_preference(root))
         if new_p0 != current_p0:
             if check:
                 report.drift.append(f"{PAGE_ZERO.as_posix()}: bootstrap regions")

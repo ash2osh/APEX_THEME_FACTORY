@@ -98,12 +98,13 @@ console.log(JSON.stringify({{ storage, classes: Array.from(classList), dataset }
         return json.loads(res.stdout)
 
     def _use_in_node(self, name: str, storage: dict, hash_str: str = "", blocked: bool = False, apex_js: str = "undefined",
-                     config_extra: str = "") -> dict:
+                     config_extra: str = "", on_page: tuple = ()) -> dict:
         """Load the runtime with a config (default linen), call ApexThemeFactory.use(name).
         apex_js is the JavaScript value of window.apex (the runtime reads its text messages from it)."""
         import json, subprocess
         runtime = (Path(__file__).resolve().parent.parent / "installer/theme-factory-runtime.js").read_text(encoding="utf-8")
         runner = f"""
+globalThis.__onPage = {json.dumps(on_page)};
 const storage = {json.dumps(storage)};
 let reloaded = false, replaced = null, notice = null;
 const classes = new Set(["app-theme-linen", "page-405"]);
@@ -126,11 +127,11 @@ if ({json.dumps(blocked)}) {{
 window.alert = message => {{ notice = message; }};
 globalThis.document = {{ documentElement: {{ dataset: {{}}, classList: {{
   remove: name => classes.delete(name), add: name => classes.add(name)
-}} }}, dispatchEvent: () => true }};
+}} }}, dispatchEvent: () => true, getElementById: id => (globalThis.__onPage || []).indexOf(id) !== -1 ? {{ id }} : null }};
 {runtime}
 const result = window.ApexThemeFactory.use({json.dumps(name)});
 console.log(JSON.stringify({{ result, storage, reloaded, replaced, notice, classes: [...classes], current: window.ApexThemeFactory.current(),
-  server: globalThis.__server || [] }}));
+  server: globalThis.__server || [], itemValues: globalThis.__itemValues || [] }}));
 """
         res = subprocess.run([NODE_BIN, "-e", runner], capture_output=True, text=True, check=True)
         return json.loads(res.stdout)
@@ -166,38 +167,80 @@ console.log(JSON.stringify({{ result, storage, reloaded, replaced, notice, class
         self.assertIn("could not save", bare["notice"])
 
     SERVER_STUB = ("{ server: { process: (n, d, o) => { (globalThis.__server = globalThis.__server || []).push([n, d, o]); "
-                   "return { then: (ok, fail) => ok() }; } } }")
+                   "return { then: (ok, fail) => ok() }; } }, "
+                   "item: (n) => ({ setValue: (v) => (globalThis.__itemValues = globalThis.__itemValues || []).push([n, v]) }) }")
+    SERVER_ON = 'serverPreference: true, serverItem: "P0_THEME_FACTORY_THEME",'
+    ITEM = ("P0_THEME_FACTORY_THEME",)
 
     @unittest.skipUnless(NODE_BIN, "node is not installed")
-    def test_server_preference_saves_through_the_process_and_reloads_after_it(self):
-        on = self._use_in_node("cobalt-press", {}, apex_js=self.SERVER_STUB, config_extra="serverPreference: true,")
-        self.assertEqual(on["server"], [["THEME_FACTORY_SAVE_PREFERENCE", {"x01": "cobalt-press"}, {"dataType": "text"}]])
+    def test_server_preference_submits_the_per_user_item_and_reloads_after_it(self):
+        on = self._use_in_node("cobalt-press", {}, apex_js=self.SERVER_STUB, config_extra=self.SERVER_ON, on_page=self.ITEM)
+        self.assertEqual(on["itemValues"], [["P0_THEME_FACTORY_THEME", "cobalt-press"]])
+        self.assertEqual(on["server"], [["THEME_FACTORY_SAVE_PREFERENCE", {"pageItems": ["P0_THEME_FACTORY_THEME"]},
+                                         {"dataType": "text"}]])
         self.assertTrue(on["reloaded"])
-        # the app default is sent empty, so the server forgets the choice as the browser does
-        default = self._use_in_node("default", {}, apex_js=self.SERVER_STUB, config_extra="serverPreference: true,")
-        self.assertEqual(default["server"][0][1], {"x01": ""})
+        # the app default is saved as "default", which clears the browser store on the next page
+        default = self._use_in_node("default", {}, apex_js=self.SERVER_STUB, config_extra=self.SERVER_ON, on_page=self.ITEM)
+        self.assertEqual(default["itemValues"], [["P0_THEME_FACTORY_THEME", "default"]])
         # blocked browser storage: the server still gets the choice, and the page is not reloaded
         blocked = self._use_in_node("cobalt-press", {}, blocked=True, apex_js=self.SERVER_STUB,
-                                    config_extra="serverPreference: true,")
-        self.assertEqual(blocked["server"][0][1], {"x01": "cobalt-press"})
+                                    config_extra=self.SERVER_ON, on_page=self.ITEM)
+        self.assertEqual(blocked["itemValues"], [["P0_THEME_FACTORY_THEME", "cobalt-press"]])
         self.assertFalse(blocked["reloaded"])
-        # off (the default): no request at all, and the reload happens straight away
-        off = self._use_in_node("cobalt-press", {}, apex_js=self.SERVER_STUB)
-        self.assertEqual(off["server"], [])
-        self.assertTrue(off["reloaded"])
 
-    def test_preference_plsql_only_accepts_the_installed_names(self):
-        from lib.theme_factory.apexlang_runtime import build_preference_plsql
+    @unittest.skipUnless(NODE_BIN, "node is not installed")
+    def test_nothing_is_saved_without_the_flag_or_the_item(self):
+        # off (the default): no request at all, and the reload happens straight away
+        off = self._use_in_node("cobalt-press", {}, apex_js=self.SERVER_STUB, on_page=self.ITEM)
+        self.assertEqual((off["server"], off["itemValues"]), ([], []))
+        self.assertTrue(off["reloaded"])
+        # the item is not rendered for the public user: nothing is sent, the browser store still works
+        public = self._use_in_node("cobalt-press", {}, apex_js=self.SERVER_STUB, config_extra=self.SERVER_ON)
+        self.assertEqual((public["server"], public["itemValues"]), ([], []))
+        self.assertEqual(public["storage"].get("apex.themeFactory.102"), "cobalt-press")
+        self.assertTrue(public["reloaded"])
+
+    @unittest.skipUnless(NODE_BIN, "node is not installed")
+    def test_runtime_saves_a_hash_link_choice_on_load(self):
+        on = self._use_in_node("cobalt-press", {}, apex_js=self.SERVER_STUB,
+                               config_extra=self.SERVER_ON + ' hashTheme: "iris",', on_page=self.ITEM)
+        self.assertEqual(on["itemValues"][0], ["P0_THEME_FACTORY_THEME", "iris"])
+        reset = self._use_in_node("cobalt-press", {}, apex_js=self.SERVER_STUB,
+                                  config_extra=self.SERVER_ON + ' hashTheme: "default",', on_page=self.ITEM)
+        self.assertEqual(reset["itemValues"][0], ["P0_THEME_FACTORY_THEME", "default"])
+        plain = self._use_in_node("linen", {}, apex_js=self.SERVER_STUB, config_extra=self.SERVER_ON, on_page=self.ITEM)
+        self.assertEqual(len(plain["itemValues"]), 1)  # only the use() call
+
+    def test_preference_item_is_per_user_owned_and_signed_in_only(self):
+        from lib.theme_factory.apexlang_runtime import build_preference_item
+        item = build_preference_item("theme_factory_bootstrap")
+        for line in ("pageItem P0_THEME_FACTORY_THEME (", "storage: user", "staticValue: default",
+                     "type: userIsAuthenticated", "region: @theme_factory_bootstrap", "valueProtected: false",
+                     "comments: APEX_THEME_FACTORY_MANAGED:PREFERENCE"):
+            self.assertIn(line, item)
+
+    def test_bootstrap_regions_carry_the_item_only_with_the_flag(self):
+        from lib.theme_factory.apexlang_runtime import build_bootstrap_regions
+        themes = [{"name": "linen", "title": "Linen", "className": "app-theme-linen"}]
+        self.assertNotIn("pageItem", build_bootstrap_regions("linen", True, themes))
+        on = build_bootstrap_regions("linen", True, themes, server_preference=True)
+        self.assertEqual(on.count("pageItem P0_THEME_FACTORY_THEME ("), 1)
+        self.assertIn('serverTheme: "&APP_USER!JS." === "nobody" ? "" : "&P0_THEME_FACTORY_THEME!JS.",', on)
+
+    def test_preference_item_is_stripped_only_when_owned(self):
+        from lib.theme_factory.apexlang_parser import strip_preference_item
+        from lib.theme_factory.apexlang_runtime import build_preference_item
         from lib.theme_factory.errors import PackageError
-        plsql = build_preference_plsql(["linen", "cobalt-press"])
-        self.assertIn("elsif l_theme in ('iris', 'linen', 'cobalt-press') then", plsql["save"])
-        self.assertIn("apex_util.set_preference('THEME_FACTORY_THEME_' || :APP_ID, l_theme);", plsql["save"])
-        self.assertIn("raise_application_error(-20001, 'Unknown theme');", plsql["save"])
-        self.assertIn("apex_util.remove_preference('THEME_FACTORY_THEME_' || :APP_ID);", plsql["save"])
-        self.assertIn(":P0_THEME_FACTORY_PREFERENCE := case when l_theme in ('iris', 'linen', 'cobalt-press') then l_theme end;",
-                      plsql["seed"])
-        with self.assertRaises(PackageError):
-            build_preference_plsql(["bad';drop"])
+        base = "page 0 (\n    name: Global Page\n)\n"
+        with_item = base[:-2] + "\n" + build_preference_item("theme_factory_bootstrap") + ")\n"
+        self.assertEqual(strip_preference_item(with_item).split(), base.split())
+        self.assertEqual(strip_preference_item(base), base)
+        foreign = with_item.replace("APEX_THEME_FACTORY_MANAGED:PREFERENCE", "mine")
+        with self.assertRaisesRegex(PackageError, "name collision"):
+            strip_preference_item(foreign)
+        renamed = with_item.replace("pageItem P0_THEME_FACTORY_THEME", "pageItem P0_OTHER")
+        with self.assertRaisesRegex(PackageError, "unmanaged"):
+            strip_preference_item(renamed)
 
     @unittest.skipUnless(NODE_BIN, "node is not installed")
     def test_runtime_use_stores_choices_and_forgets_the_app_default(self):

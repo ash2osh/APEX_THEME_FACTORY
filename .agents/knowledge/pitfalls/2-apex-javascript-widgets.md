@@ -71,3 +71,17 @@ Part of the [pitfalls index](../pitfalls.md); entry numbers are stable and cited
   `wwv_flow.js_messages?p_lang=en-us` held none of them; the same URL with `p_lang=en` held all six.
 - **Fix:** give each message the app's language code exactly (`en-us`), plus each translated language. The messages
   URL is cached `immutable`, but its `p_version` changes on import, so browsers fetch the new set.
+
+### 2.9 Per-user state: Page 0 has no processes, and `nobody` shares every per-user value
+- **Symptom (2026-12-05, APEX 26.2):**
+  - A page process on Page 0 fails validation with `COMPONENT_NOT_FOUND`: the Global Page can't have processes.
+  - An application computation at *After Authentication* never runs under *No Authentication*. Under that scheme
+    `apex_authentication.is_public_user` is also true.
+  - A Page 0 item with Storage *Per User (Persistent)*, set by an anonymous visitor, showed up in the next anonymous
+    session: every visitor who isn't signed in is the one user `nobody`. The item's condition *User is
+    Authenticated* hides the element, but it doesn't stop a forged Ajax request from setting the value.
+- **Fix:** for a per-user setting without PL/SQL, use a hidden Page 0 item with Storage *Per User (Persistent)*. APEX
+  saves it as the workspace preference `PERSISTENT_ITEM_<item>`. Submit it with `apex.server.process(<any name>,
+  {pageItems: [...]})`; on 26.2 the process doesn't need to exist, but that isn't documented. Read the value through
+  `&ITEM!JS.`, and ignore it when `&APP_USER.` is `nobody`. Sign in for live tests with a disposable custom scheme
+  (for example, any `TF_TEST_*` user with the built-in login page) in the release app 9010, never in a real app.

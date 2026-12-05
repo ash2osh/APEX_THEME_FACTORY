@@ -6,7 +6,7 @@ from typing import Optional
 from lib.theme_factory.errors import PackageError
 from lib.theme_factory.manifest import NAME_REGEX
 from lib.theme_factory.apexlang_parser import (
-    BOOTSTRAP_REGION_IDS, MARKER_HTML, SWITCHER_ENTRY_PREFIX,
+    BOOTSTRAP_REGION_IDS, MARKER_HTML, PREFERENCE_ITEM, PREFERENCE_MARKER, SWITCHER_ENTRY_PREFIX,
     SWITCHER_ITEM_CLASS, SWITCHER_PARENT_ID,
 )
 
@@ -30,14 +30,19 @@ def build_bootstrap_html(
         raise PackageError(f"Unsafe default theme name '{default_theme}'")
     extras = ""
     if server_preference:
-        # the server's saved choice seeds an empty browser store; a hash link below still wins over it
+        # A signed-in user's saved choice wins over the browser store ("default" clears it); an empty value
+        # (public user, or no session yet) leaves the browser store alone. A hash link below still wins.
         extras += """
       var serverTheme = config.serverTheme || "";
-      if (/^[a-z0-9-]{1,40}$/.test(serverTheme) && allowed.indexOf(serverTheme) !== -1
-          && window.localStorage.getItem(key) === null) {
+      if (serverTheme === "default") {
+        window.localStorage.removeItem(key);
+      } else if (/^[a-z0-9-]{1,40}$/.test(serverTheme) && allowed.indexOf(serverTheme) !== -1) {
         window.localStorage.setItem(key, serverTheme);
       }"""
     if hash_links:
+        save_hash = ("""
+        if (hashTheme === "default" || allowed.indexOf(hashTheme) !== -1) { config.hashTheme = hashTheme; }"""
+                     if server_preference else "")
         extras += """
       var match = /(?:^#|&)theme=([a-z0-9-]{1,40})(?:&|$)/.exec(window.location.hash);
       if (match) {
@@ -49,9 +54,13 @@ def build_bootstrap_html(
           if (allowed.indexOf(hashTheme) !== -1) {
             window.localStorage.setItem(key, hashTheme);
           }
-        }
+        }""" + save_hash + """
       }"""
-    server_lines = ('  serverPreference: true,\n  serverTheme: "&P0_THEME_FACTORY_PREFERENCE.",\n'
+    # APEX substitutes the Per User item at render time; !JS makes any stored text a safe string. The public user
+    # ("nobody") is one user name shared by every anonymous visitor, so its value is never used.
+    server_lines = ('  serverPreference: true,\n'
+                    f'  serverItem: "{PREFERENCE_ITEM}",\n'
+                    f'  serverTheme: "&APP_USER!JS." === "nobody" ? "" : "&{PREFERENCE_ITEM}!JS.",\n'
                     if server_preference else "")
     return f"""{MARKER_HTML}
 <script>
@@ -117,6 +126,42 @@ def _indent(text: str, prefix: str) -> str:
     return "\n".join(prefix + line if line.strip() else line for line in text.splitlines())
 
 
+def build_preference_item(region: str) -> str:
+    """APEXLang for the optional server-side preference item, placed in the given Page 0 region.
+
+    Storage "Per User (Persistent)" makes APEX keep the value per user across sessions (the workspace preference
+    PERSISTENT_ITEM_P0_THEME_FACTORY_THEME, shared by every app of the workspace that has the item). The runtime sets
+    it and submits it with an Ajax request; no process, application item or PL/SQL is needed. "default" is what a
+    signed-in user without a saved choice gets. The item is only rendered for signed-in users, so the runtime never
+    saves for the public user.
+    """
+    return f"""    pageItem {PREFERENCE_ITEM} (
+        type: hidden
+        layout {{
+            sequence: 10
+            region: @{region}
+            slot: regionBody
+        }}
+        settings {{
+            valueProtected: false
+        }}
+        sessionState {{
+            storage: user
+        }}
+        default {{
+            type: static
+            staticValue: default
+        }}
+        serverSideCondition {{
+            type: userIsAuthenticated
+        }}
+        comments {{
+            comments: {PREFERENCE_MARKER}
+        }}
+    )
+"""
+
+
 def build_bootstrap_regions(
     default_theme: str,
     switcher_enabled: bool,
@@ -175,6 +220,7 @@ def build_bootstrap_regions(
         + region(BOOTSTRAP_REGION_IDS[0], "Theme Factory Bootstrap", 10, "banner")
         + "\n"
         + region(BOOTSTRAP_REGION_IDS[1], "Theme Factory Bootstrap (Dialog)", 11, "breadcrumbBar")
+        + ("\n" + build_preference_item(BOOTSTRAP_REGION_IDS[0]) if server_preference else "")
     )
 
 
@@ -220,51 +266,3 @@ def build_switcher_entries(themes: list) -> str:
         sequence += 10
     chunks.append(entry(f"{SWITCHER_ENTRY_PREFIX}choice-iris", "Iris", sequence, SWITCHER_PARENT_ID))
     return "\n".join(chunks)
-
-
-def build_preference_plsql(theme_names) -> dict:
-    """PL/SQL for the optional server-side theme preference (flag: serverPreference in theme-factory.json).
-
-    "save" is the body of the application process THEME_FACTORY_SAVE_PREFERENCE (an Ajax callback that the runtime
-    calls with x01 = theme name, or empty for the app default). "seed" is the body of a page 0 before-header process
-    that sets the page item P0_THEME_FACTORY_PREFERENCE, which the bootstrap substitutes into serverTheme.
-    Both accept only "iris" and the installed theme names, so a request cannot store an arbitrary value.
-    """
-    names = ["iris", *[str(name) for name in theme_names]]
-    for name in names:
-        if name != "iris" and NAME_REGEX.fullmatch(name) is None:
-            raise PackageError(f"Unsafe theme name '{name}'")
-    allowed = ", ".join(f"'{name}'" for name in names)
-    save = f"""declare
-  l_theme varchar2(40) := apex_application.g_x01;
-begin
-  if l_theme is null then
-    apex_util.remove_preference('THEME_FACTORY_THEME_' || :APP_ID);
-  elsif l_theme in ({allowed}) then
-    apex_util.set_preference('THEME_FACTORY_THEME_' || :APP_ID, l_theme);
-  else
-    raise_application_error(-20001, 'Unknown theme');
-  end if;
-end;"""
-    seed = f"""declare
-  l_theme varchar2(40) := apex_util.get_preference('THEME_FACTORY_THEME_' || :APP_ID);
-begin
-  :P0_THEME_FACTORY_PREFERENCE := case when l_theme in ({allowed}) then l_theme end;
-end;"""
-    return {"save": save, "seed": seed}
-
-
-if __name__ == "__main__":
-    import argparse
-    from pathlib import Path
-
-    from lib.theme_factory.discovery import theme_names
-
-    parser = argparse.ArgumentParser(description="Print the PL/SQL for the optional server-side theme preference")
-    parser.add_argument("--repo-root", type=Path, default=Path(__file__).resolve().parents[2])
-    args = parser.parse_args()
-    snippets = build_preference_plsql(theme_names(args.repo_root))
-    print("-- Application process THEME_FACTORY_SAVE_PREFERENCE: type PL/SQL code, point Ajax Callback")
-    print(snippets["save"])
-    print("-- Page 0 process (point: Before Header) that sets the hidden item P0_THEME_FACTORY_PREFERENCE")
-    print(snippets["seed"])

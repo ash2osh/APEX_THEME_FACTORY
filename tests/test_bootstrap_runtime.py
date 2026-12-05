@@ -145,52 +145,85 @@ class BootstrapRuntimeTests(unittest.TestCase):
 
 
 class ServerSeedBootstrapTests(unittest.TestCase):
-    """The optional server-side preference: the bootstrap seeds an empty browser store from the server value."""
+    """The optional server-side preference: a signed-in user's saved choice wins over the browser store."""
 
     THEMES = '[{"name": "linen", "title": "Linen", "className": "app-theme-linen"}, ' \
              '{"name": "cobalt-press", "title": "Cobalt Press", "className": "app-theme-cobalt-press"}]'
 
-    def html(self, server_value: str, hash_str: str = "", storage: dict | None = None, server: bool = True) -> dict:
+    def html(self, server_value: str, hash_str: str = "", storage: dict | None = None, server: bool = True,
+             user: str = "SCOTT") -> dict:
         from lib.theme_factory.apexlang_runtime import build_bootstrap_html
         html = build_bootstrap_html("linen", True, self.THEMES, hash_links=True, server_preference=server)
-        # APEX substitutes the page item at render time; the test stands in for that substitution
-        html = html.replace("&P0_THEME_FACTORY_PREFERENCE.", server_value)
+        # APEX substitutes the user and the Per User item at render time (!JS escaping); the test stands in for that
+        html = html.replace("&APP_USER!JS.", user).replace("&P0_THEME_FACTORY_THEME!JS.", server_value)
         script = html[html.index("<script>") + len("<script>"):html.rindex("</script>")].replace("&APP_ID.", "102")
         return BootstrapRuntimeTests.run_script(script, storage or {}, hash_str=hash_str)
 
     KEY = f"apex.themeFactory.{APP_ID}"
 
     @unittest.skipUnless(NODE_BIN, "node is not installed")
-    def test_server_value_seeds_an_empty_browser_store(self):
+    def test_server_value_fills_an_empty_browser_store(self):
         result = self.html("cobalt-press")
         self.assertEqual(result["current"], "cobalt-press")
         self.assertEqual(result["storage"].get(self.KEY), "cobalt-press")
 
     @unittest.skipUnless(NODE_BIN, "node is not installed")
-    def test_a_stored_browser_choice_wins_over_the_server(self):
+    def test_server_value_wins_over_a_stale_browser_choice(self):
         result = self.html("cobalt-press", storage={self.KEY: "linen"})
+        self.assertEqual(result["current"], "cobalt-press")
+        self.assertEqual(result["storage"].get(self.KEY), "cobalt-press")
+
+    @unittest.skipUnless(NODE_BIN, "node is not installed")
+    def test_server_default_clears_the_browser_choice(self):
+        result = self.html("default", storage={self.KEY: "cobalt-press"})
+        self.assertEqual(result["current"], "linen")
+        self.assertNotIn(self.KEY, result["storage"])
+
+    @unittest.skipUnless(NODE_BIN, "node is not installed")
+    def test_empty_server_value_leaves_the_browser_choice(self):
+        # the public user, or a session before sign-in: the item is empty and the browser store decides
+        result = self.html("", storage={self.KEY: "cobalt-press"})
+        self.assertEqual(result["current"], "cobalt-press")
+
+    @unittest.skipUnless(NODE_BIN, "node is not installed")
+    def test_the_public_users_value_is_never_used(self):
+        # every anonymous visitor is "nobody", so a value stored for that user would be shared by all of them
+        result = self.html("cobalt-press", storage={self.KEY: "linen"}, user="nobody")
         self.assertEqual(result["current"], "linen")
         self.assertEqual(result["storage"].get(self.KEY), "linen")
 
     @unittest.skipUnless(NODE_BIN, "node is not installed")
-    def test_empty_or_invalid_server_values_are_ignored(self):
-        # the page item only ever holds a validated name (build_preference_plsql); the browser still refuses anything else
-        for value in ("", "nope", "Cobalt Press", "COBALT-PRESS"):
+    def test_invalid_server_values_are_ignored(self):
+        # the browser can store any text in the item; only "default", "iris" and installed names are used
+        for value in ("nope", "Cobalt Press", "COBALT-PRESS"):
             result = self.html(value)
             self.assertEqual(result["current"], "linen", value)
             self.assertNotIn(self.KEY, result["storage"], value)
 
     @unittest.skipUnless(NODE_BIN, "node is not installed")
-    def test_a_hash_link_still_wins_over_the_server(self):
+    def test_a_hash_link_still_wins_and_is_marked_for_saving(self):
         result = self.html("cobalt-press", hash_str="#theme=default")
         self.assertEqual(result["current"], "linen")
         self.assertNotIn(self.KEY, result["storage"])
+        self.assertEqual(result["config"]["hashTheme"], "default")
+        none = self.html("cobalt-press", hash_str="#theme=none")
+        self.assertEqual((none["current"], none["config"]["hashTheme"]), ("iris", "iris"))
+        unknown = self.html("cobalt-press", hash_str="#theme=typo")
+        self.assertEqual(unknown["current"], "cobalt-press")
+        self.assertNotIn("hashTheme", unknown["config"])
+
+    @unittest.skipUnless(NODE_BIN, "node is not installed")
+    def test_without_the_flag_a_hash_link_is_not_marked_for_saving(self):
+        result = self.html("", hash_str="#theme=cobalt-press", server=False)
+        self.assertEqual(result["current"], "cobalt-press")
+        self.assertNotIn("hashTheme", result["config"])
 
     def test_default_off_has_no_server_lines_or_seed_code(self):
         from lib.theme_factory.apexlang_runtime import build_bootstrap_html
         html = build_bootstrap_html("linen", True, self.THEMES, hash_links=True)
         self.assertNotIn("serverPreference", html)
         self.assertNotIn("serverTheme", html)
+        self.assertNotIn("config.hashTheme", html)
         self.assertEqual(html, build_bootstrap_html("linen", True, self.THEMES, hash_links=True, server_preference=False))
 
 

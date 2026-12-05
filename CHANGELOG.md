@@ -2,6 +2,32 @@
 
 ## Unreleased
 
+## 1.3.0 (2026-12-05)
+
+### Installer and runtime
+
+- Optional server-side theme preference: `--server-preference` keeps each signed-in user's choice in APEX, so it follows
+  them to another browser, and `--no-server-preference` turns it off again. It is off by default. The installer adds one
+  hidden Page 0 item with Per User storage: no processes, application items or PL/SQL. Visitors who aren't signed in stay
+  browser-only. See "Server-side theme preference" in `docs/GET_STARTED.md`.
+- Apps load one stylesheet, `css/app.bundle.css`, instead of many separate files. Paths to fonts and images inside it are rewritten.
+- The switcher's labels can be translated through APEX Text Messages (`THEME_FACTORY.*`, saved with the exact page
+  language, such as `en-us`). The English text is the fallback. App 102 ships the six messages.
+- The old `app.theme` migration is removed.
+
+### Themes
+
+- The dark themes share a new opt-in `dark-chrome` adapter for header and navigation styling. Versions: `carbon-volt`
+  1.3.5, `coin-cavern` 1.2.1, `estate-slate-dark` 1.3.5, `solarized-dark` 1.5.1, `velvet-signal` 1.3.5.
+- Text from shared adapters no longer counts when themes are compared for CSS similarity.
+
+### Checks and tooling
+
+- The page audit opens each dialog page from the normal page that links to it, pressing **Next** for wizard steps, and runs every check inside the dialog. It finds its own tab again after each page.
+- The release smoke's keyboard check counts only theme choices, not the Background pattern option.
+- shellcheck runs in CI and in the offline gate, and a Node test covers the Page 0 bootstrap.
+- `docs/FIREFOX_DEVTOOLS_MCP.md`: start Firefox any way you like, as long as Marionette listens on port 2828.
+
 ## 1.2.1 (2026-12-05)
 
 ### Themes

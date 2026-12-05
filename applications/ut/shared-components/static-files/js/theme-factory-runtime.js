@@ -26,14 +26,18 @@
   }
 
   /* Optional server-side preference (config.serverPreference, set in applications/ut/theme-factory.json): the choice
-     is also saved per user through the THEME_FACTORY_SAVE_PREFERENCE application process. The default is sent as an
-     empty value so the server forgets the choice, like the browser does. Returns the request, or null when off. */
+     is also kept per user in the hidden Page 0 item config.serverItem, whose Storage is "Per User (Persistent)".
+     Submitting the item with any Ajax request makes APEX store it as a user preference; the process named here does
+     not need to exist. The item is only rendered for signed-in users, so nothing is saved for the public user.
+     The app default is saved as "default". Returns the request, or null when there is nothing to save. */
   function savePreference(selected) {
-    if (config.serverPreference !== true || !apex || !apex.server) {
+    if (config.serverPreference !== true || !config.serverItem || !apex || !apex.server || !apex.item
+        || !document.getElementById(config.serverItem)) {
       return null;
     }
+    apex.item(config.serverItem).setValue(selected === config.defaultTheme ? "default" : selected);
     return apex.server.process("THEME_FACTORY_SAVE_PREFERENCE",
-      { x01: selected === config.defaultTheme ? "" : selected }, { dataType: "text" });
+      { pageItems: [config.serverItem] }, { dataType: "text" });
   }
 
   function reloadPage() {
@@ -94,6 +98,11 @@
       return true;
     }
   });
+
+  /* A #theme= link chose a theme in the page 0 bootstrap: save it for the signed-in user too, without a reload */
+  if (config.serverPreference === true && config.hashTheme) {
+    savePreference(config.hashTheme === "default" ? config.defaultTheme : config.hashTheme);
+  }
 
   if (apex && apex.jQuery) {
     apex.jQuery(window)

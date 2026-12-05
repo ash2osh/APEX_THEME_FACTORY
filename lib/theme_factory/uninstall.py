@@ -20,6 +20,7 @@ from lib.theme_factory.apexlang import (
     read_install_state,
     read_registry_document,
     strip_bootstrap_regions,
+    strip_preference_item,
     strip_switcher_entries,
     theme_factory_projection,
     TargetExport,
@@ -139,7 +140,7 @@ def _rewrite_page_zero(target: TargetExport, regions_code: Optional[str]) -> Non
     """Strip owned bootstrap regions and, when other packages remain, regenerate them."""
     if not target.page_zero_file or not target.page_zero_file.exists():
         return
-    text = strip_bootstrap_regions(target.page_zero_file.read_text(encoding="utf-8"))
+    text = strip_bootstrap_regions(strip_preference_item(target.page_zero_file.read_text(encoding="utf-8")))
     if regions_code:
         last_paren = last_close_paren(text, "Page 0")
         text = text[:last_paren].rstrip() + "\n" + regions_code + "\n)\n"

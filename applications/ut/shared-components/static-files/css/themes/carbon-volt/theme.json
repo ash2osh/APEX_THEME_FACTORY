@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "carbon-volt",
   "title": "Carbon Volt",
-  "version": "1.3.4",
+  "version": "1.3.5",
   "tagline": "Graphite control surfaces charged with acid lime and cyan telemetry.",
   "direction": "Square technical graphite with acid-lime actions and cyan telemetry.",
   "class": "app-theme-carbon-volt",

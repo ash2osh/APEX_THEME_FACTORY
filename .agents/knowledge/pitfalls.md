@@ -40,6 +40,7 @@ work; read a layer file when one of its headings touches the task.
 - **§2.6** Alpine.js being registered as a static file doesn't mean it's loaded
 - **§2.7** A Dynamic Content region that prints with `sys.htp.p` cannot be refreshed
 - **§2.8** JavaScript text messages load only for the exact page language (`en-us` is not `en`)
+- **§2.9** Per-user state: Page 0 has no processes, and `nobody` shares every per-user value: use a Per User page 0 item and ignore it for `nobody`
 
 ## 3. APEXLang / Builder — [pitfalls/3-apexlang-builder.md](pitfalls/3-apexlang-builder.md)
 - **§3.1** Static ID is `advanced { htmlDomId: … }`

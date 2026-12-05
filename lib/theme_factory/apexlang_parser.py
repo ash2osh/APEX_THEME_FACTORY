@@ -18,6 +18,11 @@ SWITCHER_ENTRY_PREFIX = "theme-factory-"
 SWITCHER_PARENT_ID = f"{SWITCHER_ENTRY_PREFIX}switcher-parent"
 SWITCHER_ITEM_CLASS = "theme-factory-managed-switcher"
 RUNTIME_JS_URL = "#APP_FILES#theme-factory/runtime/theme-factory-runtime.js"
+# Optional server-side preference: one hidden Page 0 item with Storage "Per User (Persistent)". APEX keeps its value
+# as the workspace user preference PERSISTENT_ITEM_<name>; the item's Comments attribute (stored and re-exported by
+# APEX) proves that the installer owns it.
+PREFERENCE_ITEM = "P0_THEME_FACTORY_THEME"
+PREFERENCE_MARKER = f"{MARKER}:PREFERENCE"
 
 
 def _find_matching_brace(text: str, open_pos: int) -> int:
@@ -163,6 +168,28 @@ def strip_bootstrap_regions(p0_text: str) -> str:
                 f"Theme Factory bootstrap content found in unmanaged Page 0 region '{identifier}'"
             )
     return _remove_spans(cleaned, spans)
+
+
+def strip_preference_item(p0_text: str) -> str:
+    """Remove the managed server-side preference item from Page 0 APEXLang text (absent: unchanged).
+
+    An item with the managed name but without the marker in its comments is a collision, and the marker on an
+    item with another name is refused, as for the bootstrap regions.
+    """
+    spans: List[Tuple[int, int]] = []
+    for start, end, identifier, body in _iter_blocks(p0_text, "pageItem"):
+        identity = identifier.upper() == PREFERENCE_ITEM
+        owned = PREFERENCE_MARKER in body
+        if identity and owned:
+            spans.append((start, end))
+        elif identity:
+            raise PackageError(
+                f"Managed Page 0 item name collision: item '{identifier}' uses the Theme Factory name "
+                "but was not created by the Theme Factory"
+            )
+        elif owned:
+            raise PackageError(f"Theme Factory preference marker found on unmanaged Page 0 item '{identifier}'")
+    return _remove_spans(p0_text, spans) if spans else p0_text
 
 
 def strip_switcher_entries(nav_text: str) -> str:

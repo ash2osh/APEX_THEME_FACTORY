@@ -44,8 +44,10 @@ def register_install_commands(subparsers: argparse._SubParsersAction) -> None:
     install.add_argument("--app-id", type=int, required=True)
     install.add_argument("--background-patterns", choices=("on", "off"),
                         help="Set the application default for background patterns (fresh installs default to on)")
-    install.add_argument("--server-preference", action="store_true",
-                        help="Save each visitor's theme choice in the database (APEX_UTIL preference), not only in the browser")
+    install.add_argument("--server-preference", action=argparse.BooleanOptionalAction, default=None,
+                        help="Also keep each signed-in user's theme choice in APEX (a Per User page 0 item, saved as a user "
+                        "preference). Off by default; --no-server-preference turns it off again. Omitted: "
+                        "keep the installed setting")
     switcher = install.add_mutually_exclusive_group()
     switcher.add_argument("--with-switcher", action="store_true")
     switcher.add_argument("--without-switcher", action="store_true")

@@ -521,7 +521,7 @@ def run_install_cli(args) -> None:
         app_id=args.app_id,
         switcher_mode=switcher_mode,
         background_patterns=None if args.background_patterns is None else args.background_patterns == "on",
-        server_preference=True if getattr(args, "server_preference", False) else None,
+        server_preference=getattr(args, "server_preference", None),
         backup_dir=getattr(args, "backup_dir", None),
         apply=getattr(args, "apply", False),
         discard_translations=getattr(args, "discard_translations", False),

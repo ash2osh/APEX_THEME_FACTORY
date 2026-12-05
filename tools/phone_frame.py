@@ -10,15 +10,15 @@ PHONE_FRAME_ID = "tf-phone-frame"
 DESKTOP_MIN_WIDTH = 1024  # wider than this is measured in the window itself; narrower widths use the frame
 
 
-def phone_open_js(width: int, height: int = 900) -> str:
-    """Load the current page into a `width` px frame, wait for it, and measure it there."""
+def phone_open_js(width: int, height: int = 900, url: str = "") -> str:
+    """Load the current page (or `url`, same origin) into a `width` px frame, wait for it, and measure it there."""
     return f"""async () => {{
   const old = document.getElementById('{PHONE_FRAME_ID}'); if (old) old.remove();
   const frame = document.createElement('iframe'); frame.id = '{PHONE_FRAME_ID}';
   frame.style.cssText = 'position:absolute;top:0;left:0;width:{width}px;height:{height}px;border:0;background:#fff;visibility:visible;z-index:2147483647';
   document.documentElement.style.background = '#fff';
   document.body.style.visibility = 'hidden';
-  frame.src = location.href;
+  frame.src = {json.dumps(url) + " || location.href" if url else "location.href"};
   const loaded = new Promise(r => frame.addEventListener('load', r, {{ once: true }}));
   document.body.appendChild(frame);
   await loaded;

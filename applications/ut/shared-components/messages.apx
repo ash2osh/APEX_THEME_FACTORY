@@ -1,0 +1,47 @@
+textMessage THEME_FACTORY.IRIS (
+    message {
+        text: "Iris"
+        language: en-us
+        usedInJavaScript: true
+    }
+)
+
+textMessage THEME_FACTORY.BACKGROUND_PATTERN (
+    message {
+        text: "Background pattern"
+        language: en-us
+        usedInJavaScript: true
+    }
+)
+
+textMessage THEME_FACTORY.APP_DEFAULT (
+    message {
+        text: "App default"
+        language: en-us
+        usedInJavaScript: true
+    }
+)
+
+textMessage THEME_FACTORY.ON (
+    message {
+        text: "On"
+        language: en-us
+        usedInJavaScript: true
+    }
+)
+
+textMessage THEME_FACTORY.OFF (
+    message {
+        text: "Off"
+        language: en-us
+        usedInJavaScript: true
+    }
+)
+
+textMessage THEME_FACTORY.APPLIED_NOT_SAVED (
+    message {
+        text: "Theme applied to this page. Your browser could not save the choice."
+        language: en-us
+        usedInJavaScript: true
+    }
+)

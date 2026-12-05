@@ -154,6 +154,8 @@ Part of the [pitfalls index](../pitfalls.md); entry numbers are stable and cited
   invisible too: a collapsed side navigation hides its labels that way on purpose.
 - Modal dialog pages (`pageMode: modalDialog`) report "cannot be rendered successfully" when opened directly. Check
   them from the page that opens them.
+  `tools/page_audit.py` does this itself: it finds the opening page from the APEXLang links, runs that page's
+  `apex.navigation.redirect('#action$a-dialog-open?...')` opener and audits inside the dialog frame.
 
 ### 4.14 Firefox cannot shrink its window below about 500 px, so a 375 px "resize" measures 500 px
 - **Symptom (2026-11-03):** the audit and release smoke reported their 375 px rows, but `window.innerWidth` read 500.
@@ -161,3 +163,11 @@ Part of the [pitfalls index](../pitfalls.md); entry numbers are stable and cited
 - **Fix:** load the page into a same-origin iframe of the requested width and measure inside it
   (`tools/phone_frame.py`). Check the frame's own `innerWidth` against the width asked for; the phone row fails if
   they differ. Same-origin means the parent can script the frame, so the theme and contrast checks run inside it.
+
+### 4.15 On Ubuntu 26.04 only the snap Firefox runs with Marionette
+- **Symptom (2026-12-05):** `firefox --marionette …` (`/usr/bin/firefox`, i.e. `/usr/lib/firefox`) starts, logs
+  `Wayland Proxy … bind() error : Permission denied` and `unshare(CLONE_NEWPID): EPERM`, and never listens on 2828.
+  The leftover processes then refuse `kill` and `kill -9` with "Permission denied", even from the user's own terminal,
+  and keep the profile locked. Starting from an agent sandbox makes no difference; the user's shell fails the same way.
+- **Fix:** start `/snap/bin/firefox --marionette --remote-debugging-port <port>` (the user's desktop launcher does).
+  Stuck `/usr/lib/firefox` processes go away with the session or with `sudo kill`.

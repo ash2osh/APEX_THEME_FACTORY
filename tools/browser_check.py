@@ -157,9 +157,13 @@ KEYBOARD_SNIPPET = """async () => {
   const menu = document.getElementById(button.getAttribute('data-menu'));
   const radios = menu ? Array.from(menu.querySelectorAll('[role="menuitemradio"]')) : [];
   const visible = menu && getComputedStyle(menu).display !== 'none';
-  const checked = radios.filter(r => r.getAttribute('aria-checked') === 'true').map(r => r.textContent.trim());
+  // Only the theme choices count: the Background pattern submenu has its own checked radio.
+  const api = window.ApexThemeFactory;
+  const themeLabels = api && api.choices ? api.choices().map(c => c.label) : null;
+  const themeRadios = themeLabels ? radios.filter(r => themeLabels.includes(r.textContent.trim())) : radios;
+  const checked = themeRadios.filter(r => r.getAttribute('aria-checked') === 'true').map(r => r.textContent.trim());
   document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', keyCode: 27, bubbles: true }));
-  return { ok: Boolean(visible && radios.length >= 2 && checked.length === 1), visible, radios: radios.map(r => r.textContent.trim()), checked,
+  return { ok: Boolean(visible && themeRadios.length >= 2 && checked.length === 1), visible, radios: radios.map(r => r.textContent.trim()), checked,
            label: button.getAttribute('aria-label') || button.textContent.trim(), hasPopup: button.getAttribute('aria-haspopup') };
 }"""
 

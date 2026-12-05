@@ -14,6 +14,8 @@ from lib.theme_factory.recipe import ThemeRecipe, load_recipe
 MODULES = ("shell", "regions", "buttons", "forms", "reports", "dialogs", "misc")
 SCOPE_RE = re.compile(r"app-theme-[a-z0-9]+(?:-[a-z0-9]+)*")
 COMMENT_RE = re.compile(r"/\*.*?\*/", re.DOTALL)
+# Adapter segments are shared, generated text (theme-templates/adapters/); they say nothing about a theme's own design.
+ADAPTER_BLOCK_RE = re.compile(r"^/\* @adapter .*?^/\* @adapter-end [^\n]*?\*/[ \t]*$", re.MULTILINE | re.DOTALL)
 COLOR_RE = re.compile(
     r"(?i)(#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?)\([^)]*\))"
 )
@@ -81,7 +83,12 @@ class UniquenessIssue:
     report: SimilarityReport
 
 
+def _strip_adapters(content: str) -> str:
+    return ADAPTER_BLOCK_RE.sub(" ", content)
+
+
 def _normalize_css(content: str) -> str:
+    content = _strip_adapters(content)
     content = COMMENT_RE.sub(" ", content)
     content = SCOPE_RE.sub("app-theme-THEME", content)
     content = COLOR_RE.sub("COLOR", content)

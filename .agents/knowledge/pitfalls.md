@@ -39,6 +39,7 @@ work; read a layer file when one of its headings touches the task.
 - **§2.5** Card > CSS Classes supports `&COLUMN.` substitution and lands on `.a-CardView`
 - **§2.6** Alpine.js being registered as a static file doesn't mean it's loaded
 - **§2.7** A Dynamic Content region that prints with `sys.htp.p` cannot be refreshed
+- **§2.8** JavaScript text messages load only for the exact page language (`en-us` is not `en`)
 
 ## 3. APEXLang / Builder — [pitfalls/3-apexlang-builder.md](pitfalls/3-apexlang-builder.md)
 - **§3.1** Static ID is `advanced { htmlDomId: … }`
@@ -72,6 +73,7 @@ work; read a layer file when one of its headings touches the task.
 - **§4.12** JET charts paint their colours once: measure them after a reload in the theme
 - **§4.13** Pages can look broken when they are not: hidden labels, transparent text, direct dialog access
 - **§4.14** Firefox cannot shrink its window below about 500 px, so a 375 px resize measures 500 px: measure phone widths in a same-origin frame
+- **§4.15** On Ubuntu 26.04 only the snap Firefox (`/snap/bin/firefox`) runs with Marionette
 
 ## 5. Workflow — [pitfalls/5-workflow.md](pitfalls/5-workflow.md)
 - **§5.1** Another agent may be editing the same tree

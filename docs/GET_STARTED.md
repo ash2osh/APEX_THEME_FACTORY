@@ -302,6 +302,11 @@ the visitor's language. Create these text messages in **Shared Components**, und
 below exactly, and mark each one **Used in JavaScript**. Translate them for each application language as you would any
 other text message.
 
+Give each message the exact language code the page runs in: the app's primary language as set (`en-us`, not `en`),
+then each translated language. APEX sends a page only the JavaScript messages whose language matches exactly, so an
+`en` message is ignored by an `en-us` app and the English fallback shows instead. App 102 ships these messages in
+`applications/ut/shared-components/messages.apx`, which you can copy.
+
 | Name | English text |
 |---|---|
 | `THEME_FACTORY.IRIS` | Iris |

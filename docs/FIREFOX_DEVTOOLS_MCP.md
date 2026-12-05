@@ -10,17 +10,20 @@ The daemon needs Marionette. Start Firefox with `--marionette`; the MCP attaches
 The WebDriver BiDi endpoint is optional and any free port works, for example `--remote-debugging-port=9300`.
 Use a launcher or a shell alias so you don't have to retype the flags:
 
-    firefox --marionette --remote-debugging-port=9300 --no-remote --profile ~/.cache/tf-firefox-profile
+    /snap/bin/firefox --marionette --remote-debugging-port=9300   # on Ubuntu; elsewhere plain `firefox`
 
 - `--marionette` is what the daemon uses. Without it the MCP answers `No Marionette listener`.
 - `--no-remote --profile <dir>` keeps the check on its own profile; a profile locked by another Firefox
   makes the new process exit silently.
 
-> **Known blocker (Firefox 161 on Ubuntu 26.04, verified 2026-12-05):** Firefox exits right after start with
-> `Wayland Proxy ... bind() error : Permission denied`, and its GPU helper can crash in Mesa's Wayland EGL path
-> (`gfxtest ... SEGV`). The parent then reports `Firefox is already running, but is not responding`. Starting with
-> `MOZ_ENABLE_WAYLAND=0` or `LIBGL_ALWAYS_SOFTWARE=1 MOZ_DISABLE_GPU_PROCESS=1` did not stop the exit. Until this is
-> fixed at the system level, use the Chrome route below.
+> **Ubuntu 26.04: start the snap build (verified 2026-12-05).** `/usr/bin/firefox` (the `/usr/lib/firefox` build)
+> fails with Marionette: it logs `Wayland Proxy ... bind() error : Permission denied` and
+> `unshare(CLONE_NEWPID): EPERM`, never opens port 2828, and the stuck processes refuse even `kill -9` from your
+> own shell (pitfalls §4.15). `/snap/bin/firefox` works. A desktop launcher that runs it with the flags:
+>
+>     Exec=/snap/bin/firefox --marionette --remote-debugging-port 9333 %u
+>
+> Use the Chrome route below only if the snap build is not available.
 
 ## Chrome alternative
 

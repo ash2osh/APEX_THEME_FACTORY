@@ -64,3 +64,10 @@ Part of the [pitfalls index](../pitfalls.md); entry numbers are stable and cited
   / `apexafterrefresh` 3, a new root node each time with the old one disconnected, one component instance and
   one click handler after every swap, and the envelope carrying the markup inside `"result"`. The `return`
   form is the whole fix — no JavaScript change was needed.
+
+### 2.8 JavaScript text messages load only for the exact page language
+- **Symptom (2026-12-05):** six `THEME_FACTORY.*` messages imported with `language: en` and `usedInJavaScript: true`
+  were in `apex_application_translations`, yet `apex.lang.getMessage` returned the key on an `en-us` page.
+  `wwv_flow.js_messages?p_lang=en-us` held none of them; the same URL with `p_lang=en` held all six.
+- **Fix:** give each message the app's language code exactly (`en-us`), plus each translated language. The messages
+  URL is cached `immutable`, but its `p_version` changes on import, so browsers fetch the new set.

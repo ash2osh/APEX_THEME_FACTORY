@@ -5,6 +5,11 @@ For every page of the app, in each of the given themes, it records the page stat
 errors and failed requests of this app, the contrast failures per theme, and horizontal overflow at a phone
 width. Results are written one JSON object per page (JSON Lines).
 
+Dialog pages (modal, non-modal, drawer) are opened the way a visitor opens them: from the normal page that links to
+them, through that page's own opener, and every check runs inside the dialog frame. A dialog reachable only from
+another dialog (a wizard step) is opened along that chain. The record keeps `openedFrom` and `route`. The audit tab is
+found again by its window name before each page, because tab indexes shift when a tab in front of it closes.
+
 --inject-css loads the current theme stylesheets from this repository into each page. Use it on an app whose
 own copy of the theme CSS is older than this checkout (the 26.2 copy of app 102 is one).
 
@@ -72,6 +77,181 @@ def check_grid_toolbar(client, page_id, phone=False):
 def page_ids(pages_dir: Path) -> List[int]:
     found = {int(m.group(1)) for path in pages_dir.iterdir() if (m := PAGE_FILE_RE.match(path.name))}
     return sorted(page for page in found if page != 0)
+
+
+DIALOG_MODE_RE = re.compile(r"^\s*pageMode:\s*(modalDialog|nonModalDialog|drawer)\b", re.MULTILINE)
+ALIAS_RE = re.compile(r"^\s*alias:\s*(\S+)", re.MULTILINE)
+TARGET_PAGE_RE = re.compile(r"^\s*page:\s*(\d+)\s*$", re.MULTILINE)
+BLOCK_START_RE = re.compile(r"^    (\w+)(?: (\S+))? \($")
+BUTTON_NAME_RE = re.compile(r"^\s*buttonName:\s*(\S+)", re.MULTILINE)
+WHEN_BUTTON_RE = re.compile(r"^\s*whenButtonPressed:\s*@(\S+)", re.MULTILINE)
+AUDIT_TAB_NAME = "theme-factory-audit"
+
+
+def _blocks(text: str):
+    """The page's top-level components as (kind, static id, text), e.g. ("button", "next", "...")."""
+    kind = name = None
+    lines: List[str] = []
+    for line in text.splitlines():
+        start = BLOCK_START_RE.match(line)
+        if kind is None and start:
+            kind, name, lines = start.group(1), start.group(2), []
+        elif kind is not None and line == "    )":
+            yield kind, name, "\n".join(lines)
+            kind = None
+        elif kind is not None:
+            lines.append(line)
+
+
+def _submit_targets(text: str) -> Dict[int, str]:
+    """Pages a branch goes to after a button submits this page, with that button's request name."""
+    buttons, submits = {}, {}
+    blocks = list(_blocks(text))
+    for kind, name, body in blocks:
+        if kind == "button" and name:
+            found = BUTTON_NAME_RE.search(body)
+            buttons[name] = found.group(1) if found else name.upper()
+    for kind, _name, body in blocks:
+        when = WHEN_BUTTON_RE.search(body)
+        if kind == "branch" and when and when.group(1) in buttons:
+            for target in TARGET_PAGE_RE.findall(body):
+                submits.setdefault(int(target), buttons[when.group(1)])
+    return submits
+
+
+def page_sources(pages_dir: Path) -> Dict[int, Dict]:
+    """Per page: its alias, whether it is a dialog page, and the pages its links and buttons target."""
+    pages: Dict[int, Dict] = {}
+    for path in pages_dir.iterdir():
+        match = PAGE_FILE_RE.match(path.name)
+        if not match:
+            continue
+        text = path.read_text(encoding="utf-8")
+        alias = ALIAS_RE.search(text)
+        pages[int(match.group(1))] = {
+            "alias": alias.group(1).lower() if alias else "",
+            "dialog": bool(DIALOG_MODE_RE.search(text)),
+            "targets": {int(t) for t in TARGET_PAGE_RE.findall(text)},
+            "submits": _submit_targets(text),
+        }
+    return pages
+
+
+def dialog_routes(pages: Dict[int, Dict]) -> Dict[int, List[int]]:
+    """For each dialog page, the shortest chain of pages that opens it: a normal page, then dialog pages.
+
+    A dialog page opened directly renders "cannot be rendered successfully" (pitfalls 4.13), so the audit opens it
+    from a page that links to it, as a visitor would. A dialog reachable only from another dialog (a wizard step)
+    is opened through that dialog. Ties go to the lowest page number, so the route is stable.
+    """
+    parents: Dict[int, List[int]] = {}
+    for number, info in pages.items():
+        for target in info["targets"]:
+            if target != number and target in pages:
+                parents.setdefault(target, []).append(number)
+    routes: Dict[int, List[int]] = {}
+    for number in sorted(n for n, info in pages.items() if info["dialog"]):
+        queue, seen = [[number]], {number}
+        while queue:
+            chain = queue.pop(0)
+            found = False
+            for parent in sorted(parents.get(chain[0], [])):
+                if parent in seen or parent == 0:
+                    continue
+                if not pages[parent]["dialog"]:
+                    routes[number] = [parent] + chain
+                    found = True
+                    break
+                seen.add(parent)
+                queue.append([parent] + chain)
+            if found:
+                break
+    return routes
+
+
+DIALOG_FRAME_JS = ("const tfDialogFrame = () => { const frames = Array.from(document.querySelectorAll('.ui-dialog iframe'))"
+                   ".filter(f => f.offsetParent !== null); return frames.length ? frames[frames.length - 1] : null; };")
+
+
+def dialog_open_js(number: int, alias: str, wait_ms: int = 8000, submit: str = "") -> str:
+    """From the current context (the open dialog, else the page), open page `number` the way its link does.
+
+    The opener is the page's own `apex.navigation.redirect('#action$a-dialog-open?...pageId=N...')` call (it carries
+    the dialog checksum) or, inside a dialog, a link or redirect to the page's alias. Resolves once page `number` is
+    loaded in a dialog frame. With no link, `submit` names the button request whose branch goes to the page (a wizard
+    step's Next): the context page is submitted with it. `wait_ms` stays under the daemon's 10 s limit for one call.
+    """
+    return f"""async () => {{
+  {DIALOG_FRAME_JS}
+  const frame = tfDialogFrame(); const ctx = frame ? frame.contentWindow : window; const doc = ctx.document;
+  const found = [];
+  for (const s of doc.scripts) {{
+    for (const m of s.textContent.matchAll(/apex\\.navigation\\.redirect\\(\\s*'((?:[^'\\\\]|\\\\.)*)'/g)) {{
+      try {{ found.push(JSON.parse('"' + m[1].replace(/"/g, '\\\\"') + '"')); }} catch (e) {{}}
+    }}
+  }}
+  for (const e of doc.querySelectorAll('[href]')) found.push(e.getAttribute('href'));
+  const byId = new RegExp('[?&]pageId={number}(&|$)');
+  const byAlias = new RegExp('/' + {json.dumps(alias)} + '([?#]|$)', 'i');
+  const decode = v => {{ try {{ return decodeURIComponent(decodeURIComponent(v)); }} catch (e) {{ return v; }} }};
+  const hit = found.find(v => byId.test(v)) || found.find(v => v && byAlias.test(decode(v)));
+  const submit = {json.dumps(submit)};
+  if (!hit && !submit) return {{ error: 'no link to page {number} on page ' + (ctx.apex && ctx.apex.env ? ctx.apex.env.APP_PAGE_ID : '?') }};
+  if (hit) ctx.apex.navigation.redirect(hit); else ctx.apex.submit(submit);
+  const until = Date.now() + {wait_ms};
+  while (Date.now() < until) {{
+    await new Promise(r => setTimeout(r, 250));
+    const f = tfDialogFrame();
+    try {{
+      const w = f && f.contentWindow;
+      if (w && w.apex && w.apex.env && String(w.apex.env.APP_PAGE_ID) === '{number}' && w.document.readyState === 'complete') {{
+        await new Promise(r => setTimeout(r, 1500));
+        return {{ opened: {number}, from: ctx.apex && ctx.apex.env ? ctx.apex.env.APP_PAGE_ID : null }};
+      }}
+    }} catch (e) {{}}
+  }}
+  return {{ error: 'page {number} did not open in a dialog' }};
+}}"""
+
+
+DIALOG_SRC_JS = f"() => {{ {DIALOG_FRAME_JS} const f = tfDialogFrame(); return {{ src: f ? f.src : null }}; }}"
+
+
+def dialog_run_js(source: str) -> str:
+    """Run a page check (an arrow-function source) inside the open dialog frame, in the frame's own realm."""
+    return f"""async () => {{
+  {DIALOG_FRAME_JS}
+  const frame = tfDialogFrame();
+  if (!frame) return {{ error: 'no dialog open' }};
+  const check = frame.contentWindow.eval('(' + {json.dumps(source)} + ')');
+  return await check();
+}}"""
+
+
+def _same(source: str) -> str:
+    return source
+
+
+def mark_audit_tab(client: BrowserClient, page_id: int) -> None:
+    client.call_tool("evaluate_script", {"pageId": page_id,
+                                         "function": f"() => {{ window.name = {json.dumps(AUDIT_TAB_NAME)}; return true; }}"})
+
+
+def locate_audit_tab(client: BrowserClient, origin: str, current: int) -> int:
+    """Find the audit tab again by its window name: tab indexes shift when a tab in front of it closes."""
+    tabs = []
+    for line in _text(client.call_tool("list_pages", {})).splitlines():
+        match = re.match(r"^(\d+): .*?(https?://[^\s)]+)", line.strip())
+        if match and match.group(2).startswith(origin):
+            tabs.append(int(match.group(1)))
+    for index in sorted(tabs, key=lambda i: i != current):
+        try:
+            name = _json_result(client.call_tool("evaluate_script", {"pageId": index, "function": "() => ({name: window.name})"}))
+        except Exception:
+            continue
+        if name.get("name") == AUDIT_TAB_NAME:
+            return index
+    raise RuntimeError("The audit tab is gone (no tab named %s)" % AUDIT_TAB_NAME)
 
 
 def inject_css_js(urls: List[str]) -> str:
@@ -150,8 +330,9 @@ def chart_contrast(client: BrowserClient, page_id: int, url: str, themes: List[s
     return result
 
 
-def measure_theme_layouts(browser, themes, width, in_frame):
+def measure_theme_layouts(browser, themes, width, in_frame, wrap=_same, in_dialog=False):
     def run(source):
+        source = wrap(source)
         return browser.call("evaluate_script", function=phone_run_js(source) if in_frame else source)
 
     layouts = {}
@@ -160,7 +341,8 @@ def measure_theme_layouts(browser, themes, width, in_frame):
             run(theme_swap_js(theme))
             layout = _json_result(run(OVERFLOW_JS))
             expected = [] if theme == BARE else [f"app-theme-{theme}"]
-            if layout["width"] != width or layout["themes"] != expected:
+            # A dialog is narrower than the page that holds it, so only its theme is checked there.
+            if (not in_dialog and layout["width"] != width) or layout["themes"] != expected:
                 raise ValueError(f"Expected {theme} at {width}px, measured {layout}")
             layouts[theme] = layout
     finally:
@@ -170,36 +352,58 @@ def measure_theme_layouts(browser, themes, width, in_frame):
 
 def audit_page(client: BrowserClient, page_id: int, url: str, host: str, themes: List[str],
                css_urls: List[str], widths: List[int], shots: Optional[Path] = None, label: str = "",
-               chart_reload_themes: Optional[List[str]] = None, require_grid_toolbar: bool = False) -> Dict:
+               chart_reload_themes: Optional[List[str]] = None, require_grid_toolbar: bool = False,
+               route: Optional[List[Dict]] = None) -> Dict:
+    """Audit one page. With `route` (a dialog page), `url` is the normal page that opens it and `route` lists the
+    dialog pages to open from there, each {"page": N, "alias": a}; every check then runs inside the last dialog."""
     browser = LiveBrowserMatrix(client, page_id)
     browser.host = host
     browser.row_started_ms = time.time() * 1000
     client.call_tool("navigate_page", {"pageId": page_id, "url": url})
     time.sleep(2.5)
-    record: Dict = {"page": int(url.rsplit("/", 1)[-1]), "url": url}
+    number = route[-1]["page"] if route else int(url.rsplit("/", 1)[-1])
+    wrap = dialog_run_js if route else _same
+
+    dialog_src = ""
+
+    record: Dict = {"page": number, "url": url}
+    if route:
+        record["openedFrom"] = int(url.rsplit("/", 1)[-1])
+        record["route"] = [step["page"] for step in route]
+        for step in route:
+            opened = browser.evaluate(dialog_open_js(step["page"], step["alias"], submit=step.get("submit", "")),
+                                      timeout=30000)
+            if not isinstance(opened, dict) or opened.get("error"):
+                raise RuntimeError(f"Opening dialog page {step['page']}: {opened}")
+        # APEX opens a dialog in the topmost APEX window, so a phone frame cannot hold one. The open dialog's own URL
+        # carries its dialog checksum: loaded into the phone frame it renders the dialog content at phone width.
+        dialog_src = browser.evaluate(DIALOG_SRC_JS).get("src") or ""
+        if not dialog_src:
+            raise RuntimeError(f"Dialog page {number} opened without a frame URL")
     if css_urls:
-        browser.evaluate(inject_css_js(css_urls), timeout=30000)
+        browser.evaluate(wrap(inject_css_js(css_urls)), timeout=30000)
         time.sleep(0.5)
-    record.update(_json_result(client.call_tool("evaluate_script", {"pageId": page_id, "function": PAGE_INFO_JS})))
+    record.update(_json_result(client.call_tool("evaluate_script", {"pageId": page_id, "function": wrap(PAGE_INFO_JS)})))
     if require_grid_toolbar:
         record["gridToolbar"] = check_grid_toolbar(client, page_id)
     record["contrast"] = {}
     for theme in themes:
-        client.call_tool("evaluate_script", {"pageId": page_id, "function": theme_swap_js(theme)})
-        record["contrast"][theme] = browser.evaluate(_contrast_function(), timeout=30000)
-    client.call_tool("evaluate_script", {"pageId": page_id, "function": theme_restore_js()})
+        client.call_tool("evaluate_script", {"pageId": page_id, "function": wrap(theme_swap_js(theme))})
+        record["contrast"][theme] = browser.evaluate(wrap(_contrast_function()), timeout=30000)
+    client.call_tool("evaluate_script", {"pageId": page_id, "function": wrap(theme_restore_js())})
     record["console"] = browser.console_errors()
     record["failed"] = browser.failed_requests(app_only=True)
     seen_console = set(record["console"])
     seen_failed = set(record["failed"])
-    number = int(url.rsplit("/", 1)[-1])
     for width in widths:
         if width >= DESKTOP_MIN_WIDTH:
             client.call_tool("emulate", {"pageId": page_id, "viewport": f"{width}x900x1"})
             viewport = browser.evaluate(OVERFLOW_JS)
             if viewport["width"] == width:
+                if route:
+                    viewport = browser.evaluate(wrap(OVERFLOW_JS))
                 record[f"overflow_{width}"] = viewport
-                viewport["byTheme"] = measure_theme_layouts(browser, themes, width, False)
+                viewport["byTheme"] = measure_theme_layouts(browser, themes, width, False, wrap, bool(route))
                 if require_grid_toolbar:
                     record[f"gridToolbar_{width}"] = check_grid_toolbar(client, page_id)
                 if shots is not None:
@@ -208,7 +412,7 @@ def audit_page(client: BrowserClient, page_id: int, url: str, host: str, themes:
                 continue
         # A frame also covers desktop requests wider than the host display.
         browser.row_started_ms = time.time() * 1000
-        record[f"overflow_{width}"] = browser.evaluate(phone_open_js(width), timeout=30000)
+        record[f"overflow_{width}"] = browser.evaluate(phone_open_js(width, url=dialog_src), timeout=30000)
         try:
             if css_urls:
                 browser.evaluate(phone_run_js(inject_css_js(css_urls)), timeout=30000)
@@ -223,10 +427,12 @@ def audit_page(client: BrowserClient, page_id: int, url: str, host: str, themes:
         for key, lines, seen in (("console", browser.console_errors(), seen_console),
                                  ("failed", browser.failed_requests(app_only=True), seen_failed)):
             for line in lines:
+                if route and "prior to initialization" in line:
+                    continue   # the dialog's content asks its (absent) jQuery UI dialog to resize: a frame artifact
                 if client.backend.key == "firefox" or line not in seen:
                     record[key].append(f"frame {width}px: {line}")
                     seen.add(line)
-    if record.get("svgText") and chart_reload_themes:
+    if record.get("svgText") and chart_reload_themes and not route:   # a reload would close the dialog
         record["chartContrast"] = chart_contrast(client, page_id, url, chart_reload_themes)
     return record
 
@@ -288,6 +494,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     page_id = None
     audit_failed = False
     check_grid = (Path(args.app_dir) / "pages/p01410-interactive-grid.apx").is_file()
+    sources = page_sources(Path(args.app_dir) / "pages")
+    routes = dialog_routes(sources)
+    origin = "{0.scheme}://{0.netloc}".format(urlsplit(args.base))
     try:
         time.sleep(1.0 if server else 0)
         opened = client.call_tool("new_page", {"url": f"{args.base}/{pages[0]}", "background": True})
@@ -295,6 +504,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         if len(selected) != 1:
             raise RuntimeError("Browser did not identify the newly opened audit tab")
         page_id = int(selected[0])
+        mark_audit_tab(client, page_id)
         done = set()
         if args.resume and Path(args.out).exists():
             with open(args.out, encoding="utf-8") as recorded:
@@ -315,13 +525,31 @@ def main(argv: Optional[List[str]] = None) -> int:
                 url = f"{args.base}/{number}"
                 if url in done:
                     continue
+                route = None
+                if sources.get(number, {}).get("dialog"):
+                    chain = routes.get(number)
+                    if not chain:
+                        record = {"page": number, "url": url, "version": args.label,
+                                  "skipped": "dialog page with no normal page linking to it"}
+                        out.write(json.dumps(record, ensure_ascii=False) + "\n")
+                        out.flush()
+                        print(f"{args.label} page {number}: SKIPPED {record['skipped']}", flush=True)
+                        continue
+                    route = [{"page": n, "alias": sources[n]["alias"],
+                              "submit": sources[prev]["submits"].get(n, "")}
+                             for prev, n in zip(chain, chain[1:], strict=False)]
+                    page_url = f"{args.base}/{chain[0]}"
+                else:
+                    page_url = url
                 record = None
                 for attempt in (1, 2):
                     try:
-                        record = audit_page(client, page_id, url, host, themes, css_urls, widths,
+                        page_id = locate_audit_tab(client, origin, page_id)
+                        record = audit_page(client, page_id, page_url, host, themes, css_urls, widths,
                                             Path(args.screenshots) if args.screenshots else None, args.label,
                                             themes if args.chart_reload else None,
-                                            require_grid_toolbar=check_grid and number == 1410)
+                                            require_grid_toolbar=check_grid and number == 1410, route=route)
+                        record["url"] = url
                         break
                     except Exception as exc:  # one broken page must not stop the audit; record it and go on
                         record = {"page": number, "url": url, "error": f"attempt {attempt}: {str(exc)[:300]}"}
@@ -333,9 +561,10 @@ def main(argv: Optional[List[str]] = None) -> int:
                     audit_failed = True
                     print(f"{args.label} page {number}: ERROR {record['error'][:120]}", flush=True)
                     continue
+                via = f" (opened from {record['openedFrom']})" if record.get("openedFrom") else ""
                 overflow = {w: [t for t, layout in record[f"overflow_{w}"]["byTheme"].items()
                                 if layout["overflow"]] for w in widths}
-                print(f"{args.label} page {number}: contrast={ {t: v.get('failures') for t, v in record['contrast'].items()} } "
+                print(f"{args.label} page {number}{via}: contrast={ {t: v.get('failures') for t, v in record['contrast'].items()} } "
                       f"console={len(record['console'])} failed={len(record['failed'])} "
                       f"overflow={overflow}", flush=True)
     finally:

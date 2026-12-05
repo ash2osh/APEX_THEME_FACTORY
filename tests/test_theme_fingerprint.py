@@ -230,3 +230,18 @@ class ThemeFingerprintTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AdapterSegmentTests(unittest.TestCase):
+    def test_adapter_segments_do_not_count_toward_similarity(self):
+        from lib.theme_factory.fingerprint import _normalize_css
+
+        own = "html.app-theme-a .t-Own { color: red; }\n"
+        fenced = (
+            "/* @adapter dark-chrome/shell#1 prefix=a - generated */\n"
+            "html.app-theme-a .t-Shared { color: blue; }\n"
+            "/* @adapter-end dark-chrome/shell#1 */\n"
+        )
+        self.assertEqual(_normalize_css(own), _normalize_css(own + fenced))
+        self.assertEqual(_normalize_css(fenced + own + fenced).strip(), _normalize_css(own).strip())
+        self.assertNotIn("t-Shared", _normalize_css(fenced + own))

@@ -21,6 +21,13 @@ class PhoneFrameTests(unittest.TestCase):
     def test_open_script_reports_the_theme_the_frame_loaded_with(self):
         self.assertIn("app-theme-", phone_frame.phone_open_js(375))
 
+    def test_open_script_loads_the_current_page_by_default(self):
+        self.assertIn("frame.src = location.href;", phone_frame.phone_open_js(375))
+
+    def test_open_script_can_load_a_given_url(self):
+        script = phone_frame.phone_open_js(375, url="/ords/r/demo/ut/step-2?dialogCs=x")
+        self.assertIn('frame.src = "/ords/r/demo/ut/step-2?dialogCs=x" || location.href;', script)
+
     def test_close_script_removes_the_frame_and_restores_the_page(self):
         self.assertIn(phone_frame.PHONE_FRAME_ID, phone_frame.PHONE_CLOSE_JS)
         self.assertIn("visibility = ''", phone_frame.PHONE_CLOSE_JS)

@@ -11,8 +11,9 @@
 
 ## Fonts
 
-The bundled IBM Plex Sans and IBM Plex Mono files are subset and renamed "TF Solarized Sans" and "TF Solarized Mono", as
-the SIL Open Font License requires for modified files. See `licenses/`.
+The body face is Alexandria, shipped unmodified under the SIL Open Font License 1.1 (`licenses/alexandria-OFL.txt`).
+Headings use Space Grotesk. The bundled IBM Plex Mono file is subset and renamed "TF Solarized Mono", as the SIL
+Open Font License requires for modified files. See `licenses/`.
 
 ## Preview
 

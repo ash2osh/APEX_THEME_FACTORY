@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.2.0 (2026-12-05)
+
+### Installer and gallery
+
 - Install and uninstall now preserve consumer stylesheets whose paths contain Theme Factory directory names. Reinstalling changed theme assets requires a version bump, and the installer checks for existing manually installed files before copying.
 - When a browser blocks preference storage, choosing a theme applies it to the open page and explains that the choice could not be saved.
 
@@ -11,6 +15,22 @@
 - Added original artwork for all nine themes, redesigned the Getting Started layout, and refreshed the gallery covers.
 - Restored reference app ID `102` and made the import command use the ID displayed in the prompt.
 - Portable demo builds leave the app ID unset. Use `--app-id 94659` for the hosted demo.
+
+### Themes & Typography
+
+- Solarized Dark uses Alexandria for body and menu text, with Space Grotesk headings. Alexandria ships unmodified under the SIL Open Font License 1.1.
+- Coin Cavern uses Readex Pro, Linen uses Almarai, and Citrus Pop uses Baloo Bhaijaan 2 instead of Tajawal. Coin Cavern's body fallback is now a sans stack.
+- Theme versions: `solarized-dark` 1.5.0, `coin-cavern` 1.2.0, `linen` 1.4.0 and `citrus-pop` 1.4.0 (font changes); `carbon-volt`, `cobalt-press`, `estate-slate`, `estate-slate-dark` and `velvet-signal` 1.3.4 (navigation hover only).
+
+### Navigation
+
+- Nested navigation branches, such as Design > Mobile Patterns, no longer flash their row or label when the pointer crosses their children. The shared hover rule replaces the top-level-only copies in the light and dark adapters, and it applies to every theme.
+
+### Repository & docs
+
+- Removed the unused impeccable font index (1.1 MB). Re-encoded the PWA screenshot losslessly (1.13 MB to 0.89 MB, pixels identical).
+- `docs/FIREFOX_DEVTOOLS_MCP.md` documents the Marionette requirement, the Firefox 161 startup blocker on Ubuntu 26.04, and the Chrome alternative. The Firefox daemon docstring no longer says the debug port is required.
+- `docs/DESIGN_SYSTEM.md` and the theme READMEs name the fonts now in use.
 
 ## 1.1.1 (2026-11-16)
 

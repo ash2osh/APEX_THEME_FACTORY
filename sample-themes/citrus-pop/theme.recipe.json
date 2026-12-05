@@ -6,7 +6,11 @@
     "tagline": "Playful pale-aqua surfaces with teal structure, tangerine pills, and buoyant cards.",
     "direction": "Playful pale-aqua surfaces with teal structure, tangerine pills, and buoyant cards.",
     "mode": "light",
-    "keywords": ["playful", "buoyant", "pills"]
+    "keywords": [
+      "playful",
+      "buoyant",
+      "pills"
+    ]
   },
   "palette": {
     "page": "#ECFAF6",
@@ -20,10 +24,18 @@
     "danger": "#C74320"
   },
   "typography": {
-    "bodyFamily": "Tajawal",
+    "bodyFamily": "Baloo Bhaijaan 2",
     "headingFamily": "body",
-    "fallback": ["system-ui", "sans-serif"],
-    "weights": [400, 500, 700, 800]
+    "fallback": [
+      "system-ui",
+      "sans-serif"
+    ],
+    "weights": [
+      400,
+      500,
+      700,
+      800
+    ]
   },
   "geometry": {
     "radiusSmall": "8px",
@@ -33,7 +45,11 @@
     "borderStyle": "soft",
     "shadowStyle": "soft"
   },
-  "focus": {"color": "#007F78", "width": "2px", "offset": "2px"},
+  "focus": {
+    "color": "#007F78",
+    "width": "2px",
+    "offset": "2px"
+  },
   "components": {
     "navigation": "pill",
     "cards": "buoyant",
@@ -42,7 +58,53 @@
     "reports": "spacious",
     "dialogs": "layered"
   },
-  "rhythm": {"density": "spacious", "spacing": "playful", "typeScale": "display"},
-  "interaction": {"hover": "lift", "selected": "fill", "motion": "buoyant"},
-  "responsive": {"strategy": "stack", "compactControlsAt": 768}
+  "rhythm": {
+    "density": "spacious",
+    "spacing": "playful",
+    "typeScale": "display"
+  },
+  "interaction": {
+    "hover": "lift",
+    "selected": "fill",
+    "motion": "buoyant"
+  },
+  "responsive": {
+    "strategy": "stack",
+    "compactControlsAt": 768
+  },
+  "fontProvenance": {
+    "family": "Baloo Bhaijaan 2",
+    "metadataUrl": "https://github.com/google/fonts/blob/24d91c61e85571200d3cda30136813eef5a1b136/ofl/baloobhaijaan2/METADATA.pb",
+    "sourceRevision": "24d91c61e85571200d3cda30136813eef5a1b136",
+    "sourceFilename": "BalooBhaijaan2[wght].ttf",
+    "repositoryUrl": "https://github.com/googlefonts/Baloo2-Variable",
+    "upstreamCommit": "da4090c1dd5798a3e72d7138e379ee1f94d6349c",
+    "license": "OFL-1.1",
+    "tools": {
+      "fonttools": "4.60.1",
+      "brotli": "1.1.0"
+    },
+    "faces": [
+      {
+        "file": "fonts/baloo-bhaijaan-2-400.woff2",
+        "weight": 400,
+        "sha256": "ce5b1a5e94a6e2d34a6d7396f77e685fa5c13c0c23a7e8b6f0119470da82a7c1"
+      },
+      {
+        "file": "fonts/baloo-bhaijaan-2-500.woff2",
+        "weight": 500,
+        "sha256": "d1e881daae2602280ac87a235f05c99f378dedb09da1f3de4e04c26efd44dc75"
+      },
+      {
+        "file": "fonts/baloo-bhaijaan-2-700.woff2",
+        "weight": 700,
+        "sha256": "939c6da360328b5c55fda858be831ee1afe4b9b2bcd8682e32e4f15c04bb94d9"
+      },
+      {
+        "file": "fonts/baloo-bhaijaan-2-800.woff2",
+        "weight": 800,
+        "sha256": "8eaff2fbc729e7cc97117dce032b49c09686cb8026cfc6fa1e0bbb75511be2a3"
+      }
+    ]
+  }
 }

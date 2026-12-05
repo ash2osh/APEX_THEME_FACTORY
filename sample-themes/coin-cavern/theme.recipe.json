@@ -26,16 +26,9 @@
     "danger": "#FF6E67"
   },
   "typography": {
-    "bodyFamily": "system-ui",
+    "bodyFamily": "Readex Pro",
     "headingFamily": "body",
-    "fallback": [
-      "ui-monospace",
-      "SFMono-Regular",
-      "Menlo",
-      "Monaco",
-      "Consolas",
-      "monospace"
-    ],
+    "fallback": ["system-ui", "sans-serif"],
     "weights": [
       400,
       500,
@@ -77,6 +70,40 @@
   "responsive": {
     "strategy": "compress",
     "compactControlsAt": 768
+  },
+  "fontProvenance": {
+    "family": "Readex Pro",
+    "metadataUrl": "https://github.com/google/fonts/blob/edd5662b010dc0319ce8e9b02970fed8d85cd129/ofl/readexpro/METADATA.pb",
+    "sourceRevision": "edd5662b010dc0319ce8e9b02970fed8d85cd129",
+    "sourceFilename": "ReadexPro[HEXP,wght].ttf",
+    "repositoryUrl": "https://github.com/googlefonts/readexpro",
+    "upstreamCommit": "563dfbb36ae45e52ec50829b016ce724ac2fca70",
+    "license": "OFL-1.1",
+    "tools": {
+      "fonttools": "4.60.1",
+      "brotli": "1.1.0"
+    },
+    "faces": [
+      {
+        "file": "fonts/readex-pro-400.woff2",
+        "weight": 400,
+        "sha256": "b6a271e4b0cd1c404bccbea4a13985d91ac373b421f4a82e7e2c6d43095c0f10"
+      },
+      {
+        "file": "fonts/readex-pro-500.woff2",
+        "weight": 500,
+        "sha256": "2ff8a7f847f479485fd1252459da2a1b4a96d5e64180f871cfdb1205a3464b4a"
+      },
+      {
+        "file": "fonts/readex-pro-600.woff2",
+        "weight": 600,
+        "sha256": "01ef1ea1d3c95e5a4d91e6d664e6354138b48e77eec0dc390de9b31b4dbad825"
+      },
+      {
+        "file": "fonts/readex-pro-700.woff2",
+        "weight": 700,
+        "sha256": "d2c51b0337e794967113daea6b0f894997466f24132f700dd8d8eb8345a2827e"
+      }
+    ]
   }
 }
-

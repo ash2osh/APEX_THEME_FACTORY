@@ -1774,6 +1774,44 @@ html.app-theme-coin-cavern .t-Alert--danger {
   }
 }
 
+/* ==========================================================================
+   Theme Custom Fonts (@font-face)
+   ========================================================================== */
+@font-face {
+  font-family: "ThemeFactory-coin-cavern-body";
+  src: url("./fonts/readex-pro-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "ThemeFactory-coin-cavern-body";
+  src: url("./fonts/readex-pro-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "ThemeFactory-coin-cavern-body";
+  src: url("./fonts/readex-pro-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "ThemeFactory-coin-cavern-body";
+  src: url("./fonts/readex-pro-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Scoped font-family tokens */
+html.app-theme-coin-cavern {
+  --app-font-family-body: "ThemeFactory-coin-cavern-body", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --a-base-font-family: var(--app-font-family-body);
+}
+
 html.app-theme-coin-cavern body.apex-theme-iris .app-theme-artwork::after {
     content: "";
     background-image: url("./artwork/hero.jpg");

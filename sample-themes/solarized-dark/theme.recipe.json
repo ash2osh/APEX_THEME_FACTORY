@@ -20,7 +20,7 @@
     "danger": "#E87674"
   },
   "typography": {
-    "bodyFamily": "IBM Plex Sans",
+    "bodyFamily": "Alexandria",
     "headingFamily": "Space Grotesk",
     "fallback": ["system-ui", "sans-serif"],
     "weights": [400, 500, 600, 700]

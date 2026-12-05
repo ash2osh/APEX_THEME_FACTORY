@@ -331,14 +331,6 @@ file "css/themes/solarized-dark/fonts/ibm-plex-mono-regular.woff2" (
     mimeType: font/woff2
 )
 
-file "css/themes/solarized-dark/fonts/ibm-plex-sans-regular.woff2" (
-    mimeType: font/woff2
-)
-
-file "css/themes/solarized-dark/fonts/ibm-plex-sans-semibold.woff2" (
-    mimeType: font/woff2
-)
-
 file "css/themes/solarized-dark/fonts/space-grotesk-bold.woff2" (
     mimeType: font/woff2
 )
@@ -384,22 +376,6 @@ file "css/themes/carbon-volt/cover.jpg" (
 file "css/themes/citrus-pop/theme.css" (
     mimeType: text/css
     charSet: utf-8
-)
-
-file "css/themes/citrus-pop/fonts/tajawal-bold.woff2" (
-    mimeType: font/woff2
-)
-
-file "css/themes/citrus-pop/fonts/tajawal-extrabold.woff2" (
-    mimeType: font/woff2
-)
-
-file "css/themes/citrus-pop/fonts/tajawal-medium.woff2" (
-    mimeType: font/woff2
-)
-
-file "css/themes/citrus-pop/fonts/tajawal-regular.woff2" (
-    mimeType: font/woff2
 )
 
 file "css/themes/citrus-pop/theme.json" (
@@ -504,15 +480,7 @@ file "css/themes/carbon-volt/artwork/hero.jpg" (
     mimeType: image/jpeg
 )
 
-file "css/themes/citrus-pop/artwork/hero.jpg" (
-    mimeType: image/jpeg
-)
-
 file "css/themes/cobalt-press/artwork/hero.jpg" (
-    mimeType: image/jpeg
-)
-
-file "css/themes/coin-cavern/artwork/hero.jpg" (
     mimeType: image/jpeg
 )
 
@@ -521,10 +489,6 @@ file "css/themes/estate-slate-dark/artwork/hero.jpg" (
 )
 
 file "css/themes/estate-slate/artwork/hero.jpg" (
-    mimeType: image/jpeg
-)
-
-file "css/themes/linen/artwork/hero.jpg" (
     mimeType: image/jpeg
 )
 
@@ -539,4 +503,76 @@ file "css/themes/velvet-signal/artwork/hero.jpg" (
 file "css/pages/gallery-specimen.css" (
     mimeType: text/css
     charSet: utf-8
+)
+
+file "css/themes/solarized-dark/fonts/alexandria-bold.woff2" (
+    mimeType: font/woff2
+)
+
+file "css/themes/solarized-dark/fonts/alexandria-medium.woff2" (
+    mimeType: font/woff2
+)
+
+file "css/themes/solarized-dark/fonts/alexandria-regular.woff2" (
+    mimeType: font/woff2
+)
+
+file "css/themes/solarized-dark/fonts/alexandria-semibold.woff2" (
+    mimeType: font/woff2
+)
+
+file "css/themes/citrus-pop/fonts/baloo-bhaijaan-2-400.woff2" (
+    mimeType: font/woff2
+)
+
+file "css/themes/citrus-pop/fonts/baloo-bhaijaan-2-500.woff2" (
+    mimeType: font/woff2
+)
+
+file "css/themes/citrus-pop/fonts/baloo-bhaijaan-2-700.woff2" (
+    mimeType: font/woff2
+)
+
+file "css/themes/citrus-pop/fonts/baloo-bhaijaan-2-800.woff2" (
+    mimeType: font/woff2
+)
+
+file "css/themes/coin-cavern/fonts/readex-pro-400.woff2" (
+    mimeType: font/woff2
+)
+
+file "css/themes/coin-cavern/fonts/readex-pro-500.woff2" (
+    mimeType: font/woff2
+)
+
+file "css/themes/coin-cavern/fonts/readex-pro-600.woff2" (
+    mimeType: font/woff2
+)
+
+file "css/themes/coin-cavern/fonts/readex-pro-700.woff2" (
+    mimeType: font/woff2
+)
+
+file "css/themes/linen/fonts/almarai-400.woff2" (
+    mimeType: font/woff2
+)
+
+file "css/themes/linen/fonts/almarai-700.woff2" (
+    mimeType: font/woff2
+)
+
+file "css/themes/linen/fonts/almarai-800.woff2" (
+    mimeType: font/woff2
+)
+
+file "css/themes/citrus-pop/artwork/hero.jpg" (
+    mimeType: image/jpeg
+)
+
+file "css/themes/coin-cavern/artwork/hero.jpg" (
+    mimeType: image/jpeg
+)
+
+file "css/themes/linen/artwork/hero.jpg" (
+    mimeType: image/jpeg
 )

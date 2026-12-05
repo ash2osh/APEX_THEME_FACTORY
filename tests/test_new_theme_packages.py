@@ -43,7 +43,7 @@ THEMES = {
     "citrus-pop": {
         "title": "Citrus Pop",
         "class": "app-theme-citrus-pop",
-        "font": "Tajawal",
+        "font": "Baloo Bhaijaan 2",
         "mode": "light",
         "weights": {400, 500, 700, 800},
         "anchors": {"#ecfaf6", "#ffffff", "#073b3a", "#007f78", "#ff6b35"},

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "solarized-dark",
   "title": "Solarized Dark",
-  "version": "1.4.3",
+  "version": "1.5.0",
   "tagline": "Precision terminal cyan and deep solarized blues.",
   "direction": "Terminal-inspired Solarized depth with cyan-blue accents and compact geometry.",
   "class": "app-theme-solarized-dark",
@@ -17,21 +17,31 @@
   },
   "fonts": {
     "body": {
-      "family": "IBM Plex Sans",
+      "family": "Alexandria",
       "fallback": [
         "system-ui",
         "sans-serif"
       ],
-      "license": "licenses/ibm-plex-OFL.txt",
+      "license": "licenses/alexandria-OFL.txt",
       "faces": [
         {
-          "file": "fonts/ibm-plex-sans-regular.woff2",
+          "file": "fonts/alexandria-regular.woff2",
           "weight": 400,
           "style": "normal"
         },
         {
-          "file": "fonts/ibm-plex-sans-semibold.woff2",
+          "file": "fonts/alexandria-medium.woff2",
+          "weight": 500,
+          "style": "normal"
+        },
+        {
+          "file": "fonts/alexandria-semibold.woff2",
           "weight": 600,
+          "style": "normal"
+        },
+        {
+          "file": "fonts/alexandria-bold.woff2",
+          "weight": 700,
           "style": "normal"
         }
       ]

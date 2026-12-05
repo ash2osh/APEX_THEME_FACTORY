@@ -48,3 +48,6 @@ Thumbs.db
 # Optional local skill installed with npx skills (see skills-lock.json).
 /.agents/skills/web-design-guidelines/
 /.claude/skills/web-design-guidelines
+
+# Font download cache written by the font pipeline
+/.theme-factory/

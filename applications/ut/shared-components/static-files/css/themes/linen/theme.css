@@ -616,6 +616,37 @@ html.app-theme-linen:not([data-app-patterns="off"]) body.apex-theme-iris .t-Body
   }
 }
 
+/* ==========================================================================
+   Theme Custom Fonts (@font-face)
+   ========================================================================== */
+@font-face {
+  font-family: "ThemeFactory-linen-body";
+  src: url("./fonts/almarai-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "ThemeFactory-linen-body";
+  src: url("./fonts/almarai-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "ThemeFactory-linen-body";
+  src: url("./fonts/almarai-800.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Scoped font-family tokens */
+html.app-theme-linen {
+  --app-font-family-body: "ThemeFactory-linen-body", system-ui, sans-serif;
+  --a-base-font-family: var(--app-font-family-body);
+}
+
 html.app-theme-linen body.apex-theme-iris .app-theme-artwork::after {
     content: "";
     background-image: url("./artwork/hero.jpg");

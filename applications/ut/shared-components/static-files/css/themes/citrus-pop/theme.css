@@ -813,28 +813,28 @@ html.app-theme-citrus-pop:not([data-app-patterns="off"]) body.apex-theme-iris .t
    ========================================================================== */
 @font-face {
   font-family: "ThemeFactory-citrus-pop-body";
-  src: url("./fonts/tajawal-regular.woff2") format("woff2");
+  src: url("./fonts/baloo-bhaijaan-2-400.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "ThemeFactory-citrus-pop-body";
-  src: url("./fonts/tajawal-medium.woff2") format("woff2");
+  src: url("./fonts/baloo-bhaijaan-2-500.woff2") format("woff2");
   font-weight: 500;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "ThemeFactory-citrus-pop-body";
-  src: url("./fonts/tajawal-bold.woff2") format("woff2");
+  src: url("./fonts/baloo-bhaijaan-2-700.woff2") format("woff2");
   font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "ThemeFactory-citrus-pop-body";
-  src: url("./fonts/tajawal-extrabold.woff2") format("woff2");
+  src: url("./fonts/baloo-bhaijaan-2-800.woff2") format("woff2");
   font-weight: 800;
   font-style: normal;
   font-display: swap;
@@ -842,7 +842,7 @@ html.app-theme-citrus-pop:not([data-app-patterns="off"]) body.apex-theme-iris .t
 
 /* Scoped font-family tokens */
 html.app-theme-citrus-pop {
-  --app-font-family-body: "ThemeFactory-citrus-pop-body", system-ui, BlinkMacSystemFont, Segoe UI, sans-serif;
+  --app-font-family-body: "ThemeFactory-citrus-pop-body", system-ui, sans-serif;
   --a-base-font-family: var(--app-font-family-body);
 }
 

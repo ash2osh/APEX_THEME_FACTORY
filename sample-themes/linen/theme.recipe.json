@@ -6,7 +6,11 @@
     "tagline": "Quiet product surfaces with white chrome, hairline seams, and teal actions.",
     "direction": "Quiet product surfaces with white chrome, hairline seams, and teal actions.",
     "mode": "light",
-    "keywords": ["quiet", "editorial", "default"]
+    "keywords": [
+      "quiet",
+      "editorial",
+      "default"
+    ]
   },
   "palette": {
     "page": "#FBF9F8",
@@ -20,10 +24,18 @@
     "danger": "#B3311F"
   },
   "typography": {
-    "bodyFamily": "system-ui",
+    "bodyFamily": "Almarai",
     "headingFamily": "body",
-    "fallback": ["system-ui", "-apple-system", "sans-serif"],
-    "weights": [400, 500, 600, 700]
+    "fallback": [
+      "system-ui",
+      "sans-serif"
+    ],
+    "weights": [
+      400,
+      500,
+      600,
+      700
+    ]
   },
   "geometry": {
     "radiusSmall": "6px",
@@ -33,7 +45,11 @@
     "borderStyle": "hairline",
     "shadowStyle": "none"
   },
-  "focus": {"color": "#00688C", "width": "2px", "offset": "2px"},
+  "focus": {
+    "color": "#00688C",
+    "width": "2px",
+    "offset": "2px"
+  },
   "components": {
     "navigation": "minimal",
     "cards": "flat",
@@ -42,7 +58,48 @@
     "reports": "spacious",
     "dialogs": "flat"
   },
-  "rhythm": {"density": "balanced", "spacing": "editorial", "typeScale": "editorial"},
-  "interaction": {"hover": "none", "selected": "underline", "motion": "precise"},
-  "responsive": {"strategy": "reflow", "compactControlsAt": 768}
+  "rhythm": {
+    "density": "balanced",
+    "spacing": "editorial",
+    "typeScale": "editorial"
+  },
+  "interaction": {
+    "hover": "none",
+    "selected": "underline",
+    "motion": "precise"
+  },
+  "responsive": {
+    "strategy": "reflow",
+    "compactControlsAt": 768
+  },
+  "fontProvenance": {
+    "family": "Almarai",
+    "metadataUrl": "https://github.com/google/fonts/blob/3d8d20e89d99f25cadd5aa26953f7b070235ac8f/ofl/almarai/METADATA.pb",
+    "sourceRevision": "3d8d20e89d99f25cadd5aa26953f7b070235ac8f",
+    "sourceFilename": "Almarai-Regular.ttf, Almarai-Bold.ttf, Almarai-ExtraBold.ttf",
+    "repositoryUrl": "https://github.com/JuergenWillrodt/Almarai",
+    "upstreamCommit": "7307ede5d42bcb5b9f905736a7c6eb04347afa3b",
+    "license": "OFL-1.1",
+    "tools": {
+      "fonttools": "4.60.1",
+      "brotli": "1.1.0"
+    },
+    "faces": [
+      {
+        "file": "fonts/almarai-400.woff2",
+        "weight": 400,
+        "sha256": "80ef2eae01ec253a247d8150c62d3769c229c9549e97423e401b150370526b1b"
+      },
+      {
+        "file": "fonts/almarai-700.woff2",
+        "weight": 700,
+        "sha256": "969e68da56828b1dcaf93115a91b468103aa2d349543c96d87224647b6f1c6d5"
+      },
+      {
+        "file": "fonts/almarai-800.woff2",
+        "weight": 800,
+        "sha256": "1fd42fc0ba002180e3a2f9d260c9e30b9c12427abfcc0b4422b819634992c88d"
+      }
+    ]
+  }
 }

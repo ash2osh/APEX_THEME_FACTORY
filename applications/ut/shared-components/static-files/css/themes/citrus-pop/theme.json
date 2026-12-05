@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "citrus-pop",
   "title": "Citrus Pop",
-  "version": "1.3.3",
+  "version": "1.4.0",
   "tagline": "Fresh aqua canvas, deep teal structure, and buoyant tangerine energy.",
   "direction": "Playful pale-aqua surfaces with teal structure, tangerine pills, and buoyant cards.",
   "class": "app-theme-citrus-pop",
@@ -17,14 +17,33 @@
   },
   "fonts": {
     "body": {
-      "family": "Tajawal",
-      "fallback": ["system-ui", "BlinkMacSystemFont", "Segoe UI", "sans-serif"],
+      "family": "Baloo Bhaijaan 2",
+      "fallback": [
+        "system-ui",
+        "sans-serif"
+      ],
       "license": "licenses/OFL.txt",
       "faces": [
-        {"file": "fonts/tajawal-regular.woff2", "weight": 400, "style": "normal"},
-        {"file": "fonts/tajawal-medium.woff2", "weight": 500, "style": "normal"},
-        {"file": "fonts/tajawal-bold.woff2", "weight": 700, "style": "normal"},
-        {"file": "fonts/tajawal-extrabold.woff2", "weight": 800, "style": "normal"}
+        {
+          "file": "fonts/baloo-bhaijaan-2-400.woff2",
+          "weight": 400,
+          "style": "normal"
+        },
+        {
+          "file": "fonts/baloo-bhaijaan-2-500.woff2",
+          "weight": 500,
+          "style": "normal"
+        },
+        {
+          "file": "fonts/baloo-bhaijaan-2-700.woff2",
+          "weight": 700,
+          "style": "normal"
+        },
+        {
+          "file": "fonts/baloo-bhaijaan-2-800.woff2",
+          "weight": 800,
+          "style": "normal"
+        }
       ]
     }
   },

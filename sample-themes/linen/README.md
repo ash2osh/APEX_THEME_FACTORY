@@ -73,3 +73,18 @@ Live, per browser: open any page with `#theme=linen` (or `App.theme.use('linen')
 Linen is the quiet application default: minimal text-led navigation, editorial title tracking, hairline
 separators, flat paper regions, and underline-selected actions. It is a standalone Iris package, not a parent
 theme or scaffold source for the other packages.
+
+<!-- theme-factory-font-provenance:start -->
+## Typography and provenance
+
+- Family: **Almarai**
+- Metadata: `https://github.com/google/fonts/blob/3d8d20e89d99f25cadd5aa26953f7b070235ac8f/ofl/almarai/METADATA.pb`
+- Source revision: `3d8d20e89d99f25cadd5aa26953f7b070235ac8f`
+- Upstream repository: `https://github.com/JuergenWillrodt/Almarai` at `7307ede5d42bcb5b9f905736a7c6eb04347afa3b`
+- Variable source: `Almarai-Regular.ttf, Almarai-Bold.ttf, Almarai-ExtraBold.ttf`
+- License: SIL Open Font License 1.1 in `licenses/OFL.txt`
+- Conversion tools: fonttools 4.60.1; brotli 1.1.0
+- `fonts/almarai-400.woff2` — weight 400, SHA-256 `80ef2eae01ec253a247d8150c62d3769c229c9549e97423e401b150370526b1b`
+- `fonts/almarai-700.woff2` — weight 700, SHA-256 `969e68da56828b1dcaf93115a91b468103aa2d349543c96d87224647b6f1c6d5`
+- `fonts/almarai-800.woff2` — weight 800, SHA-256 `1fd42fc0ba002180e3a2f9d260c9e30b9c12427abfcc0b4422b819634992c88d`
+<!-- theme-factory-font-provenance:end -->

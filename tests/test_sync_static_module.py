@@ -161,7 +161,7 @@ class SyncStaticTests(unittest.TestCase):
         sync(self.root)
         linen = self.dst / "css/themes/linen"
         self.assertEqual(sorted(p.relative_to(linen).as_posix() for p in linen.rglob("*") if p.is_file()),
-                         ["artwork/hero.jpg", "cover.jpg", "theme.css", "theme.json"])
+                         ["artwork/hero.jpg", "cover.jpg", "fonts/almarai-400.woff2", "fonts/almarai-700.woff2", "fonts/almarai-800.woff2", "theme.css", "theme.json"])
         css = (linen / "theme.css").read_text(encoding="utf-8")
         self.assertNotIn("@import", css)
         self.assertIn("html.app-theme-linen", css)

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "linen",
   "title": "Linen",
-  "version": "1.3.3",
+  "version": "1.4.0",
   "tagline": "Light linen canvas, hairline seams, one teal thread.",
   "direction": "Quiet product surfaces with white chrome, hairline seams, and teal actions.",
   "class": "app-theme-linen",
@@ -14,6 +14,33 @@
   },
   "templateOptions": {
     "navigationMenuStyle": "t-TreeNav--styleB"
+  },
+  "fonts": {
+    "body": {
+      "family": "Almarai",
+      "fallback": [
+        "system-ui",
+        "sans-serif"
+      ],
+      "license": "licenses/OFL.txt",
+      "faces": [
+        {
+          "file": "fonts/almarai-400.woff2",
+          "weight": 400,
+          "style": "normal"
+        },
+        {
+          "file": "fonts/almarai-700.woff2",
+          "weight": 700,
+          "style": "normal"
+        },
+        {
+          "file": "fonts/almarai-800.woff2",
+          "weight": 800,
+          "style": "normal"
+        }
+      ]
+    }
   },
   "assets": {
     "stylesheet": "theme.css",

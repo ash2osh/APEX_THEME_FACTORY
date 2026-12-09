@@ -8,7 +8,7 @@
 #   scripts/fetch-vendor.sh --reference  reference assets only (leaves the vendored Alpine.js alone)
 #   UT_VERSION=26.2 scripts/fetch-vendor.sh --reference  one Universal Theme version only
 set -euo pipefail
-source "$(dirname "$0")/_env.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/_env.sh"
 
 ALPINE_VERSION="${ALPINE_VERSION:-3.17.2}"
 APEX_ORIGIN="${APEX_ORIGIN:-http://localhost:8181}"
@@ -31,12 +31,17 @@ mkdir -p "$VENDOR"
 
 fetch() { # url dest [sha256]
   echo "  $1"
-  curl -fsSL --max-time 60 "$1" -o "$2"
+  local tmp
+  tmp="$(mktemp "$2.XXXXXX")"
+  if ! curl -fsSL --max-time 60 "$1" -o "$tmp"; then
+    rm -f -- "$tmp"
+    return 1
+  fi
   if [[ -n "${3:-}" ]]; then
     local actual
-    actual="$(sha256_of "$2")"
+    actual="$(sha256_of "$tmp")"
     if [[ "$actual" != "$3" ]]; then
-      rm -f -- "$2"
+      rm -f -- "$tmp"
       echo "fetch-vendor: SHA-256 mismatch for $1" >&2
       echo "  expected $3" >&2
       echo "  actual   $actual" >&2
@@ -44,6 +49,7 @@ fetch() { # url dest [sha256]
       exit 1
     fi
   fi
+  mv -f -- "$tmp" "$2"
 }
 
 if [[ "${1:-}" != "--reference" ]]; then
@@ -72,8 +78,8 @@ for UT_VERSION in $UT_VERSIONS; do
   fetch "$APEX_ORIGIN/i/libraries/font-apex/2.5.1/css/font-apex.min.css"       "$REF/font-apex-2.5.1.min.css"
   fetch "$APEX_ORIGIN/i/libraries/oracle-fonts/oraclesans-apex.min.css"        "$REF/oraclesans-apex.min.css"
 
-    vendored=("$ROOT"/static-files/js/vendor/*.js)
-    [[ -e "${vendored[0]}" ]] || { echo "fetch-vendor: no vendored files in $VENDOR" >&2; exit 1; }
+  vendored=("$ROOT"/static-files/js/vendor/*.js)
+  [[ -e "${vendored[0]}" ]] || { echo "fetch-vendor: no vendored files in $VENDOR" >&2; exit 1; }
   {
     echo "# Fetched $(date -u +%Y-%m-%dT%H:%MZ) by scripts/fetch-vendor.sh"
     echo "alpinejs=$ALPINE_VERSION"

@@ -11,6 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 import re
+import shutil
 import sys
 import tempfile
 from typing import Callable, Optional
@@ -111,6 +112,7 @@ def run_release(
         out(f"RELEASE theme={theme} status=PASS live=skipped package={zip_path}")
         return 0
 
+    created_work_dir = options.work_dir is None
     work = Path(options.work_dir or tempfile.mkdtemp(prefix=f"theme-release-{theme}-"))
     options = ReleaseOptions(**{**options.__dict__, "work_dir": work})
     sqlcl = sqlcl_factory(options.connection)
@@ -119,26 +121,30 @@ def run_release(
     problems: dict[int, list[str]] = {}
     install_failed = False
     raised: Optional[Exception] = None
-    try:
-        installed = install(extract(zip_path, work / "package"), options)
-        if installed.exit_code != 0:
-            out(f"RELEASE theme={theme} status=FAIL step=install ({installed.status})")
-            install_failed = True
-        else:
-            problems = browser(zip_path, theme, options.url, options.widths)
-    except Exception as exc:
-        raised = exc
     restore_error: Optional[Exception] = None
     try:
-        sqlcl.import_apexlang(baseline, options.workspace, options.app_id)
-    except Exception as exc:
-        restore_error = exc
-    if restore_error is not None:
-        out(
-            f"RELEASE theme={theme} status=FAIL step=restore: the baseline was NOT restored; "
-            f"app {options.app_id} still has the release installed ({restore_error}). "
-            f"Baseline export: {baseline}"
-        )
+        try:
+            installed = install(extract(zip_path, work / "package"), options)
+            if installed.exit_code != 0:
+                out(f"RELEASE theme={theme} status=FAIL step=install ({installed.status})")
+                install_failed = True
+            else:
+                problems = browser(zip_path, theme, options.url, options.widths)
+        except Exception as exc:
+            raised = exc
+        try:
+            sqlcl.import_apexlang(baseline, options.workspace, options.app_id)
+        except Exception as exc:
+            restore_error = exc
+        if restore_error is not None:
+            out(
+                f"RELEASE theme={theme} status=FAIL step=restore: the baseline was NOT restored; "
+                f"app {options.app_id} still has the release installed ({restore_error}). "
+                f"Baseline export: {baseline}"
+            )
+    finally:
+        if created_work_dir and restore_error is None:
+            shutil.rmtree(work, ignore_errors=True)
     if raised is not None:
         raise raised
     if restore_error is not None:

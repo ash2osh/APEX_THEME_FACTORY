@@ -343,9 +343,14 @@ def _check_declaration(
     decoded_value = _decode_css_escapes(val)
     if EXTERNAL_URL_RE.search(decoded_value):
         violations.append(PolicyViolation(css_file, line_num, "external-url", f"External or data URL is forbidden: {decl_str}"))
-    if "!important" in val:
-        declaration_lines = raw_lines[max(0, line_num - 1):]
-        important_line = next((line for line in declaration_lines if "!important" in line), "")
+    if re.search(r"!\s*important\b", val, re.IGNORECASE):
+        decl_span = decl_str.count("\n") + 1
+        start_idx = max(0, line_num - 1)
+        declaration_lines = raw_lines[start_idx : start_idx + decl_span + 1]
+        important_line = next(
+            (line for line in declaration_lines if re.search(r"!\s*important\b", line, re.IGNORECASE)),
+            "",
+        )
         if not IRIS_INLINE_RE.search(important_line):
             violations.append(PolicyViolation(css_file, line_num, "unsupported-important", f"Unauthorized !important declaration: {decl_str}"))
     for match in CONSUMPTION_RE.finditer(val):

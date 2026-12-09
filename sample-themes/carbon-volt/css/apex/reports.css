@@ -191,5 +191,10 @@
 .app-theme-carbon-volt .apex-theme-iris .a-IRR-header,
 .app-theme-carbon-volt .apex-theme-iris .t-Report-colHead {
     border-block-start: 2px solid var(--cv-cyan);
+}
+
+.app-theme-carbon-volt .apex-theme-iris .a-GV-header:dir(ltr),
+.app-theme-carbon-volt .apex-theme-iris .a-IRR-header:dir(ltr),
+.app-theme-carbon-volt .apex-theme-iris .t-Report-colHead:dir(ltr) {
     letter-spacing: .035em;
 }

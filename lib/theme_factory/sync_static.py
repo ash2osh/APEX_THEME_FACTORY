@@ -53,13 +53,13 @@ def _with_preference_item(text: str, enabled: bool) -> str:
 
 def _replace_region_html(text: str, region: str, html: str) -> str:
     """Replace the ```html block of `region <name> (` in an APEXLang page, wherever the export puts
-    it: found by region name and fences, not by indentation or property order."""
-    heads = list(re.finditer(rf"^[ \t]*region {re.escape(region)} \([ \t]*$", text, re.M))
-    if len(heads) != 1:
-        raise ValueError(f"{PAGE_ZERO}: expected one region '{region}', found {len(heads)}")
-    start = heads[0].end()
-    next_region = re.compile(r"^[ \t]*region [A-Za-z0-9_]+ \(", re.M).search(text, start)
-    limit = next_region.start() if next_region else len(text)
+    it: found by region name and balanced block boundaries, not by indentation or property order."""
+    from lib.theme_factory.apexlang_parser import _iter_blocks
+
+    matches = [(s, e) for s, e, ident, _body in _iter_blocks(text, "region") if ident == region]
+    if len(matches) != 1:
+        raise ValueError(f"{PAGE_ZERO}: expected one region '{region}', found {len(matches)}")
+    start, limit = matches[0]
     opening = FENCE_OPEN_RE.search(text, start, limit)
     closing = FENCE_CLOSE_RE.search(text, opening.end(), limit) if opening else None
     if not opening or not closing:

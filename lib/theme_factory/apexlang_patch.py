@@ -158,12 +158,18 @@ def plan_install(
     runtime_dir = export_dir / "shared-components/static-files/theme-factory/runtime"
     runtime_js_src = package_root / "theme-factory-runtime.js"
     if not runtime_js_src.exists():
-        # look in installer
-        installer_runtime = package_root.parent.parent / "installer/theme-factory-runtime.js"
-        if installer_runtime.exists():
-            runtime_js_src = installer_runtime
+        # look in installer (sibling repo layout or installed package)
+        for candidate in (
+            package_root.parent.parent / "installer/theme-factory-runtime.js",
+            Path(__file__).resolve().parent.parent.parent / "installer/theme-factory-runtime.js",
+        ):
+            if candidate.exists():
+                runtime_js_src = candidate
+                break
     if runtime_js_src.exists():
         staged_copies.append((runtime_js_src, runtime_dir / "theme-factory-runtime.js"))
+    elif switcher_enabled:
+        raise PackageError("theme-factory-runtime.js is missing from the package and installer directory")
 
     runtime_files = {
         destination.relative_to(runtime_dir).as_posix(): _sha256_file(source)
@@ -321,9 +327,18 @@ def set_file_urls(app_text: str, block_name: str, urls: List[str]) -> str:
         end = close + 1
         while end < len(app_text) and app_text[end] in "\r\n":
             end += 1
-        if not urls:
-            return app_text[: block.start()] + app_text[end:]
         body = app_text[block.end():close]
+        if not urls:
+            stripped_body = re.sub(
+                r"^[ \t]*fileUrls:\s*(?:\[[^\]]*\]|[^\s(){}\[\]]+)[ \t]*(?:\r?\n)?",
+                "",
+                body,
+                count=1,
+                flags=re.MULTILINE,
+            )
+            if not stripped_body.strip():
+                return app_text[: block.start()] + app_text[end:]
+            return app_text[: block.end()] + stripped_body + app_text[close:]
         if not re.search(r"\bfileUrls:", body):
             raise PackageError(f"Ambiguous {block_name} block without fileUrls in application.apx")
         new_body = re.sub(
@@ -363,13 +378,30 @@ def read_navigation_menu_style(app_text: str) -> Optional[str]:
 
 
 def remove_navigation_menu_style(app_text: str) -> str:
-    """Remove the `t-TreeNav--*` option from a navigationMenu.templateOptions list."""
+    """Remove the `t-TreeNav--*` option from navigationMenu.templateOptions."""
     menu = re.search(r"\bnavigationMenu\s*\{", app_text)
     close = _find_matching_brace(app_text, menu.end() - 1) if menu else -1
     if close == -1:
         return app_text
-    body = re.sub(r"[ \t]*\bt-TreeNav--[A-Za-z0-9_-]+[ \t]*\n?", "", app_text[menu.end():close])
-    return app_text[: menu.end()] + body + app_text[close:]
+    body = app_text[menu.end():close]
+    options = re.search(r"^[ \t]*templateOptions:\s*(\[[^\]]*\]|[^\s(){}]+)[ \t]*(?:\r?\n)?", body, re.MULTILINE)
+    if not options:
+        return app_text
+    value = options.group(1)
+    if value.startswith("["):
+        remaining = [tok for tok in value[1:-1].split() if not NAV_STYLE_RE.fullmatch(tok)]
+        if not remaining:
+            new_body = body[: options.start()] + body[options.end():]
+        elif len(remaining) == 1:
+            new_body = body[: options.start(1)] + remaining[0] + body[options.end(1):]
+        else:
+            formatted = "[\n" + "\n".join(f"            {tok}" for tok in remaining) + "\n        ]"
+            new_body = body[: options.start(1)] + formatted + body[options.end(1):]
+    elif NAV_STYLE_RE.fullmatch(value):
+        new_body = body[: options.start()] + body[options.end():]
+    else:
+        return app_text
+    return app_text[: menu.end()] + new_body + app_text[close:]
 
 
 def apply_navigation_menu_style(app_text: str, style: str) -> str:
@@ -390,6 +422,8 @@ def apply_navigation_menu_style(app_text: str, style: str) -> str:
             new_value = re.sub(r"\bt-TreeNav--[A-Za-z0-9_-]+", style, value)
         else:
             new_value = value[: value.rfind("]")].rstrip() + f"\n            {style}\n        ]"
+    elif NAV_STYLE_RE.fullmatch(value):
+        new_value = style
     else:
         new_value = f"[\n            {value}\n            {style}\n        ]"
     new_body = body[: options.start(1)] + new_value + body[options.end(1):]

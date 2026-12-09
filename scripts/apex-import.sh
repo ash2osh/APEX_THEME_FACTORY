@@ -2,7 +2,7 @@
 # Import applications/ut into app 102 (overwrites the live app). A failed `apex validate` does not stop a
 # SQLcl script (pitfalls §4.4), so a separate text-checked validate gates it; then validate + import run in ONE session.
 set -euo pipefail
-source "$(dirname "$0")/_env.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/_env.sh"
 if [[ ! "$APP_ID" =~ ^[1-9][0-9]*$ ]]; then
   echo "apex-import: APEX_APP_ID must be a positive integer" >&2
   exit 2

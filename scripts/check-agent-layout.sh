@@ -146,6 +146,9 @@ else:
         link_path = claude_skills_dir / skill_name
         if check_link(link_path, skill_path, f".claude/skills/{skill_name}", "missing symlink", "resolves to {target}, expected {expected}"):
             claude_link_count += 1
+    for entry in sorted(claude_skills_dir.iterdir()):
+        if entry.name not in discovered_skills:
+            add_error(f".claude/skills/{entry.name}", "orphan or dangling skill symlink not in .agents/skills")
 
 # 7. Documentation path drift in .agents/README.md
 readme_path = root / ".agents/README.md"

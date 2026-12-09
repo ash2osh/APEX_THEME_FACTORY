@@ -118,6 +118,8 @@ def _recipe_document(recipe: ThemeRecipe) -> dict[str, object]:
                 for face in provenance.faces
             ],
         }
+    if recipe.shared_adapters:
+        document["sharedAdapters"] = list(recipe.shared_adapters)
     return document
 
 
@@ -219,7 +221,7 @@ def _render_neutral_tree(repo_root: Path, destination: Path, recipe: ThemeRecipe
         if not source.is_file():
             raise PackageError(f"Component profile template not found: {source}")
         target = destination / "css/apex" / f"{owner}.css"
-        with target.open("a", encoding="utf-8") as stream:
+        with target.open("a", encoding="utf-8", newline="\n") as stream:
             stream.write("\n")
             stream.write(_render(source.read_text(encoding="utf-8"), replacements))
 
@@ -347,9 +349,11 @@ def regenerate_owned_files(theme_root: Path, recipe: ThemeRecipe) -> ScaffoldRes
     staged_theme = staging_parent / recipe.identity.name
     try:
         _render_neutral_tree(repo_root, staged_theme, recipe)
-        current_manifest = load_manifest(theme_root / "theme.json", theme_root)
+        manifest_path = theme_root / "theme.json"
+        current_manifest = load_manifest(manifest_path, theme_root)
+        existing_raw = json.loads(manifest_path.read_text(encoding="utf-8"))
         (staged_theme / "theme.json").write_text(
-            render_manifest(recipe, _manifest_font_specs(current_manifest)),
+            render_manifest(recipe, _manifest_font_specs(current_manifest), existing=existing_raw),
             encoding="utf-8", newline="\n",
         )
         _validate_rendered(

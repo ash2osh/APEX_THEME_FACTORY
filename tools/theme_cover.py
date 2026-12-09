@@ -9,10 +9,10 @@ import json
 import os
 from pathlib import Path
 import re
-import struct
 import tempfile
 from typing import Any
 
+from lib.theme_factory.checks import jpeg_dimensions_from_bytes as _jpeg_dimensions
 from lib.theme_factory.errors import PackageError
 from lib.theme_factory.manifest import NAME_REGEX
 
@@ -102,41 +102,14 @@ def _screenshot_bytes(result: Any) -> bytes:
     raise PackageError("Chrome returned no screenshot image")
 
 
-def _jpeg_dimensions(data: bytes) -> tuple[int, int] | None:
-    if not data.startswith(b"\xff\xd8"):
-        return None
-    offset = 2
-    size_markers = {
-        0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7,
-        0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF,
-    }
-    while offset + 9 < len(data):
-        if data[offset] != 0xFF:
-            offset += 1
-            continue
-        marker = data[offset + 1]
-        offset += 2
-        if marker in {0xD8, 0xD9}:
-            continue
-        if offset + 2 > len(data):
-            return None
-        length = struct.unpack(">H", data[offset:offset + 2])[0]
-        if marker in size_markers and offset + 7 <= len(data):
-            height, width = struct.unpack(">HH", data[offset + 3:offset + 7])
-            return width, height
-        if length < 2:
-            return None
-        offset += length
-    return None
-
-
 def _select_theme_script(theme: str) -> str:
     theme_name = json.dumps(theme)
     return f"""() => {{
         let previousStorage = null;
         try {{
-            previousStorage = localStorage.getItem('app.theme');
-            localStorage.setItem('app.theme', {theme_name});
+            const key = 'apex.themeFactory.' + ((window.apex && window.apex.env && window.apex.env.APP_ID) || '102');
+            previousStorage = localStorage.getItem(key);
+            localStorage.setItem(key, {theme_name});
         }} catch (error) {{
             throw new Error('Unable to set the cover theme selection: ' + error.message);
         }}
@@ -148,9 +121,10 @@ def _restore_theme_script(previous_storage: str | None) -> str:
     encoded = json.dumps(previous_storage)
     return f"""() => {{
         try {{
+            const key = 'apex.themeFactory.' + ((window.apex && window.apex.env && window.apex.env.APP_ID) || '102');
             const restoreStorage = {encoded};
-            if (restoreStorage === null) localStorage.removeItem('app.theme');
-            else localStorage.setItem('app.theme', restoreStorage);
+            if (restoreStorage === null) localStorage.removeItem(key);
+            else localStorage.setItem(key, restoreStorage);
             return {{ restored: true }};
         }} catch (error) {{
             return {{ restored: false, error: String(error) }};

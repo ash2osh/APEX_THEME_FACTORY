@@ -19,12 +19,8 @@
     "body": {
       "family": "Readex Pro",
       "fallback": [
-        "ui-monospace",
-        "SFMono-Regular",
-        "Menlo",
-        "Monaco",
-        "Consolas",
-        "monospace"
+        "system-ui",
+        "sans-serif"
       ],
       "license": "licenses/OFL.txt",
       "faces": [

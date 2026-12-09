@@ -107,6 +107,9 @@ When the theme switcher is enabled, user theme selections are persisted in `wind
 
 Reloading the page applies the persisted theme class immediately via the Page 0 pre-paint bootstrap before rendering begins.
 
+### Server-side preference
+Add `--server-preference` (with `--with-switcher`) to also store each signed-in user's theme choice in a persistent Page 0 item (`P0_THEME_FACTORY_THEME`) so their preference follows them across browsers. Pass `--no-server-preference` to remove it again; omitting the flag preserves the existing setting.
+
 ---
 
 ## Uninstall and restore

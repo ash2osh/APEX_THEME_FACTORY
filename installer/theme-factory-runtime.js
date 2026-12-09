@@ -85,8 +85,19 @@
       }
       if (/(?:^#|&)theme=/.test(window.location.hash)) {
         try {
-          window.history.replaceState(null, "", window.location.pathname + window.location.search);
+          var rest = window.location.hash.slice(1).split("&").filter(function (part) {
+            return part && part.indexOf("theme=") !== 0;
+          });
+          var nextHash = rest.length ? "#" + rest.join("&") : "";
+          window.history.replaceState(null, "", window.location.pathname + window.location.search + nextHash);
         } catch (e) {}
+      }
+      if (apex && apex.page && apex.page.isChanged && apex.page.isChanged()) {
+        var rootEl = document.documentElement;
+        allowed.forEach(function (theme) { rootEl.classList.remove("app-theme-" + theme); });
+        if (selected !== "iris") { rootEl.classList.add("app-theme-" + selected); }
+        rootEl.dataset.appThemeCurrent = selected;
+        document.dispatchEvent(new CustomEvent("apexthemechange"));
       }
       var saving = savePreference(selected);
       if (saving) {
@@ -110,7 +121,8 @@
       .on("theme42ready.apexThemeFactory", function () {
         var $ = apex.jQuery;
         var button = $(".t-NavigationBar-item.theme-factory-managed-switcher [data-menu], .t-NavigationBar-item.app-theme-switcher [data-menu]").first();
-        var menu = button.length ? $("#" + button.attr("data-menu")) : $();
+        var menuId = button.length ? button.attr("data-menu") : "";
+        var menu = menuId ? $(document.getElementById(menuId)) : $();
         if (!menu.length) {
           return;
         }

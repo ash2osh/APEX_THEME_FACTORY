@@ -300,8 +300,8 @@ def _handle_cover(args: argparse.Namespace) -> int:
         )
     client = None
     if args.apply:
-        from tools.chrome_devtools_client import ChromeDevToolsClient
-        client = ChromeDevToolsClient()
+        from tools.browser_client import BrowserClient
+        client = BrowserClient()
     result = capture_cover(client, args.name, args.output, args.apply, args.overwrite)
     print(result.to_json() if args.json else result.to_human())
     return 0

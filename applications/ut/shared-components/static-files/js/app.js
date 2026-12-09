@@ -64,6 +64,7 @@ apex.jQuery(document).on('tablemodelviewpagechange', '#theme_packages_cards', fu
     var sheets = Array.from(document.querySelectorAll('link[rel="stylesheet"]'))
         .filter(function (link) { return link.href !== stylesheet.href; })
         .map(function (link) { return link.cloneNode(false).outerHTML; }).join('');
+    if (!window.APEX_THEME_FACTORY_CONFIG || !Array.isArray(window.APEX_THEME_FACTORY_CONFIG.themes)) { return; }
     var names = window.APEX_THEME_FACTORY_CONFIG.themes.map(function (theme) { return theme.name; });
 
     function localSheet(path) {
@@ -107,6 +108,7 @@ apex.jQuery(document).on('tablemodelviewpagechange', '#theme_packages_cards', fu
             '<tbody><tr><td class="t-Report-cell">Website</td><td class="t-Report-cell">Active</td></tr></tbody></table></div>' +
             '<div class="sample-controls"><input class="apex-item-text" aria-label="Project" value="Website" readonly>' +
             '<button type="button" class="t-Button t-Button--hot">Save</button></div></div></body></html>';
-        card.querySelector('.a-CardView-body').appendChild(frame);
+        var cardBody = card.querySelector('.a-CardView-body');
+        if (cardBody) { cardBody.appendChild(frame); }
     });
 });

@@ -18,7 +18,7 @@ as they are. Remove the theme, and the app goes back to the standard look.
 In the reference app, open **Themes** (page 405) to compare the same report row, input, and Save button across nine packages and stock Iris. Choose **Use theme** on a card to apply that theme.
 
 The eight packages in the original audit met WCAG AA text contrast on the reference app's pages, except its palette demo page (see
-[Known issues](#known-issues)). All of them work on phones and respect the reduced-motion setting. Six bundle fonts
+[Known issues](#known-issues)). All of them work on phones and respect the reduced-motion setting. All nine bundle fonts
 that include Arabic. You can install one theme, or install several and let people switch from a menu.
 
 ## Requirements

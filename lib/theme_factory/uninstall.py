@@ -108,21 +108,21 @@ def _remove_theme_from_static_files(static_files_apx: Path, prefix: str) -> None
     static_files_apx.write_text(new_content, encoding="utf-8", newline="\n")
 
 
-def _remove_theme_from_app_css(app_apx: Path, theme_name: str) -> None:
+def _remove_theme_from_app_css(app_apx: Path, theme_name: str, css_urls: Optional[list[str]] = None) -> None:
     if not app_apx.exists():
         return
     content = app_apx.read_text(encoding="utf-8")
-    target = inspect_export(app_apx.parent)
-    remaining = [url for url in target.css_urls if not url.startswith(f"#APP_FILES#theme-factory/packages/{theme_name}/")]
+    urls = inspect_export(app_apx.parent).css_urls if css_urls is None else css_urls
+    remaining = [url for url in urls if not url.startswith(f"#APP_FILES#theme-factory/packages/{theme_name}/")]
     app_apx.write_text(set_file_urls(content, "css", remaining), encoding="utf-8", newline="\n")
 
 
-def _remove_runtime_from_app(app_apx: Path) -> None:
+def _remove_runtime_from_app(app_apx: Path, js_urls: Optional[list[str]] = None) -> None:
     if not app_apx.exists():
         return
     content = app_apx.read_text(encoding="utf-8")
-    target = inspect_export(app_apx.parent)
-    remaining = [url for url in target.javascript_urls if url != RUNTIME_JS_URL]
+    urls = inspect_export(app_apx.parent).javascript_urls if js_urls is None else js_urls
+    remaining = [url for url in urls if url != RUNTIME_JS_URL]
     app_apx.write_text(set_file_urls(content, "javaScript", remaining), encoding="utf-8", newline="\n")
 
 
@@ -182,7 +182,7 @@ def plan_and_apply_uninstall(staged_dir: Path, theme_name: str) -> None:
     _remove_theme_from_static_files(static_files_apx, f"theme-factory/packages/{theme_name}/")
 
     app_apx = target.application_file
-    _remove_theme_from_app_css(app_apx, theme_name)
+    _remove_theme_from_app_css(app_apx, theme_name, target.css_urls)
 
     # 2. Registry: last package removes every Theme Factory trace, otherwise regenerate
     registry_file = staged_dir / "shared-components/static-files/theme-factory/runtime/registry.json"
@@ -196,7 +196,7 @@ def plan_and_apply_uninstall(staged_dir: Path, theme_name: str) -> None:
         if namespace_root.exists() and not any(path.is_file() for path in namespace_root.rglob("*")):
             shutil.rmtree(namespace_root)
         _remove_theme_from_static_files(static_files_apx, "theme-factory/runtime/")
-        _remove_runtime_from_app(app_apx)
+        _remove_runtime_from_app(app_apx, target.javascript_urls)
         _restore_navigation_menu_style(app_apx, reg)
         _rewrite_page_zero(target, None)
         _rewrite_navigation(target, None)
@@ -405,12 +405,18 @@ def run_restore(options: RestoreOptions) -> OperationReport:
     if not target_json_path.exists() or not apexlang_path.exists():
         raise PackageError(f"Invalid backup directory: missing target.json or apexlang/ in {backup_path}")
 
-    metadata = json.loads(target_json_path.read_text(encoding="utf-8"))
-    if metadata.get("workspace", "").upper() != options.workspace.upper():
+    try:
+        metadata = json.loads(target_json_path.read_text(encoding="utf-8"))
+        backup_app_id = int(metadata.get("appId", 0))
+    except (OSError, ValueError, TypeError, json.JSONDecodeError) as exc:
+        raise PackageError(f"Invalid target.json in backup {backup_path}: {exc}") from exc
+    if not isinstance(metadata, dict):
+        raise PackageError(f"Invalid target.json in backup {backup_path}: expected JSON object")
+    if str(metadata.get("workspace", "")).upper() != options.workspace.upper():
         raise PackageError(
             f"Backup workspace '{metadata.get('workspace')}' does not match requested workspace '{options.workspace}'"
         )
-    if int(metadata.get("appId", 0)) != options.app_id:
+    if backup_app_id != options.app_id:
         raise PackageError(
             f"Backup appId '{metadata.get('appId')}' does not match requested appId '{options.app_id}'"
         )
@@ -424,6 +430,8 @@ def run_restore(options: RestoreOptions) -> OperationReport:
     target_meta = sqlcl.preflight(options.workspace, options.app_id)
     require_supported_apex_version(target_meta.apex_version)
     plan_translations(sqlcl, target_meta, options.discard_translations)
+    if not options.discard_translations and metadata.get("translationsDigest"):
+        sqlcl.keep_translations = True
     if sqlcl.keep_translations and not (apexlang_path / TRANSLATION_SCRIPT).is_file():
         raise PackageError(
             f"Application {options.app_id} has translations, and this backup doesn't: it was made without them, so "

@@ -5,6 +5,7 @@
             return {
                 open: false,
                 init: function () {
+                    if (!itemName || !window.apex || !apex.item) { return; }
                     this.open = apex.item(itemName).getValue() === 'Y';
                     this.$watch('open', function (value) {
                         apex.item(itemName).setValue(value ? 'Y' : 'N');

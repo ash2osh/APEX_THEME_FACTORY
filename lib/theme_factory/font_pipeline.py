@@ -10,7 +10,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from typing import Protocol
+from typing import Any, Protocol
 import urllib.parse
 import urllib.request
 
@@ -314,8 +314,15 @@ def _create_isolated_venv(environment: Path) -> None:
 
 
 def _cached_fetch(cache_root: Path, filename: str, url: str, runner: FontRunner) -> Path:
+    cache_root = cache_root.resolve()
     cache_root.mkdir(parents=True, exist_ok=True)
-    target = cache_root / filename
+    rel = Path(filename)
+    if rel.is_absolute() or ".." in rel.parts or not filename.strip():
+        raise PackageError(f"Unsafe font cache filename: {filename!r}")
+    target = (cache_root / rel).resolve()
+    if not target.is_relative_to(cache_root):
+        raise PackageError(f"Font cache path escapes cache directory: {filename!r}")
+    target.parent.mkdir(parents=True, exist_ok=True)
     if not target.is_file():
         data = runner.fetch(url)
         temporary = target.with_suffix(target.suffix + ".tmp")
@@ -530,7 +537,38 @@ def install_font(
         staged_recipe.write_text(json.dumps(raw_recipe, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
         updated_recipe = load_recipe(staged_recipe)
         staged_manifest = validation_root / "theme.json"
-        staged_manifest.write_text(render_manifest(updated_recipe, {"body": role}), encoding="utf-8", newline="\n")
+        existing_manifest_raw: dict[str, Any] | None = None
+        font_roles: dict[str, FontRoleSpec] = {"body": role}
+        existing_manifest_path = theme_root / "theme.json"
+        if existing_manifest_path.is_file():
+            existing_manifest_raw = json.loads(existing_manifest_path.read_text(encoding="utf-8"))
+            existing_manifest = load_manifest(existing_manifest_path, theme_root)
+            for other_role_name, other_role in existing_manifest.fonts.items():
+                if other_role_name != "body":
+                    font_roles[other_role_name] = FontRoleSpec(
+                        family=other_role.family,
+                        fallback=other_role.fallback,
+                        license=other_role.license.as_posix(),
+                        faces=tuple(FontFaceSpec(f.file.as_posix(), f.weight, f.style) for f in other_role.faces),
+                    )
+                    # Stage existing non-body font/license files so load_manifest validates them
+                    lic_src = theme_root / other_role.license
+                    if lic_src.is_file():
+                        lic_dst = validation_root / other_role.license
+                        lic_dst.parent.mkdir(parents=True, exist_ok=True)
+                        if not lic_dst.exists():
+                            shutil.copy2(lic_src, lic_dst)
+                    for other_face in other_role.faces:
+                        face_src = theme_root / other_face.file
+                        if face_src.is_file():
+                            face_dst = validation_root / other_face.file
+                            face_dst.parent.mkdir(parents=True, exist_ok=True)
+                            if not face_dst.exists():
+                                shutil.copy2(face_src, face_dst)
+        staged_manifest.write_text(
+            render_manifest(updated_recipe, font_roles, existing=existing_manifest_raw),
+            encoding="utf-8", newline="\n",
+        )
         load_manifest(staged_manifest, validation_root)
 
         readme = (theme_root / "README.md").read_text(encoding="utf-8")

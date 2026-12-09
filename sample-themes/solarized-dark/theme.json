@@ -49,6 +49,7 @@
     "heading": {
       "family": "Space Grotesk",
       "fallback": [
+        "ThemeFactory-solarized-dark-body",
         "system-ui",
         "sans-serif"
       ],

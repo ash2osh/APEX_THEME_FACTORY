@@ -230,11 +230,11 @@ def create_backup(backup_root: Optional[Path], workspace: str, app_id: int, labe
 
 
 def discard_backup(backup_dir: Optional[Path]) -> None:
-    """Remove a backup of a run that refused before importing, and any parent folder that is left empty."""
+    """Remove a backup of a run that refused before importing, and its `<WS>-<ID>` / backup root if empty."""
     if backup_dir is None:
         return
     shutil.rmtree(backup_dir)
-    for folder in backup_dir.parents:
+    for folder in (backup_dir.parent, backup_dir.parent.parent):
         try:
             folder.rmdir()
         except OSError:

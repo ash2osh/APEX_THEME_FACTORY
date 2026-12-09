@@ -38,15 +38,16 @@ window.APEX_THEME_FACTORY_CONFIG = {
   var allowed = ["iris"].concat(config.themes.map(function (theme) { return theme.name; }));
   var selected = config.defaultTheme;
   if (config.switcherEnabled) {
-    try {__EXTRA_CHECKS__
-      selected = window.localStorage.getItem(key) || selected;
-      if (allowed.indexOf(selected) === -1) {
-        window.localStorage.removeItem(key);
-        selected = config.defaultTheme;
+    try {
+      var storedTheme = window.localStorage.getItem(key);
+      if (storedTheme) {
+        if (allowed.indexOf(storedTheme) !== -1) {
+          selected = storedTheme;
+        } else {
+          window.localStorage.removeItem(key);
+        }
       }
-    } catch (e) {
-      selected = config.defaultTheme;
-    }
+    } catch (e) {}__EXTRA_CHECKS__
   }
   Array.prototype.slice.call(root.classList).forEach(function (name) {
     if (name.indexOf("app-theme-") === 0) { root.classList.remove(name); }

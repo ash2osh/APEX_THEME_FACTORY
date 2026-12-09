@@ -151,6 +151,7 @@ class ThemeRecipe:
     rhythm: Rhythm = Rhythm("balanced", "technical", "balanced")
     interaction: Interaction = Interaction("none", "fill", "precise")
     responsive: Responsive = Responsive("reflow", 768)
+    shared_adapters: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -245,7 +246,7 @@ def load_recipe(path: Path) -> ThemeRecipe:
     if missing:
         raise PackageError(f"Missing required property '{missing[0]}'")
     schema_version = raw["schemaVersion"]
-    if schema_version not in {1, 2}:
+    if isinstance(schema_version, bool) or schema_version not in {1, 2}:
         raise PackageError("schemaVersion must be 1 or 2")
     shared_adapters = raw.get("sharedAdapters", [])
     if not isinstance(shared_adapters, list) or not all(isinstance(item, str) for item in shared_adapters):
@@ -424,7 +425,7 @@ def load_recipe(path: Path) -> ThemeRecipe:
 
     return ThemeRecipe(
         schema_version, identity, palette, typography, geometry, focus, components,
-        font_provenance, rhythm, interaction, responsive,
+        font_provenance, rhythm, interaction, responsive, tuple(shared_adapters),
     )
 
 
@@ -482,25 +483,37 @@ def _font_role_document(role: FontRoleSpec) -> dict[str, object]:
     }
 
 
-def render_manifest(recipe: ThemeRecipe, font_roles: dict[str, FontRoleSpec]) -> str:
-    """Render a stable package manifest from a validated recipe."""
+def render_manifest(
+    recipe: ThemeRecipe,
+    font_roles: dict[str, FontRoleSpec],
+    *,
+    existing: dict[str, Any] | None = None,
+) -> str:
+    """Render a stable package manifest from a validated recipe, preserving existing release metadata."""
 
     identity = recipe.identity
-    document: dict[str, object] = {
-        "schemaVersion": 1,
-        "name": identity.name,
-        "title": identity.title,
-        "version": "1.0.0",
-        "tagline": identity.tagline,
-        "direction": identity.direction,
-        "class": f"app-theme-{identity.name}",
-        "compatibility": {
+    existing = existing or {}
+    compatibility = existing.get("compatibility")
+    if not isinstance(compatibility, dict):
+        compatibility = {
             "apex": APEX_COMPATIBILITY,
             "themeNumber": 42,
             "baseTheme": "ut-26.1",
             "themeStyle": "Iris",
-        },
-        "templateOptions": {"navigationMenuStyle": "t-TreeNav--styleB"},
+        }
+    template_options = existing.get("templateOptions")
+    if not isinstance(template_options, dict):
+        template_options = {"navigationMenuStyle": "t-TreeNav--styleB"}
+    document: dict[str, object] = {
+        "schemaVersion": 1,
+        "name": identity.name,
+        "title": identity.title,
+        "version": existing.get("version") if isinstance(existing.get("version"), str) else "1.0.0",
+        "tagline": identity.tagline,
+        "direction": identity.direction,
+        "class": f"app-theme-{identity.name}",
+        "compatibility": compatibility,
+        "templateOptions": template_options,
     }
     if font_roles:
         document["fonts"] = {
@@ -508,11 +521,15 @@ def render_manifest(recipe: ThemeRecipe, font_roles: dict[str, FontRoleSpec]) ->
             for role_name in ("body", "heading", "mono")
             if role_name in font_roles
         }
-    document["assets"] = {
+    assets: dict[str, object] = {
         "stylesheet": "theme.css",
         "runtime": "theme-factory-runtime.js",
         "cover": "preview/cover.jpg",
     }
+    existing_assets = existing.get("assets")
+    if isinstance(existing_assets, dict) and isinstance(existing_assets.get("heroArtwork"), str):
+        assets["heroArtwork"] = existing_assets["heroArtwork"]
+    document["assets"] = assets
     return json.dumps(document, indent=2, ensure_ascii=False) + "\n"
 
 

@@ -152,11 +152,13 @@ def build_package_from_root(
             third_party_lines.append("This package bundles no third-party fonts.\n")
 
         for role_name, role in manifest.fonts.items():
+            lic_dst = staging / role.license
             third_party_lines.append(f"## {role.family} ({role_name})\n")
             third_party_lines.append(f"- License: `{role.license.name}`\n")
             lic_src = theme_root / role.license
             if lic_src.exists():
-                shutil.copy(lic_src, licenses_staging / role.license.name)
+                lic_dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy(lic_src, lic_dst)
 
             for face in role.faces:
                 font_src = theme_root / face.file
@@ -268,10 +270,13 @@ def _verify_package_dir(package_root: Path) -> ThemeManifest:
         if len(expected_hash) != 64 or any(ch not in "0123456789abcdef" for ch in expected_hash):
             raise PackageError(f"Invalid SHA-256 digest for '{rel_path}': expected 64 lowercase hex characters")
 
-        target = (package_root / rel_path).resolve()
+        raw_target = package_root / rel_path
+        if raw_target.is_symlink():
+            raise PackageError(f"Package contains symlink '{rel_path}'")
+        target = raw_target.resolve()
         if not target.is_relative_to(package_root):
             raise PackageError(f"Unsafe checksum path '{rel_path}'")
-        if not target.exists() or not target.is_file() or target.is_symlink():
+        if not target.exists() or not target.is_file():
             raise PackageError(f"Checksum verification failed: missing file '{rel_path}'")
         actual_hash = calculate_sha256(target.read_bytes())
         if actual_hash != expected_hash:

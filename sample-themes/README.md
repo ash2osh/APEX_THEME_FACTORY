@@ -38,7 +38,7 @@ Put the canvas pattern in `css/apex/shell.css`. Scope the image to `html.app-the
 - Choice, per browser (`localStorage['apex.themeFactory.' + appId]`): the navigation-bar **Theme** menu (list `navigation-bar`,
   one radio entry per package + *Iris (no theme package)*, active one checked) or the cards on page 405 — both call
   `ApexThemeFactory.use('<name>')` (with `App.theme.use` retained as wrapper); `'iris'` (or `'none'`) = bare Iris, choosing `'default'`
-  clears the stored value. Legacy `app.theme` choices are migrated automatically on first load. `#theme=<name>` in the URL hash works
+  clears the stored value. `#theme=<name>` in the URL hash works
   for links (`#theme=default` clears, `#theme=none` or `#theme=iris` = bare Iris; query parameters are rejected by session-state protection).
 - Only installed packages are accepted: the bootstrap validates against `config.themes`, which `scripts/sync-static.sh` keeps in step
   with `sample-themes/`. A typo or a removed package is dropped from storage and the app default is used.

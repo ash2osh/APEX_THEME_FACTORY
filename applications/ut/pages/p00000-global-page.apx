@@ -48,25 +48,28 @@ page 0 (
                   var selected = config.defaultTheme;
                   if (config.switcherEnabled) {
                     try {
-                      var match = /(?:^#|&)theme=([a-z0-9-]{1,40})(?:&|$)/.exec(window.location.hash);
-                      if (match) {
-                        var hashTheme = match[1];
-                        if (hashTheme === "default") {
-                          window.localStorage.removeItem(key);
+                      var storedTheme = window.localStorage.getItem(key);
+                      if (storedTheme) {
+                        if (allowed.indexOf(storedTheme) !== -1) {
+                          selected = storedTheme;
                         } else {
-                          if (hashTheme === "none") { hashTheme = "iris"; }
-                          if (allowed.indexOf(hashTheme) !== -1) {
-                            window.localStorage.setItem(key, hashTheme);
-                          }
+                          window.localStorage.removeItem(key);
                         }
                       }
-                      selected = window.localStorage.getItem(key) || selected;
-                      if (allowed.indexOf(selected) === -1) {
-                        window.localStorage.removeItem(key);
+                    } catch (e) {}
+                    var match = /(?:^#|&)theme=([a-z0-9-]{1,40})(?:&|$)/.exec(window.location.hash);
+                    if (match) {
+                      var hashTheme = match[1];
+                      if (hashTheme === "default") {
                         selected = config.defaultTheme;
+                        try { window.localStorage.removeItem(key); } catch (e) {}
+                      } else {
+                        if (hashTheme === "none") { hashTheme = "iris"; }
+                        if (allowed.indexOf(hashTheme) !== -1) {
+                          selected = hashTheme;
+                          try { window.localStorage.setItem(key, hashTheme); } catch (e) {}
+                        }
                       }
-                    } catch (e) {
-                      selected = config.defaultTheme;
                     }
                   }
                   Array.prototype.slice.call(root.classList).forEach(function (name) {
@@ -139,25 +142,28 @@ page 0 (
                   var selected = config.defaultTheme;
                   if (config.switcherEnabled) {
                     try {
-                      var match = /(?:^#|&)theme=([a-z0-9-]{1,40})(?:&|$)/.exec(window.location.hash);
-                      if (match) {
-                        var hashTheme = match[1];
-                        if (hashTheme === "default") {
-                          window.localStorage.removeItem(key);
+                      var storedTheme = window.localStorage.getItem(key);
+                      if (storedTheme) {
+                        if (allowed.indexOf(storedTheme) !== -1) {
+                          selected = storedTheme;
                         } else {
-                          if (hashTheme === "none") { hashTheme = "iris"; }
-                          if (allowed.indexOf(hashTheme) !== -1) {
-                            window.localStorage.setItem(key, hashTheme);
-                          }
+                          window.localStorage.removeItem(key);
                         }
                       }
-                      selected = window.localStorage.getItem(key) || selected;
-                      if (allowed.indexOf(selected) === -1) {
-                        window.localStorage.removeItem(key);
+                    } catch (e) {}
+                    var match = /(?:^#|&)theme=([a-z0-9-]{1,40})(?:&|$)/.exec(window.location.hash);
+                    if (match) {
+                      var hashTheme = match[1];
+                      if (hashTheme === "default") {
                         selected = config.defaultTheme;
+                        try { window.localStorage.removeItem(key); } catch (e) {}
+                      } else {
+                        if (hashTheme === "none") { hashTheme = "iris"; }
+                        if (allowed.indexOf(hashTheme) !== -1) {
+                          selected = hashTheme;
+                          try { window.localStorage.setItem(key, hashTheme); } catch (e) {}
+                        }
                       }
-                    } catch (e) {
-                      selected = config.defaultTheme;
                     }
                   }
                   Array.prototype.slice.call(root.classList).forEach(function (name) {

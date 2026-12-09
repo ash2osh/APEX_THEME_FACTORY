@@ -53,7 +53,7 @@ To prevent theme flickering on page load, add the pre-paint bootstrap script to 
    - **Title:** `Theme Factory Bootstrap`
    - **Static ID** (Advanced): `theme_factory_bootstrap`
    - **Template:** Blank with Attributes (no decoration)
-   - **Source** (keep the leading `<!-- APEX_THEME_FACTORY_MANAGED:BOOTSTRAP -->` comment: it is how the automated uninstaller recognises the region as Theme Factory-owned):
+   - **Source** (keep the leading `<!-- APEX_THEME_FACTORY_MANAGED:BEGIN:BOOTSTRAP -->` and closing `<!-- APEX_THEME_FACTORY_MANAGED:END:BOOTSTRAP -->` comments: they are how the automated uninstaller recognises the region as Theme Factory-owned):
      ```html
      __BOOTSTRAP_SNIPPET__
      ```

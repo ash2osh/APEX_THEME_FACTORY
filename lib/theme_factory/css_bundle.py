@@ -43,22 +43,32 @@ HEADING_SELECTORS = (
 )
 
 
-URL_RE = re.compile(r"url\(\s*(?P<q>[\"']?)(?P<u>[^\"')\s]+)(?P=q)\s*\)")
+URL_RE = re.compile(
+    r"url\(\s*(?P<q>[\"']?)(?P<u>(?:(?<=\")[^\"]+|(?<=')[^']+|[^\"')\s]+))(?P=q)\s*\)"
+)
 _ABSOLUTE_URL_PREFIXES = ("data:", "http:", "https:", "//", "/", "#")
 
 
 def rewrite_relative_urls(text: str, base: str) -> str:
     """Rebase every relative url(...) in `text` from directory `base` (POSIX, relative to the css root, '' for the root)
-    so it still resolves once the text is moved into css/app.bundle.css. Absolute, protocol-relative, data: and
-    fragment URLs are left alone."""
-    def _sub(match: re.Match) -> str:
+    so it still resolves once the text is moved into css/app.bundle.css. Absolute, protocol-relative, data:,
+    fragment URLs, and URLs inside CSS comments are left alone."""
+    masked = _mask_comments(text)
+    out: list[str] = []
+    last = 0
+    for match in URL_RE.finditer(masked):
+        out.append(text[last:match.start()])
+        raw_token = text[match.start():match.end()]
+        quote = match.group("q")
         target = match.group("u")
         if target.startswith(_ABSOLUTE_URL_PREFIXES) or "://" in target:
-            return match.group(0)
-        quote = match.group("q")
-        rebased = posixpath.normpath(posixpath.join(base, target)) if base else posixpath.normpath(target)
-        return f"url({quote}{rebased}{quote})"
-    return URL_RE.sub(_sub, text)
+            out.append(raw_token)
+        else:
+            rebased = posixpath.normpath(posixpath.join(base, target)) if base else posixpath.normpath(target)
+            out.append(f"url({quote}{rebased}{quote})")
+        last = match.end()
+    out.append(text[last:])
+    return "".join(out)
 
 
 def flatten_css(
@@ -270,11 +280,12 @@ def build_theme_css(
     repo_root = repo_root.resolve()
     theme_root = theme_root.resolve()
 
+    safe_tagline = manifest.tagline.replace("*/", "* /")
     banner = (
         "/**\n"
         f" * Theme: {manifest.name} ({manifest.title})\n"
         f" * Version: {manifest.version}\n"
-        f" * Tagline: {manifest.tagline}\n"
+        f" * Tagline: {safe_tagline}\n"
         " * Compatibility: APEX 26.1.x or 26.2.x / Universal Theme 42 / Iris\n"
         f" * Source commit: {source_commit}\n"
         " */\n\n"
@@ -293,7 +304,6 @@ def build_theme_css(
     foundation_files = [
         foundation_dir / "tokens.css",
         foundation_dir / "reset.css",
-        foundation_dir / "typography.css",
         foundation_dir / "utilities.css",
     ]
     parts.append("/* ==========================================================================\n   Shared Foundation\n   ========================================================================== */\n")

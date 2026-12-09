@@ -114,7 +114,7 @@ def load_manifest(path: Path, package_root: Path) -> ThemeManifest:
         if req not in raw:
             raise PackageError(f"Missing required property '{req}'")
 
-    if raw["schemaVersion"] != 1:
+    if isinstance(raw["schemaVersion"], bool) or raw["schemaVersion"] != 1:
         raise PackageError("schemaVersion must be 1")
 
     name = raw["name"]

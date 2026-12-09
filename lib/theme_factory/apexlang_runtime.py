@@ -33,29 +33,33 @@ def build_bootstrap_html(
         # A signed-in user's saved choice wins over the browser store ("default" clears it); an empty value
         # (public user, or no session yet) leaves the browser store alone. A hash link below still wins.
         extras += """
-      var serverTheme = config.serverTheme || "";
-      if (serverTheme === "default") {
-        window.localStorage.removeItem(key);
-      } else if (/^[a-z0-9-]{1,40}$/.test(serverTheme) && allowed.indexOf(serverTheme) !== -1) {
-        window.localStorage.setItem(key, serverTheme);
-      }"""
+    var serverTheme = config.serverTheme || "";
+    if (serverTheme === "default") {
+      selected = config.defaultTheme;
+      try { window.localStorage.removeItem(key); } catch (e) {}
+    } else if (/^[a-z0-9-]{1,40}$/.test(serverTheme) && allowed.indexOf(serverTheme) !== -1) {
+      selected = serverTheme;
+      try { window.localStorage.setItem(key, serverTheme); } catch (e) {}
+    }"""
     if hash_links:
         save_hash = ("""
-        if (hashTheme === "default" || allowed.indexOf(hashTheme) !== -1) { config.hashTheme = hashTheme; }"""
+      if (hashTheme === "default" || allowed.indexOf(hashTheme) !== -1) { config.hashTheme = hashTheme; }"""
                      if server_preference else "")
         extras += """
-      var match = /(?:^#|&)theme=([a-z0-9-]{1,40})(?:&|$)/.exec(window.location.hash);
-      if (match) {
-        var hashTheme = match[1];
-        if (hashTheme === "default") {
-          window.localStorage.removeItem(key);
-        } else {
-          if (hashTheme === "none") { hashTheme = "iris"; }
-          if (allowed.indexOf(hashTheme) !== -1) {
-            window.localStorage.setItem(key, hashTheme);
-          }
-        }""" + save_hash + """
-      }"""
+    var match = /(?:^#|&)theme=([a-z0-9-]{1,40})(?:&|$)/.exec(window.location.hash);
+    if (match) {
+      var hashTheme = match[1];
+      if (hashTheme === "default") {
+        selected = config.defaultTheme;
+        try { window.localStorage.removeItem(key); } catch (e) {}
+      } else {
+        if (hashTheme === "none") { hashTheme = "iris"; }
+        if (allowed.indexOf(hashTheme) !== -1) {
+          selected = hashTheme;
+          try { window.localStorage.setItem(key, hashTheme); } catch (e) {}
+        }
+      }""" + save_hash + """
+    }"""
     # APEX substitutes the Per User item at render time; !JS makes any stored text a safe string. The public user
     # ("nobody") is one user name shared by every anonymous visitor, so its value is never used.
     server_lines = ('  serverPreference: true,\n'
@@ -102,15 +106,16 @@ window.APEX_THEME_FACTORY_CONFIG = {{
   var allowed = ["iris"].concat(config.themes.map(function (theme) {{ return theme.name; }}));
   var selected = config.defaultTheme;
   if (config.switcherEnabled) {{
-    try {{{extras}
-      selected = window.localStorage.getItem(key) || selected;
-      if (allowed.indexOf(selected) === -1) {{
-        window.localStorage.removeItem(key);
-        selected = config.defaultTheme;
+    try {{
+      var storedTheme = window.localStorage.getItem(key);
+      if (storedTheme) {{
+        if (allowed.indexOf(storedTheme) !== -1) {{
+          selected = storedTheme;
+        }} else {{
+          window.localStorage.removeItem(key);
+        }}
       }}
-    }} catch (e) {{
-      selected = config.defaultTheme;
-    }}
+    }} catch (e) {{}}{extras}
   }}
   Array.prototype.slice.call(root.classList).forEach(function (name) {{
     if (name.indexOf("app-theme-") === 0) {{ root.classList.remove(name); }}

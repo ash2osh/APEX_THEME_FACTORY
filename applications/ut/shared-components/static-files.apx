@@ -213,11 +213,6 @@ file "css/foundation/tokens.css" (
     charSet: utf-8
 )
 
-file "css/foundation/typography.css" (
-    mimeType: text/css
-    charSet: utf-8
-)
-
 file "css/foundation/utilities.css" (
     mimeType: text/css
     charSet: utf-8

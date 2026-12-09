@@ -114,8 +114,8 @@ html.app-theme-coin-cavern {
   --app-focus-halo-color: rgba(255, 196, 0, 0.3);
 
   /* Fonts */
-  --app-font-family-body:    "ThemeFactory-coin-cavern-body", ui-monospace, "SFMono-Regular", "Menlo", "Monaco", "Consolas", monospace;
-  --app-font-family-heading: "ThemeFactory-coin-cavern-body", ui-monospace, "SFMono-Regular", "Menlo", "Monaco", "Consolas", monospace;
+  --app-font-family-body:    "ThemeFactory-coin-cavern-body", system-ui, sans-serif;
+  --app-font-family-heading: "ThemeFactory-coin-cavern-body", system-ui, sans-serif;
   --app-font-family-mono:    ui-monospace, SFMono-Regular, monospace;
   --app-font-weight-medium:   500;
   --app-font-weight-semibold: 600;

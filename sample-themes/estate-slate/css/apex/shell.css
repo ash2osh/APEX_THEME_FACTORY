@@ -20,6 +20,9 @@
 .app-theme-estate-slate .apex-theme-iris .t-Header-logo-link {
     font-weight: var(--app-font-weight-semibold);
     color: var(--app-text-chrome);
+}
+
+.app-theme-estate-slate .apex-theme-iris .t-Header-logo-link:dir(ltr) {
     letter-spacing: -0.02em;
 }
 
@@ -120,6 +123,9 @@
     font-size: var(--app-text-2xl);
     font-weight: var(--app-font-weight-semibold);
     line-height: 2rem;
+}
+
+.app-theme-estate-slate .apex-theme-iris .t-HeroRegion-title:dir(ltr) {
     letter-spacing: -0.02em;
 }
 

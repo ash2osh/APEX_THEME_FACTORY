@@ -91,8 +91,11 @@ html.app-theme-coin-cavern .t-Form-label {
   color: var(--app-text-secondary);
   font-family: var(--app-font-family-body);
   font-weight: var(--app-font-weight-semibold);
-  letter-spacing: 0.04em;
   text-transform: uppercase;
+}
+
+html.app-theme-coin-cavern .t-Form-label:dir(ltr) {
+  letter-spacing: 0.04em;
 }
 
 html.app-theme-coin-cavern .apex-item-checkbox,

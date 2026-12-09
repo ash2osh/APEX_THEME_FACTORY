@@ -486,11 +486,14 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     themes = [t for t in args.themes.split(",") if t]
     pages = [int(p) for p in args.pages.split(",") if p] or page_ids(Path(args.app_dir) / "pages")
+    if not pages:
+        print("No pages found to audit.", flush=True)
+        return 1
     widths = [int(w) for w in args.widths.split(",") if w]
     host = urlsplit(args.base).netloc
     css_urls = [f"http://127.0.0.1:{args.css_port}/{t}/theme.css" for t in themes if t != BARE] if args.inject_css else []
-    server = start_css_server(args.css_port) if args.inject_css else None
-    client = BrowserClient()
+    server = None
+    client = None
     page_id = None
     audit_failed = False
     check_grid = (Path(args.app_dir) / "pages/p01410-interactive-grid.apx").is_file()
@@ -498,6 +501,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     routes = dialog_routes(sources)
     origin = "{0.scheme}://{0.netloc}".format(urlsplit(args.base))
     try:
+        client = BrowserClient()
+        server = start_css_server(args.css_port) if args.inject_css else None
         time.sleep(1.0 if server else 0)
         opened = client.call_tool("new_page", {"url": f"{args.base}/{pages[0]}", "background": True})
         selected = re.findall(r"^(\d+): .*\[selected\]$", _text(opened), re.MULTILINE)
@@ -520,6 +525,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                             set(themes) <= item.get(f"overflow_{w}", {}).get("byTheme", {}).keys() for w in widths
                         ):
                             done.add(item["url"])
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
         with open(args.out, "a" if args.resume else "w", encoding="utf-8") as out:
             for number in pages:
                 url = f"{args.base}/{number}"
@@ -568,13 +574,17 @@ def main(argv: Optional[List[str]] = None) -> int:
                       f"console={len(record['console'])} failed={len(record['failed'])} "
                       f"overflow={overflow}", flush=True)
     finally:
-        if page_id is not None:
+        if page_id is not None and client is not None:
             try:
                 client.call_tool("close_page", {"pageId": page_id})
             except Exception:
                 pass
         if server is not None:
             server.terminate()
+            try:
+                server.wait(timeout=5)
+            except Exception:
+                server.kill()
     return int(audit_failed)
 
 

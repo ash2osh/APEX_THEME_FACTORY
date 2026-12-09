@@ -142,9 +142,12 @@ html.app-theme-coin-cavern .t-Body {
 
 html.app-theme-coin-cavern .t-Header-logo-link {
   font-family: var(--app-font-family-heading);
-  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--app-accent-alt);
+}
+
+html.app-theme-coin-cavern .t-Header-logo-link:dir(ltr) {
+  letter-spacing: 0.06em;
 }
 
 /* Minimalist retro navigation tree */

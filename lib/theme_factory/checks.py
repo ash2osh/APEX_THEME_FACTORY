@@ -72,22 +72,23 @@ class CheckReport:
         return "\n".join((summary, *details))
 
 
-def _jpeg_dimensions(path: Path) -> tuple[int, int] | None:
-    try:
-        data = path.read_bytes()
-    except OSError:
-        return None
+def jpeg_dimensions_from_bytes(data: bytes) -> tuple[int, int] | None:
     if not data.startswith(b"\xff\xd8"):
         return None
     offset = 2
     size_markers = {0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF}
-    while offset + 9 < len(data):
+    standalone_markers = {0x01, 0xD0, 0xD1, 0xD2, 0xD3, 0xD4, 0xD5, 0xD6, 0xD7, 0xD8, 0xD9}
+    while offset + 1 < len(data):
         if data[offset] != 0xFF:
             offset += 1
             continue
-        marker = data[offset + 1]
-        offset += 2
-        if marker in {0xD8, 0xD9}:
+        while offset < len(data) and data[offset] == 0xFF:
+            offset += 1
+        if offset >= len(data):
+            return None
+        marker = data[offset]
+        offset += 1
+        if marker == 0x00 or marker in standalone_markers:
             continue
         if offset + 2 > len(data):
             return None
@@ -99,6 +100,14 @@ def _jpeg_dimensions(path: Path) -> tuple[int, int] | None:
             return None
         offset += length
     return None
+
+
+def _jpeg_dimensions(path: Path) -> tuple[int, int] | None:
+    try:
+        data = path.read_bytes()
+    except OSError:
+        return None
+    return jpeg_dimensions_from_bytes(data)
 
 
 def _relative(repo_root: Path, path: Path) -> str:

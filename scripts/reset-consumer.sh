@@ -8,9 +8,9 @@ SRC="$ROOT/tests/live/consumer-apps/minimal"
 conn="docker-demo"; workspace="DEMO"; app_id="9010"; yes=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --connection) conn="$2"; shift 2;;
-    --workspace) workspace="$2"; shift 2;;
-    --app-id) app_id="$2"; shift 2;;
+    --connection) [[ $# -ge 2 ]] || { echo "usage: reset-consumer.sh [--connection NAME] [--workspace WS] [--app-id 9010] [--yes]" >&2; exit 2; }; conn="$2"; shift 2;;
+    --workspace) [[ $# -ge 2 ]] || { echo "usage: reset-consumer.sh [--connection NAME] [--workspace WS] [--app-id 9010] [--yes]" >&2; exit 2; }; workspace="$2"; shift 2;;
+    --app-id) [[ $# -ge 2 ]] || { echo "usage: reset-consumer.sh [--connection NAME] [--workspace WS] [--app-id 9010] [--yes]" >&2; exit 2; }; app_id="$2"; shift 2;;
     --yes) yes=1; shift;;
     *) echo "usage: reset-consumer.sh [--connection NAME] [--workspace WS] [--app-id 9010] [--yes]" >&2; exit 2;;
   esac

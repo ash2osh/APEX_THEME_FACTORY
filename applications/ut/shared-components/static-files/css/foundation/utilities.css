@@ -28,6 +28,7 @@ body.apex-theme-iris .t-HeroRegion.app-theme-artwork::after {
     }
 
     body.apex-theme-iris .t-HeroRegion.app-theme-artwork:dir(rtl)::after {
+        background-position: center left;
         mask-image: linear-gradient(270deg, transparent 12%, black 46%);
     }
 }

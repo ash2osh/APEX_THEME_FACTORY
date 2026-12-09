@@ -175,8 +175,12 @@ html.app-theme-coin-cavern .t-Card-title {
   font-family: var(--app-font-family-heading);
   font-size: calc(0.875rem * var(--app-heading-scale));
   font-weight: var(--app-font-weight-semibold);
-  letter-spacing: 0.05em;
   text-transform: uppercase;
+}
+
+html.app-theme-coin-cavern .t-Region-title:dir(ltr),
+html.app-theme-coin-cavern .t-Card-title:dir(ltr) {
+  letter-spacing: 0.05em;
 }
 
 html.app-theme-coin-cavern .t-Card-title {

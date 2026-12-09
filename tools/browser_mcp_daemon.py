@@ -65,12 +65,17 @@ class Backend:
     label: str                # "Chrome DevTools MCP" / "Firefox DevTools MCP"
     daemon_label: str         # "Chrome MCP" / "Firefox MCP", as used in messages
     process_name: str         # the MCP process as it appears in logs
-    command: tuple            # full MCP command; command[0] is replaced by <ENV_PREFIX>_EXECUTABLE
+    launcher: tuple           # executable/launcher prefix replaced by <ENV_PREFIX>_EXECUTABLE
+    args: tuple               # fixed MCP arguments preserved when launcher is overridden
     env_prefix: str           # THEME_FACTORY_<BROWSER>_MCP: _SOCKET, _TIMEOUT, _TOKEN_DIR, _EXECUTABLE
     state_dirname: str        # per-user folder for sockets and TCP tokens
     default_tcp: str          # TCP endpoint on native Windows
     allowed_tools: frozenset  # tools a client may forward
     consent_hint: str         # shown when the MCP does not answer
+
+    @property
+    def command(self) -> tuple:
+        return self.launcher + self.args
 
 
 CHROME = Backend(
@@ -78,7 +83,8 @@ CHROME = Backend(
     label="Chrome DevTools MCP",
     daemon_label="Chrome MCP",
     process_name="chrome-devtools-mcp",
-    command=("chrome-devtools-mcp", "--autoConnect"),
+    launcher=("chrome-devtools-mcp",),
+    args=("--autoConnect",),
     env_prefix="THEME_FACTORY_CHROME_MCP",
     state_dirname="chrome-mcp",
     default_tcp="127.0.0.1:9223",
@@ -92,8 +98,8 @@ FIREFOX = Backend(
     process_name="firefox-devtools-mcp",
     # --connect-existing attaches to a Firefox started with --marionette and --remote-debugging-port
     # (started however the user likes; only Marionette is required). Marionette is on 2828 by default.
-    command=("npx", "-y", "@mozilla/firefox-devtools-mcp@0.10.6", "--connect-existing",
-             "--marionette-port", "2828", "--tool-preset", "developer"),
+    launcher=("npx", "-y", "@mozilla/firefox-devtools-mcp@0.10.6"),
+    args=("--connect-existing", "--marionette-port", "2828", "--tool-preset", "developer"),
     env_prefix="THEME_FACTORY_FIREFOX_MCP",
     state_dirname="firefox-mcp",
     default_tcp="127.0.0.1:9224",
@@ -109,8 +115,6 @@ DEFAULT_REQUEST_TIMEOUT = float(os.environ.get("THEME_FACTORY_CHROME_MCP_TIMEOUT
 
 def request_timeout_for(backend: Backend = CHROME) -> float:
     return float(os.environ.get(f"{backend.env_prefix}_TIMEOUT", "60"))
-
-ACCEPT_POLL_SECONDS = 0.5
 
 
 def unix_socket_mode_supported() -> bool:
@@ -172,12 +176,14 @@ def user_state_dir(backend: Backend = CHROME) -> Path:
     else:
         runtime = os.environ.get("XDG_RUNTIME_DIR")
         if runtime:
-            base = Path(runtime)
-        elif hasattr(os, "getuid"):
-            base = Path(f"/tmp/apex-theme-factory-{os.getuid()}")
+            base = Path(runtime).resolve()
         else:
-            user = os.environ.get("USERNAME") or os.environ.get("USER") or "user"
-            base = Path(tempfile.gettempdir()) / f"apex-theme-factory-{user}"
+            tmp_root = Path(tempfile.gettempdir()).resolve()
+            if hasattr(os, "getuid"):
+                base = tmp_root / f"apex-theme-factory-{os.getuid()}"
+            else:
+                user = os.environ.get("USERNAME") or os.environ.get("USER") or "user"
+                base = tmp_root / f"apex-theme-factory-{user}"
     return base / backend.state_dirname
 
 
@@ -315,8 +321,12 @@ def prepare_socket_path(path: Path) -> Path:
 
 
 def _ensure_private_socket_directory(parent: Path) -> None:
-    """Create only the dedicated socket directory; never chmod an existing path."""
+    """Create only the dedicated socket directory (and our per-user temp root if needed); never chmod an existing path."""
     parent = parent.absolute()
+    # When XDG_RUNTIME_DIR is unset, user_state_dir() places the backend folder inside
+    # <tmp>/apex-theme-factory-<uid>/<backend>. Create that owned intermediate folder first.
+    if parent.parent.name.startswith("apex-theme-factory-") and not parent.parent.exists():
+        _ensure_private_socket_directory(parent.parent)
     for ancestor in reversed(parent.parents):
         try:
             info = ancestor.lstat()
@@ -361,11 +371,11 @@ class BrowserMcpDaemon:
         initialize_timeout: float | None = None,
     ):
         self.backend = backend
-        command = list(backend.command)
         override = executable or os.environ.get(f"{backend.env_prefix}_EXECUTABLE")
         if override:
-            command[0] = override
-        self.command = tuple(command)
+            self.command = (override, *backend.args)
+        else:
+            self.command = backend.command
         self.socket_path = socket_path or default_socket_path(backend)
         self.request_timeout = request_timeout if request_timeout is not None else request_timeout_for(backend)
         self.initialize_timeout = self.request_timeout if initialize_timeout is None else initialize_timeout
@@ -633,11 +643,12 @@ class BrowserMcpDaemon:
             raise RuntimeError(f"{self.backend.daemon_label} daemon is already listening on {host}:{port}, or the port is taken: {exc}") from exc
         self.server_sock = server
         # Written before listen(), so a client that can connect can also read the token.
+        bound_port = server.getsockname()[1]
         self.auth_token = secrets.token_urlsafe(32)
-        self.token_file = token_path(port)
+        self.token_file = token_path(bound_port, self.backend)
         write_token(self.token_file, self.auth_token)
         server.listen(10)
-        return f"tcp://{host}:{port}"
+        return f"tcp://{host}:{bound_port}"
 
     def start(self) -> None:
         self._install_signal_handlers()

@@ -11,7 +11,7 @@ from lib.theme_factory.manifest import NAME_REGEX, SEMVER_REGEX, SUPPORTED_BASE_
 from lib.theme_factory.apexlang_model import InstalledPackage, TargetExport
 from lib.theme_factory.apexlang_parser import (
     SWITCHER_ENTRY_PREFIX, _find_matching_brace, _is_bootstrap_identity,
-    _is_bootstrap_owned, _iter_blocks, _list_block_span, list_is_static,
+    _is_bootstrap_owned, _iter_blocks, _list_block_span, iter_file_blocks, list_is_static,
 )
 
 
@@ -19,6 +19,30 @@ IRIS_HELP = (
     "In App Builder, open Shared Components > Themes, refresh Universal Theme, then make Iris the current style. "
     "See 'Is my app ready?' in docs/GET_STARTED.md."
 )
+
+
+def _parse_block_file_urls(app_text: str, block_name: str) -> List[str]:
+    urls: List[str] = []
+    match = re.search(rf"\b{block_name}\s*\{{", app_text)
+    if not match:
+        return urls
+    brace_end = _find_matching_brace(app_text, match.end() - 1)
+    if brace_end == -1:
+        return urls
+    content = app_text[match.end():brace_end]
+    urls_match = re.search(r"fileUrls:\s*\[", content)
+    if urls_match:
+        arr_end = _find_matching_brace(content, urls_match.end() - 1)
+        if arr_end != -1:
+            for line in content[urls_match.end():arr_end].splitlines():
+                val = line.strip()
+                if val and not val.startswith("--") and not val.startswith("//"):
+                    urls.append(val.strip('"\''))
+    else:
+        single_match = re.search(r"fileUrls:\s*([^\s\(\)\{\}\[\]]+)", content)
+        if single_match:
+            urls.append(single_match.group(1).strip('"\''))
+    return urls
 
 
 def inspect_export(export_dir: Path) -> TargetExport:
@@ -54,48 +78,8 @@ def inspect_export(export_dir: Path) -> TargetExport:
     gp_match = re.search(r"globalPage:\s*([0-9]+)", app_text)
     global_page = int(gp_match.group(1)) if gp_match else None
 
-    # Parse CSS URLs
-    css_urls = []
-    css_match = re.search(r"\bcss\s*\{", app_text)
-    if css_match:
-        brace_end = _find_matching_brace(app_text, css_match.end() - 1)
-        if brace_end != -1:
-            css_content = app_text[css_match.end():brace_end]
-            # Check for fileUrls: [ ... ] or fileUrls: single_val
-            urls_match = re.search(r"fileUrls:\s*\[", css_content)
-            if urls_match:
-                arr_end = _find_matching_brace(css_content, urls_match.end() - 1)
-                if arr_end != -1:
-                    arr_content = css_content[urls_match.end():arr_end]
-                    for line in arr_content.splitlines():
-                        val = line.strip()
-                        if val and not val.startswith("--") and not val.startswith("//"):
-                            css_urls.append(val.strip('"\''))
-            else:
-                single_match = re.search(r"fileUrls:\s*([^\s\(\)\{\}\[\]]+)", css_content)
-                if single_match:
-                    css_urls.append(single_match.group(1).strip('"\''))
-
-    # Parse JavaScript URLs
-    js_urls = []
-    js_match = re.search(r"\bjavaScript\s*\{", app_text)
-    if js_match:
-        brace_end = _find_matching_brace(app_text, js_match.end() - 1)
-        if brace_end != -1:
-            js_content = app_text[js_match.end():brace_end]
-            urls_match = re.search(r"fileUrls:\s*\[", js_content)
-            if urls_match:
-                arr_end = _find_matching_brace(js_content, urls_match.end() - 1)
-                if arr_end != -1:
-                    arr_content = js_content[urls_match.end():arr_end]
-                    for line in arr_content.splitlines():
-                        val = line.strip()
-                        if val and not val.startswith("--") and not val.startswith("//"):
-                            js_urls.append(val.strip('"\''))
-            else:
-                single_match = re.search(r"fileUrls:\s*([^\s\(\)\{\}\[\]]+)", js_content)
-                if single_match:
-                    js_urls.append(single_match.group(1).strip('"\''))
+    css_urls = _parse_block_file_urls(app_text, "css")
+    js_urls = _parse_block_file_urls(app_text, "javaScript")
 
     # Resolve the *current* theme through userInterface.currentTheme rather than the first
     # theme.apx on disk: applications may keep legacy themes installed.
@@ -379,8 +363,7 @@ def theme_factory_projection(export_dir: Path) -> dict:
     declared = []
     if target.static_files_file.exists():
         declared = sorted(
-            match.group(1).strip('"')
-            for match in re.finditer(r"^file\s+(\"[^\"\n]+\"|\S+)\s*\(", target.static_files_file.read_text(encoding="utf-8"), re.MULTILINE)
+            path for _start, _end, path, _block in iter_file_blocks(target.static_files_file.read_text(encoding="utf-8"))
         )
     regions = []
     if target.page_zero_file and target.page_zero_file.exists():

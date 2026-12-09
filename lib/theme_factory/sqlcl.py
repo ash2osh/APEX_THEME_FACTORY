@@ -98,7 +98,7 @@ def sqlcl_path(path: Path) -> str:
 
 
 def validate_app_id(app_id: int) -> None:
-    if not isinstance(app_id, int) or app_id <= 0:
+    if isinstance(app_id, bool) or not isinstance(app_id, int) or app_id <= 0:
         raise PackageError(f"Application ID must be a positive integer, got: {app_id}")
 
 
@@ -137,6 +137,7 @@ class SqlclClient:
                 [sql_bin, "-S", "-name", self.connection],
                 input=script,
                 text=True,
+                encoding="utf-8",
                 errors="replace",  # Windows consoles report in their own code page, not UTF-8
                 capture_output=True,
                 timeout=self.timeout_seconds,
@@ -157,7 +158,7 @@ class SqlclClient:
         validate_app_id(app_id)
 
         script = "\n".join([
-            "set heading off feedback off pagesize 0 verify off echo off",
+            "set define off heading off feedback off pagesize 0 verify off echo off",
             "whenever sqlerror exit failure",
             "select 'THEME_FACTORY_TARGET=' || json_object(",
             "           'appId' value a.application_id,",
@@ -213,6 +214,7 @@ class SqlclClient:
 
         translations = " -exptranslations" if self.keep_translations else ""
         script = "\n".join([
+            "set define off",
             "whenever sqlerror exit failure",
             f'apex export -applicationid {app_id} -exptype APEXLANG -split -dir "{dest_dir}" -skipexportdate '
             f"-overwrite-files{translations}",
@@ -355,7 +357,7 @@ class SqlclClient:
             "/",
         ]
         for row_id, language, text in updates:
-            if not re.fullmatch(r"\d+", row_id) or not re.fullmatch(r"[A-Za-z-]{1,30}", language):
+            if not re.fullmatch(r"\d+", row_id) or not re.fullmatch(r"[A-Za-z0-9-]{1,30}", language):
                 raise PackageError(f"Unexpected translation row: {row_id} {language}")
             literals = unistr_literals(text)
             lines += ["declare", "  l_text varchar2(32767);", "begin"]
@@ -376,6 +378,7 @@ class SqlclClient:
         apexlang_dir = Path(sqlcl_path(apexlang_dir))
 
         script = "\n".join([
+            "set define off",
             "whenever sqlerror exit failure",
             f'apex validate -input "{apexlang_dir}" -workspace "{workspace}"',
             "exit",
@@ -405,6 +408,7 @@ class SqlclClient:
         self.validate(apexlang_dir, workspace)
 
         script = "\n".join([
+            "set define off",
             "whenever sqlerror exit failure",
             f'apex validate -input "{apexlang_dir}" -workspace "{workspace}"',
             f'apex import -input "{apexlang_dir}" -workspace "{workspace}" -id {confirmed_app_id}',

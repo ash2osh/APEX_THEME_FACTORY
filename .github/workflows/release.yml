@@ -10,6 +10,7 @@ permissions:
 
 jobs:
   draft:
+    timeout-minutes: 20
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -33,7 +34,7 @@ jobs:
             cp dist/"$name"/"$name"-*.zip "$release/"
           done
           scripts/build-demo.sh --output-dir "$release"
-          rm "$release"/*.sha256
+          rm -f "$release"/*.sha256
           (cd "$release" && sha256sum *.zip > SHA256SUMS.txt)
       - name: Create a draft release
         env:

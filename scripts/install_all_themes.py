@@ -68,7 +68,10 @@ def stage_packages(args, work_dir: Path) -> tuple[Path, ...]:
         zips = [build_package(repo_root, name, work_dir / "zips" / name) for name in names]
     if not zips:
         raise PackageError("At least one theme or package must be given")
-    return tuple(extract_package(zip_path, work_dir / "packages" / zip_path.stem) for zip_path in zips)
+    return tuple(
+        extract_package(zip_path, work_dir / "packages" / f"{idx:02d}-{zip_path.stem}")
+        for idx, zip_path in enumerate(zips)
+    )
 
 
 def main(argv=None) -> int:

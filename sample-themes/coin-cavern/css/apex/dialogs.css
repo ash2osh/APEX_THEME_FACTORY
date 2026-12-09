@@ -71,8 +71,11 @@ html.app-theme-coin-cavern .ui-dialog-titlebar {
   color: var(--app-text-emphasized);
   border-block-end: var(--app-border-width) solid var(--app-border-color);
   font-family: var(--app-font-family-heading);
-  letter-spacing: 0.05em;
   text-transform: uppercase;
+}
+
+html.app-theme-coin-cavern .ui-dialog-titlebar:dir(ltr) {
+  letter-spacing: 0.05em;
 }
 
 html.app-theme-coin-cavern .ui-dialog {

@@ -120,8 +120,10 @@ class BootstrapRuntimeTests(unittest.TestCase):
         # run_script raises AssertionError if the bootstrap throws, so reaching the assertions is the check
         result = self.run_script(self.script, {KEY: self.other}, throws=True)
         self.assertDefaultApplied(result)
+        # Even when localStorage is blocked, an explicit #theme= hash still applies for the current load
         result = self.run_script(self.script, {}, hash_str=f"#theme={self.other}", throws=True)
-        self.assertDefaultApplied(result)
+        self.assertEqual(result["current"], self.other)
+        self.assertIn(f"app-theme-{self.other}", result["classes"])
 
     def test_switcher_disabled_ignores_storage_and_hash(self):
         disabled = re.sub(r"switcherEnabled: true", "switcherEnabled: false", self.script, count=1)

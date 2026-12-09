@@ -38,6 +38,6 @@ html.app-theme-linen {
     --app-hover-transform: none;
     --app-motion-duration: 120ms;
 
-    /* Iris' --a-base-font-weight-semibold resolves to 500 at runtime; the system UI stack has a true 600 */
-    --app-font-weight-semibold: 600;
+    /* Almarai ships 400, 700, 800; align semibold to 700 so headings use the real face */
+    --app-font-weight-semibold: 700;
 }

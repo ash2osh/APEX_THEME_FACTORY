@@ -33,6 +33,7 @@ Thumbs.db
 # Local tool state
 .claude/settings.local.json
 .sqlcl/
+.ruff_cache/
 
 /dist/
 /theme-factory-backups/

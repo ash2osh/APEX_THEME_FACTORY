@@ -170,5 +170,8 @@
 
 .app-theme-carbon-volt .apex-theme-iris .t-Region-header {
     border-inline-start: 3px solid var(--app-color-primary);
+}
+
+.app-theme-carbon-volt .apex-theme-iris .t-Region-header:dir(ltr) {
     letter-spacing: .04em;
 }

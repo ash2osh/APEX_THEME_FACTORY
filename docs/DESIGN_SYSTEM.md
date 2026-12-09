@@ -155,9 +155,10 @@ literal transition duration or `transform: translate…` in a theme (a test enfo
 | `carbon-volt` | Square technical graphite with acid-lime actions and cyan telemetry. | Noto Kufi Arabic |
 | `citrus-pop` | Playful pale-aqua surfaces with teal structure, tangerine pills, and buoyant cards. | Baloo Bhaijaan 2 |
 | `cobalt-press` | Warm editorial paper with cobalt rules, vermilion marks, and offset shadows. | Cairo |
+| `coin-cavern` | Dark retro arcade underground with subterranean brick surfaces, pipe green controls, and coin gold signals. | Readex Pro |
 | `estate-slate` | Precision corporate slate, white cards, and restrained champagne-amber actions. | IBMPlexSansArabic |
 | `estate-slate-dark` | Monolithic dark corporate slate with luminous amber directives and emerald telemetry. | IBMPlexSansArabic |
-| `linen` | Quiet product surfaces with white chrome, hairline seams, and teal actions. | Iris / system |
+| `linen` | Quiet product surfaces with white chrome, hairline seams, and teal actions. | Almarai |
 | `solarized-dark` | Terminal-inspired Solarized depth with cyan-blue accents and compact geometry. | Alexandria, Space Grotesk, IBM Plex Mono |
 | `velvet-signal` | Spacious aubergine layers with rounded surfaces and fuchsia-violet signals. | Alexandria |
 

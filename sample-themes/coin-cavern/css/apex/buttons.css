@@ -85,10 +85,13 @@ html.app-theme-coin-cavern .t-Button {
   border-color: var(--app-border-color);
   font-family: var(--app-font-family-body);
   font-weight: var(--app-font-weight-semibold);
-  letter-spacing: 0.04em;
   text-transform: uppercase;
   box-shadow: var(--app-shadow-sm);
   transition: transform var(--app-motion-duration) ease, background-color var(--app-motion-duration) ease;
+}
+
+html.app-theme-coin-cavern .t-Button:dir(ltr) {
+  letter-spacing: 0.04em;
 }
 
 html.app-theme-coin-cavern .t-Button:hover {

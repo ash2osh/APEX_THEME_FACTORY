@@ -10,8 +10,11 @@ function Find-Python {
         # The Microsoft Store placeholder is named python too, and it fails this check.
         $version = & $candidate[0] @launcher -c 'import sys; print("%d %d" % sys.version_info[:2])' 2>$null
         if ($LASTEXITCODE -ne 0 -or -not $version) { continue }
-        $parts = "$version".Trim() -split ' '
-        if ([int]$parts[0] -gt 3 -or ([int]$parts[0] -eq 3 -and [int]$parts[1] -ge 10)) { return ,@($candidate) }
+        $parts = "$version".Trim() -split '\s+'
+        if ($parts.Count -lt 2) { continue }
+        $major = 0; $minor = 0
+        if (-not [int]::TryParse($parts[0], [ref]$major) -or -not [int]::TryParse($parts[1], [ref]$minor)) { continue }
+        if ($major -gt 3 -or ($major -eq 3 -and $minor -ge 10)) { return ,@($candidate) }
     }
     return $null
 }

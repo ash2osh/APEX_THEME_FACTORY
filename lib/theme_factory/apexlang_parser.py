@@ -25,21 +25,26 @@ PREFERENCE_ITEM = "P0_THEME_FACTORY_THEME"
 PREFERENCE_MARKER = f"{MARKER}:PREFERENCE"
 
 
+_MATCHING_CLOSE = {"{": "}", "(": ")", "[": "]"}
+
+
 def _find_matching_brace(text: str, open_pos: int) -> int:
-    depth = 1
+    opener = text[open_pos] if 0 <= open_pos < len(text) else ""
+    if opener not in _MATCHING_CLOSE:
+        return -1
+    stack = [_MATCHING_CLOSE[opener]]
     pos = open_pos + 1
     in_str = False
-    quote_char = ""
     in_fence = False
 
-    while pos < len(text) and depth > 0:
+    while pos < len(text) and stack:
         c = text[pos]
         if in_fence:
-            if text[pos:pos+3] == "```":
+            if text[pos:pos + 3] == "```":
                 in_fence = False
                 pos += 3
                 continue
-        elif text[pos:pos+3] == "```":
+        elif text[pos:pos + 3] == "```":
             in_fence = True
             pos += 3
             continue
@@ -47,34 +52,61 @@ def _find_matching_brace(text: str, open_pos: int) -> int:
             if c == "\\" and pos + 1 < len(text):
                 pos += 2
                 continue
-            if c == quote_char:
+            if c == '"':
                 in_str = False
         else:
             if c == '"':
                 in_str = True
-                quote_char = c
-            elif c in "{([":
-                depth += 1
+            elif text[pos:pos + 2] == "//":
+                nl = text.find("\n", pos + 2)
+                if nl == -1:
+                    return -1
+                pos = nl + 1
+                continue
+            elif c in _MATCHING_CLOSE:
+                stack.append(_MATCHING_CLOSE[c])
             elif c in "})]":
-                depth -= 1
-                if depth == 0:
-                    return pos
+                if stack[-1] == c:
+                    stack.pop()
+                    if not stack:
+                        return pos
         pos += 1
     return -1
+
+
+def _fence_ranges(text: str) -> List[Tuple[int, int]]:
+    ranges: List[Tuple[int, int]] = []
+    pos = 0
+    while True:
+        start = text.find("```", pos)
+        if start == -1:
+            break
+        end = text.find("```", start + 3)
+        if end == -1:
+            ranges.append((start, len(text)))
+            break
+        ranges.append((start, end + 3))
+        pos = end + 3
+    return ranges
 
 
 def _iter_blocks(text: str, keyword: str):
     """Yield (start, end, identifier, body) for top-level `<keyword> <id> ( ... )` blocks.
 
-    Blocks are consumed whole, so nested occurrences (for example the word `region`
-    inside fenced source code of an earlier block) are never matched again.
+    Blocks are consumed whole and fenced code blocks are skipped, so nested occurrences
+    (for example `pageItem` inside a region's fenced HTML/JS) are never matched.
     """
     pattern = re.compile(rf"^[ \t]*{keyword}[ \t]+(\"[^\"\n]+\"|[^\s(]+)[ \t]*\(", re.MULTILINE)
+    fences = _fence_ranges(text)
     position = 0
     while True:
         match = pattern.search(text, position)
         if not match:
             return
+        fence_hit = next((end for start, end in fences if start <= match.start() < end), None)
+        if fence_hit is not None:
+            position = fence_hit
+            continue
         close = _find_matching_brace(text, match.end() - 1)
         if close == -1:
             raise PackageError(f"Unbalanced {keyword} block in APEXLang source")

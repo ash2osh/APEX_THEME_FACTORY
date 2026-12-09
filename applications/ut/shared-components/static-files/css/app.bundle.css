@@ -99,7 +99,6 @@
 }
 /* Minimal app-level resets. Universal Theme already normalises; keep this tiny. */
 [x-cloak] { display: none !important; } /* Alpine: hide until initialised (spec §69) */
-/* Typography helpers. Font family comes from Iris (--a-base-font-family = Oracle Sans). */
 /* App utilities (.app-u-*). Check UT's own utility classes before adding one here. */
 
 /* Optional decorative artwork for a native Hero region with this CSS class. */
@@ -130,6 +129,7 @@ body.apex-theme-iris .t-HeroRegion.app-theme-artwork::after {
     }
 
     body.apex-theme-iris .t-HeroRegion.app-theme-artwork:dir(rtl)::after {
+        background-position: center left;
         mask-image: linear-gradient(270deg, transparent 12%, black 46%);
     }
 }
@@ -328,6 +328,10 @@ html.page-406 .theme-lab-surface--subtle {
 
 html.page-406 .theme-lab-surface--selected {
     background: var(--app-surface-selected);
+    color: var(--app-text-on-accent);
+}
+
+html.page-406[class*="app-theme-"] .theme-lab-surface--selected {
     color: var(--app-text-primary);
 }
 
@@ -1080,6 +1084,9 @@ html.app-theme-carbon-volt:not([data-app-patterns="off"]) body.apex-theme-iris .
 
 .app-theme-carbon-volt .apex-theme-iris .t-Region-header {
     border-inline-start: 3px solid var(--app-color-primary);
+}
+
+.app-theme-carbon-volt .apex-theme-iris .t-Region-header:dir(ltr) {
     letter-spacing: .04em;
 }
 /* identity: outline-state controls with axis-aligned shift motion */
@@ -1440,6 +1447,11 @@ html.app-theme-carbon-volt:not([data-app-patterns="off"]) body.apex-theme-iris .
 .app-theme-carbon-volt .apex-theme-iris .a-IRR-header,
 .app-theme-carbon-volt .apex-theme-iris .t-Report-colHead {
     border-block-start: 2px solid var(--cv-cyan);
+}
+
+.app-theme-carbon-volt .apex-theme-iris .a-GV-header:dir(ltr),
+.app-theme-carbon-volt .apex-theme-iris .a-IRR-header:dir(ltr),
+.app-theme-carbon-volt .apex-theme-iris .t-Report-colHead:dir(ltr) {
     letter-spacing: .035em;
 }
 /* identity: offset detail dialogs for telemetry drill-down */
@@ -1818,6 +1830,54 @@ html.app-theme-carbon-volt:not([data-app-patterns="off"]) body.apex-theme-iris .
 .app-theme-carbon-volt .apex-theme-iris .red {
     color: var(--ut-palette-danger-text);
 }
+
+/* FullCalendar 5 dark-surface controls, borders and today cell. */
+.app-theme-carbon-volt .apex-theme-iris .fc .fc-button-primary {
+    background-color: var(--app-surface-subtle);
+    color: var(--app-text-primary);
+    border-color: var(--app-border-color);
+    border-radius: var(--app-radius-sm);
+    font-family: var(--app-font-family-body);
+    font-weight: var(--app-font-weight-semibold);
+}
+
+.app-theme-carbon-volt .apex-theme-iris .fc .fc-button-primary:hover,
+.app-theme-carbon-volt .apex-theme-iris .fc .fc-button-primary:focus {
+    background-color: var(--app-surface-hover);
+    color: var(--app-color-primary);
+    border-color: var(--app-color-primary);
+}
+
+.app-theme-carbon-volt .apex-theme-iris .fc .fc-button-primary:disabled {
+    background-color: var(--app-surface-card);
+    color: var(--app-text-secondary);
+    border-color: var(--app-border-color);
+    opacity: 0.6;
+}
+
+.app-theme-carbon-volt .apex-theme-iris .fc .fc-col-header-cell-cushion,
+.app-theme-carbon-volt .apex-theme-iris .fc .fc-daygrid-day-number {
+    color: var(--app-text-primary);
+}
+
+.app-theme-carbon-volt .apex-theme-iris .fc .fc-theme-standard th {
+    background-color: var(--app-surface-chrome);
+    border-color: var(--app-border-color);
+}
+
+.app-theme-carbon-volt .apex-theme-iris .fc .fc-theme-standard td {
+    border-color: var(--app-border-color);
+}
+
+.app-theme-carbon-volt .apex-theme-iris .fc td.fc-day-today {
+    background-color: var(--app-surface-hover);
+}
+
+.app-theme-carbon-volt .apex-theme-iris .fc td.fc-day-today .fc-daygrid-day-number {
+    background-color: var(--app-color-primary);
+    color: var(--app-text-on-accent);
+    font-weight: var(--app-font-weight-semibold);
+}
 /* @adapter-end dark/misc#3 */
 /* @theme-factory-generated */
 /* generated-from: theme.recipe.json */
@@ -2074,6 +2134,9 @@ html.app-theme-citrus-pop {
 .app-theme-citrus-pop .apex-theme-iris .t-Header-logo-link {
     font-weight: var(--app-font-weight-semibold);
     color: var(--app-text-chrome);
+}
+
+.app-theme-citrus-pop .apex-theme-iris .t-Header-logo-link:dir(ltr) {
     letter-spacing: -0.02em;
 }
 
@@ -2174,6 +2237,9 @@ html.app-theme-citrus-pop {
     font-size: var(--app-text-2xl);
     font-weight: var(--app-font-weight-semibold);
     line-height: 2rem;
+}
+
+.app-theme-citrus-pop .apex-theme-iris .t-HeroRegion-title:dir(ltr) {
     letter-spacing: -0.02em;
 }
 
@@ -2270,6 +2336,9 @@ html.app-theme-citrus-pop:not([data-app-patterns="off"]) body.apex-theme-iris .t
     font-size: var(--app-text-md);
     font-weight: var(--app-font-weight-semibold);
     line-height: 1.25rem;
+}
+
+.app-theme-citrus-pop .apex-theme-iris .t-Region-header:dir(ltr) {
     letter-spacing: -0.01em;
 }
 
@@ -2292,6 +2361,9 @@ html.app-theme-citrus-pop:not([data-app-patterns="off"]) body.apex-theme-iris .t
 .app-theme-citrus-pop .apex-theme-iris .t-Card-title {
     font-size: var(--app-text-md);
     font-weight: var(--app-font-weight-semibold);
+}
+
+.app-theme-citrus-pop .apex-theme-iris .t-Card-title:dir(ltr) {
     letter-spacing: -0.01em;
 }
 
@@ -2893,7 +2965,8 @@ html.app-theme-cobalt-press {
 /* @adapter-end light/tokens#2 */
 /* identity: editorial rules, black ink chrome, and deliberate sheet alignment */
 .app-theme-cobalt-press .apex-theme-iris .t-Header { border-block-end: 2px solid var(--app-color-primary); }
-.app-theme-cobalt-press .apex-theme-iris .t-Body-title { letter-spacing: .05em; border-block-end: 1px solid var(--app-border-color); }
+.app-theme-cobalt-press .apex-theme-iris .t-Body-title { border-block-end: 1px solid var(--app-border-color); }
+.app-theme-cobalt-press .apex-theme-iris .t-Body-title:dir(ltr) { letter-spacing: .05em; }
 /* Page shell — header, side navigation, title bar, footer.
    Scoped to .app-theme-cobalt-press .apex-theme-iris. */
 
@@ -2916,6 +2989,9 @@ html.app-theme-cobalt-press {
 .app-theme-cobalt-press .apex-theme-iris .t-Header-logo-link {
     font-weight: var(--app-font-weight-semibold);
     color: var(--app-text-chrome);
+}
+
+.app-theme-cobalt-press .apex-theme-iris .t-Header-logo-link:dir(ltr) {
     letter-spacing: -0.02em;
 }
 
@@ -3016,6 +3092,9 @@ html.app-theme-cobalt-press {
     font-size: var(--app-text-2xl);
     font-weight: var(--app-font-weight-semibold);
     line-height: 2rem;
+}
+
+.app-theme-cobalt-press .apex-theme-iris .t-HeroRegion-title:dir(ltr) {
     letter-spacing: -0.02em;
 }
 
@@ -3027,6 +3106,25 @@ html.app-theme-cobalt-press {
     font-size: 1.5rem;
 }
 /* @adapter-end light/shell#1 */
+
+/* Subtle editorial press rules on the warm paper canvas. */
+html.app-theme-cobalt-press:not([data-app-patterns="off"]) body.apex-theme-iris .t-Body {
+    --cobalt-press-canvas-rule: color-mix(in srgb, var(--app-color-primary) 7%, transparent);
+    --cobalt-press-canvas-wash: color-mix(in srgb, var(--app-color-primary) 4%, transparent);
+    background-image:
+        linear-gradient(180deg, var(--cobalt-press-canvas-wash) 0%, transparent 18rem),
+        repeating-linear-gradient(0deg, transparent 0 3.75rem, var(--cobalt-press-canvas-rule) 3.75rem calc(3.75rem + 1px));
+    background-size: 100% 24rem, 100% 100%;
+    background-repeat: no-repeat, repeat;
+}
+
+@media (max-width: 640px) {
+    html.app-theme-cobalt-press:not([data-app-patterns="off"]) body.apex-theme-iris .t-Body {
+        --cobalt-press-canvas-rule: color-mix(in srgb, var(--app-color-primary) 3%, transparent);
+        --cobalt-press-canvas-wash: color-mix(in srgb, var(--app-color-primary) 2%, transparent);
+        background-size: 100% 12rem, 100% 100%;
+    }
+}
 
 
 /* @adapter shared/shell#1 prefix= - generated from theme-templates/adapters/shared/shell.css.tmpl; edit there, then run scripts/theme.sh adapters */
@@ -3088,6 +3186,9 @@ html.app-theme-cobalt-press {
     font-size: var(--app-text-md);
     font-weight: var(--app-font-weight-semibold);
     line-height: 1.25rem;
+}
+
+.app-theme-cobalt-press .apex-theme-iris .t-Region-header:dir(ltr) {
     letter-spacing: -0.01em;
 }
 
@@ -3110,6 +3211,9 @@ html.app-theme-cobalt-press {
 .app-theme-cobalt-press .apex-theme-iris .t-Card-title {
     font-size: var(--app-text-md);
     font-weight: var(--app-font-weight-semibold);
+}
+
+.app-theme-cobalt-press .apex-theme-iris .t-Card-title:dir(ltr) {
     letter-spacing: -0.01em;
 }
 
@@ -3648,8 +3752,8 @@ html.app-theme-coin-cavern {
   --app-focus-halo-color: rgba(255, 196, 0, 0.3);
 
   /* Fonts */
-  --app-font-family-body:    "ThemeFactory-coin-cavern-body", ui-monospace, "SFMono-Regular", "Menlo", "Monaco", "Consolas", monospace;
-  --app-font-family-heading: "ThemeFactory-coin-cavern-body", ui-monospace, "SFMono-Regular", "Menlo", "Monaco", "Consolas", monospace;
+  --app-font-family-body:    "ThemeFactory-coin-cavern-body", system-ui, sans-serif;
+  --app-font-family-heading: "ThemeFactory-coin-cavern-body", system-ui, sans-serif;
   --app-font-family-mono:    ui-monospace, SFMono-Regular, monospace;
   --app-font-weight-medium:   500;
   --app-font-weight-semibold: 600;
@@ -4067,9 +4171,12 @@ html.app-theme-coin-cavern .t-Body {
 
 html.app-theme-coin-cavern .t-Header-logo-link {
   font-family: var(--app-font-family-heading);
-  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--app-accent-alt);
+}
+
+html.app-theme-coin-cavern .t-Header-logo-link:dir(ltr) {
+  letter-spacing: 0.06em;
 }
 
 /* Minimalist retro navigation tree */
@@ -4327,8 +4434,12 @@ html.app-theme-coin-cavern .t-Card-title {
   font-family: var(--app-font-family-heading);
   font-size: calc(0.875rem * var(--app-heading-scale));
   font-weight: var(--app-font-weight-semibold);
-  letter-spacing: 0.05em;
   text-transform: uppercase;
+}
+
+html.app-theme-coin-cavern .t-Region-title:dir(ltr),
+html.app-theme-coin-cavern .t-Card-title:dir(ltr) {
+  letter-spacing: 0.05em;
 }
 
 html.app-theme-coin-cavern .t-Card-title {
@@ -4473,10 +4584,13 @@ html.app-theme-coin-cavern .t-Button {
   border-color: var(--app-border-color);
   font-family: var(--app-font-family-body);
   font-weight: var(--app-font-weight-semibold);
-  letter-spacing: 0.04em;
   text-transform: uppercase;
   box-shadow: var(--app-shadow-sm);
   transition: transform var(--app-motion-duration) ease, background-color var(--app-motion-duration) ease;
+}
+
+html.app-theme-coin-cavern .t-Button:dir(ltr) {
+  letter-spacing: 0.04em;
 }
 
 html.app-theme-coin-cavern .t-Button:hover {
@@ -4602,8 +4716,11 @@ html.app-theme-coin-cavern .t-Form-label {
   color: var(--app-text-secondary);
   font-family: var(--app-font-family-body);
   font-weight: var(--app-font-weight-semibold);
-  letter-spacing: 0.04em;
   text-transform: uppercase;
+}
+
+html.app-theme-coin-cavern .t-Form-label:dir(ltr) {
+  letter-spacing: 0.04em;
 }
 
 html.app-theme-coin-cavern .apex-item-checkbox,
@@ -4891,8 +5008,11 @@ html.app-theme-coin-cavern .ui-dialog-titlebar {
   color: var(--app-text-emphasized);
   border-block-end: var(--app-border-width) solid var(--app-border-color);
   font-family: var(--app-font-family-heading);
-  letter-spacing: 0.05em;
   text-transform: uppercase;
+}
+
+html.app-theme-coin-cavern .ui-dialog-titlebar:dir(ltr) {
+  letter-spacing: 0.05em;
 }
 
 html.app-theme-coin-cavern .ui-dialog {
@@ -5211,15 +5331,55 @@ html.app-theme-coin-cavern .ui-dialog-buttonpane {
 .app-theme-coin-cavern .apex-theme-iris .red {
     color: var(--ut-palette-danger-text);
 }
-/* @adapter-end dark/misc#3 */
 
-/* 8-bit arcade grid layout block specimens */
-.app-theme-coin-cavern .apex-theme-iris .region-grid {
-  background-color: var(--app-surface-subtle);
-  color: var(--app-text-primary);
-  border: 1px solid var(--app-border-color);
-  font-family: var(--app-font-family-body);
+/* FullCalendar 5 dark-surface controls, borders and today cell. */
+.app-theme-coin-cavern .apex-theme-iris .fc .fc-button-primary {
+    background-color: var(--app-surface-subtle);
+    color: var(--app-text-primary);
+    border-color: var(--app-border-color);
+    border-radius: var(--app-radius-sm);
+    font-family: var(--app-font-family-body);
+    font-weight: var(--app-font-weight-semibold);
 }
+
+.app-theme-coin-cavern .apex-theme-iris .fc .fc-button-primary:hover,
+.app-theme-coin-cavern .apex-theme-iris .fc .fc-button-primary:focus {
+    background-color: var(--app-surface-hover);
+    color: var(--app-color-primary);
+    border-color: var(--app-color-primary);
+}
+
+.app-theme-coin-cavern .apex-theme-iris .fc .fc-button-primary:disabled {
+    background-color: var(--app-surface-card);
+    color: var(--app-text-secondary);
+    border-color: var(--app-border-color);
+    opacity: 0.6;
+}
+
+.app-theme-coin-cavern .apex-theme-iris .fc .fc-col-header-cell-cushion,
+.app-theme-coin-cavern .apex-theme-iris .fc .fc-daygrid-day-number {
+    color: var(--app-text-primary);
+}
+
+.app-theme-coin-cavern .apex-theme-iris .fc .fc-theme-standard th {
+    background-color: var(--app-surface-chrome);
+    border-color: var(--app-border-color);
+}
+
+.app-theme-coin-cavern .apex-theme-iris .fc .fc-theme-standard td {
+    border-color: var(--app-border-color);
+}
+
+.app-theme-coin-cavern .apex-theme-iris .fc td.fc-day-today {
+    background-color: var(--app-surface-hover);
+}
+
+.app-theme-coin-cavern .apex-theme-iris .fc td.fc-day-today .fc-daygrid-day-number {
+    background-color: var(--app-color-primary);
+    color: var(--app-text-on-accent);
+    font-weight: var(--app-font-weight-semibold);
+}
+/* @adapter-end dark/misc#3 */
 
 /* 8-bit arcade badges & alerts */
 html.app-theme-coin-cavern .t-Badge,
@@ -5230,8 +5390,12 @@ html.app-theme-coin-cavern .a-Chip {
   border-radius: var(--app-radius-sm);
   font-family: var(--app-font-family-body);
   font-weight: var(--app-font-weight-semibold);
-  letter-spacing: 0.04em;
   text-transform: uppercase;
+}
+
+html.app-theme-coin-cavern .t-Badge:dir(ltr),
+html.app-theme-coin-cavern .a-Chip:dir(ltr) {
+  letter-spacing: 0.04em;
 }
 
 html.app-theme-coin-cavern .t-Alert {
@@ -5245,55 +5409,6 @@ html.app-theme-coin-cavern .t-Alert {
 html.app-theme-coin-cavern .t-Alert--danger {
   border-color: var(--app-danger);
   color: var(--app-danger);
-}
-
-/* FullCalendar 5 overrides for dark 8-bit palette */
-.app-theme-coin-cavern .apex-theme-iris .fc .fc-button-primary {
-  background-color: var(--app-surface-subtle);
-  color: var(--app-text-primary);
-  border: var(--app-border-width) solid var(--app-border-color);
-  border-radius: var(--app-radius-sm);
-  font-family: var(--app-font-family-body);
-  font-weight: var(--app-font-weight-semibold);
-  text-transform: uppercase;
-}
-
-.app-theme-coin-cavern .apex-theme-iris .fc .fc-button-primary:hover,
-.app-theme-coin-cavern .apex-theme-iris .fc .fc-button-primary:focus {
-  background-color: var(--app-surface-hover);
-  color: var(--app-accent-alt);
-  border-color: var(--app-accent-alt);
-}
-
-.app-theme-coin-cavern .apex-theme-iris .fc .fc-button-primary:disabled {
-  background-color: var(--app-surface-card);
-  color: var(--app-text-secondary);
-  border-color: var(--app-border-color);
-  opacity: 0.6;
-}
-
-.app-theme-coin-cavern .apex-theme-iris .fc .fc-col-header-cell-cushion,
-.app-theme-coin-cavern .apex-theme-iris .fc .fc-daygrid-day-number {
-  color: var(--app-text-primary);
-}
-
-.app-theme-coin-cavern .apex-theme-iris .fc .fc-theme-standard th {
-  background-color: var(--app-surface-chrome);
-  border-color: var(--app-border-color);
-}
-
-.app-theme-coin-cavern .apex-theme-iris .fc .fc-theme-standard td {
-  border-color: var(--app-border-color);
-}
-
-.app-theme-coin-cavern .apex-theme-iris .fc td.fc-day-today {
-  background-color: var(--app-surface-hover);
-}
-
-.app-theme-coin-cavern .apex-theme-iris .fc td.fc-day-today .fc-daygrid-day-number {
-  background-color: var(--app-accent-alt);
-  color: var(--app-text-on-accent);
-  font-weight: var(--app-font-weight-semibold);
 }
 
 /* Reduced motion guard — mandatory contract for all Theme Factory packages */
@@ -5352,7 +5467,7 @@ html.app-theme-coin-cavern .t-Alert--danger {
 
 /* Scoped font-family tokens */
 html.app-theme-coin-cavern {
-  --app-font-family-body: "ThemeFactory-coin-cavern-body", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --app-font-family-body: "ThemeFactory-coin-cavern-body", system-ui, sans-serif;
   --a-base-font-family: var(--app-font-family-body);
 }
 
@@ -5734,6 +5849,9 @@ html.app-theme-estate-slate-dark {
 .app-theme-estate-slate-dark .apex-theme-iris .t-Header-logo-link {
     font-weight: var(--app-font-weight-semibold);
     color: var(--app-text-emphasized);
+}
+
+.app-theme-estate-slate-dark .apex-theme-iris .t-Header-logo-link:dir(ltr) {
     letter-spacing: -0.02em;
 }
 
@@ -5920,6 +6038,9 @@ html.app-theme-estate-slate-dark:not([data-app-patterns="off"]) body.apex-theme-
     font-size: var(--app-text-md);
     font-weight: var(--app-font-weight-semibold);
     line-height: 1.25rem;
+}
+
+.app-theme-estate-slate-dark .apex-theme-iris .t-Region-header:dir(ltr) {
     letter-spacing: -0.01em;
 }
 
@@ -6027,6 +6148,9 @@ html.app-theme-estate-slate-dark:not([data-app-patterns="off"]) body.apex-theme-
 
 .app-theme-estate-slate-dark .apex-theme-iris .t-Card-title {
     font-size: var(--app-text-md);
+}
+
+.app-theme-estate-slate-dark .apex-theme-iris .t-Card-title:dir(ltr) {
     letter-spacing: -0.01em;
 }
 
@@ -6996,6 +7120,9 @@ html.app-theme-estate-slate {
 .app-theme-estate-slate .apex-theme-iris .t-Header-logo-link {
     font-weight: var(--app-font-weight-semibold);
     color: var(--app-text-chrome);
+}
+
+.app-theme-estate-slate .apex-theme-iris .t-Header-logo-link:dir(ltr) {
     letter-spacing: -0.02em;
 }
 
@@ -7096,6 +7223,9 @@ html.app-theme-estate-slate {
     font-size: var(--app-text-2xl);
     font-weight: var(--app-font-weight-semibold);
     line-height: 2rem;
+}
+
+.app-theme-estate-slate .apex-theme-iris .t-HeroRegion-title:dir(ltr) {
     letter-spacing: -0.02em;
 }
 
@@ -7190,13 +7320,16 @@ html.app-theme-estate-slate:not([data-app-patterns="off"]) body.apex-theme-iris 
 /* identity: metric-strip regions create a formal property-operation hierarchy */
 .app-theme-estate-slate .apex-theme-iris .t-MetricCard,
 .app-theme-estate-slate .apex-theme-iris .t-ContentBlock--region { border-inline-start: 3px solid var(--app-color-primary); }
-.app-theme-estate-slate .apex-theme-iris .t-MetricCard .t-MetricCard-value { letter-spacing: -.02em; }
+.app-theme-estate-slate .apex-theme-iris .t-MetricCard .t-MetricCard-value:dir(ltr) { letter-spacing: -.02em; }
 
 /* @adapter light/regions#2 prefix=est - generated from theme-templates/adapters/light/regions.css.tmpl; edit there, then run scripts/theme.sh adapters */
 .app-theme-estate-slate .apex-theme-iris .t-Region-header {
     font-size: var(--app-text-md);
     font-weight: var(--app-font-weight-semibold);
     line-height: 1.25rem;
+}
+
+.app-theme-estate-slate .apex-theme-iris .t-Region-header:dir(ltr) {
     letter-spacing: -0.01em;
 }
 
@@ -7219,6 +7352,9 @@ html.app-theme-estate-slate:not([data-app-patterns="off"]) body.apex-theme-iris 
 .app-theme-estate-slate .apex-theme-iris .t-Card-title {
     font-size: var(--app-text-md);
     font-weight: var(--app-font-weight-semibold);
+}
+
+.app-theme-estate-slate .apex-theme-iris .t-Card-title:dir(ltr) {
     letter-spacing: -0.01em;
 }
 
@@ -7673,8 +7809,8 @@ html.app-theme-linen {
     --app-hover-transform: none;
     --app-motion-duration: 120ms;
 
-    /* Iris' --a-base-font-weight-semibold resolves to 500 at runtime; the system UI stack has a true 600 */
-    --app-font-weight-semibold: 600;
+    /* Almarai ships 400, 700, 800; align semibold to 700 so headings use the real face */
+    --app-font-weight-semibold: 700;
 }
 /* Page shell — header, side navigation, title bar, footer.
    Technique: override the Universal Theme --ut-* / --a-* tokens *scoped on the component root*
@@ -7797,8 +7933,10 @@ html.app-theme-linen {
 /* identity: no header accent strip; minimal text-led navigation; editorial title tracking */
 .app-theme-linen .apex-theme-iris .t-Header { --ut-header-strip-size: 0px; }
 .app-theme-linen .apex-theme-iris .t-Body-title {
-    letter-spacing: .04em;
     border-block-end: 1px solid var(--app-border-color);
+}
+.app-theme-linen .apex-theme-iris .t-Body-title:dir(ltr) {
+    letter-spacing: .04em;
 }
 .app-theme-linen .apex-theme-iris .t-TreeNav .a-TreeView-row.is-current--top {
     background: transparent;
@@ -9100,7 +9238,7 @@ html.app-theme-solarized-dark:not([data-app-patterns="off"]) body.apex-theme-iri
 }
 /* @adapter-end dark/buttons#1 */
 /* identity: dense terminal inputs and compact labels */
-.app-theme-solarized-dark .apex-theme-iris .t-Form-label { letter-spacing: .02em; }
+.app-theme-solarized-dark .apex-theme-iris .t-Form-label:dir(ltr) { letter-spacing: .02em; }
 /* Form items. Base --a-field-* atoms live on :root (Core/Iris) → override on body; floating-label containers
    set their own padding on the element, so body-level overrides only touch what they should.
    Input surface #003847 (VS Code input.background), 3.3:1 border, cyan focus. Scoped to .app-theme-solarized-dark. */
@@ -9733,6 +9871,54 @@ html.app-theme-solarized-dark:not([data-app-patterns="off"]) body.apex-theme-iri
 .app-theme-solarized-dark .apex-theme-iris .red {
     color: var(--ut-palette-danger-text);
 }
+
+/* FullCalendar 5 dark-surface controls, borders and today cell. */
+.app-theme-solarized-dark .apex-theme-iris .fc .fc-button-primary {
+    background-color: var(--app-surface-subtle);
+    color: var(--app-text-primary);
+    border-color: var(--app-border-color);
+    border-radius: var(--app-radius-sm);
+    font-family: var(--app-font-family-body);
+    font-weight: var(--app-font-weight-semibold);
+}
+
+.app-theme-solarized-dark .apex-theme-iris .fc .fc-button-primary:hover,
+.app-theme-solarized-dark .apex-theme-iris .fc .fc-button-primary:focus {
+    background-color: var(--app-surface-hover);
+    color: var(--app-color-primary);
+    border-color: var(--app-color-primary);
+}
+
+.app-theme-solarized-dark .apex-theme-iris .fc .fc-button-primary:disabled {
+    background-color: var(--app-surface-card);
+    color: var(--app-text-secondary);
+    border-color: var(--app-border-color);
+    opacity: 0.6;
+}
+
+.app-theme-solarized-dark .apex-theme-iris .fc .fc-col-header-cell-cushion,
+.app-theme-solarized-dark .apex-theme-iris .fc .fc-daygrid-day-number {
+    color: var(--app-text-primary);
+}
+
+.app-theme-solarized-dark .apex-theme-iris .fc .fc-theme-standard th {
+    background-color: var(--app-surface-chrome);
+    border-color: var(--app-border-color);
+}
+
+.app-theme-solarized-dark .apex-theme-iris .fc .fc-theme-standard td {
+    border-color: var(--app-border-color);
+}
+
+.app-theme-solarized-dark .apex-theme-iris .fc td.fc-day-today {
+    background-color: var(--app-surface-hover);
+}
+
+.app-theme-solarized-dark .apex-theme-iris .fc td.fc-day-today .fc-daygrid-day-number {
+    background-color: var(--app-color-primary);
+    color: var(--app-text-on-accent);
+    font-weight: var(--app-font-weight-semibold);
+}
 /* @adapter-end dark/misc#3 */
 
 /* Keep wide documentation examples scrollable inside their region. */
@@ -9811,7 +9997,7 @@ html.app-theme-solarized-dark:not([data-app-patterns="off"]) body.apex-theme-iri
 html.app-theme-solarized-dark {
   --app-font-family-body: "ThemeFactory-solarized-dark-body", system-ui, sans-serif;
   --a-base-font-family: var(--app-font-family-body);
-  --app-font-family-heading: "ThemeFactory-solarized-dark-heading", system-ui, sans-serif;
+  --app-font-family-heading: "ThemeFactory-solarized-dark-heading", ThemeFactory-solarized-dark-body, system-ui, sans-serif;
   --app-font-family-mono: "ThemeFactory-solarized-dark-mono", ui-monospace, monospace;
   --a-base-font-family-mono: var(--app-font-family-mono);
 }
@@ -11298,6 +11484,54 @@ html.app-theme-velvet-signal:not([data-app-patterns="off"]) body.apex-theme-iris
 /* Demo markup: the .red sample is pure CSS red (#ff0000), which fails AA on these surfaces (p6307). */
 .app-theme-velvet-signal .apex-theme-iris .red {
     color: var(--ut-palette-danger-text);
+}
+
+/* FullCalendar 5 dark-surface controls, borders and today cell. */
+.app-theme-velvet-signal .apex-theme-iris .fc .fc-button-primary {
+    background-color: var(--app-surface-subtle);
+    color: var(--app-text-primary);
+    border-color: var(--app-border-color);
+    border-radius: var(--app-radius-sm);
+    font-family: var(--app-font-family-body);
+    font-weight: var(--app-font-weight-semibold);
+}
+
+.app-theme-velvet-signal .apex-theme-iris .fc .fc-button-primary:hover,
+.app-theme-velvet-signal .apex-theme-iris .fc .fc-button-primary:focus {
+    background-color: var(--app-surface-hover);
+    color: var(--app-color-primary);
+    border-color: var(--app-color-primary);
+}
+
+.app-theme-velvet-signal .apex-theme-iris .fc .fc-button-primary:disabled {
+    background-color: var(--app-surface-card);
+    color: var(--app-text-secondary);
+    border-color: var(--app-border-color);
+    opacity: 0.6;
+}
+
+.app-theme-velvet-signal .apex-theme-iris .fc .fc-col-header-cell-cushion,
+.app-theme-velvet-signal .apex-theme-iris .fc .fc-daygrid-day-number {
+    color: var(--app-text-primary);
+}
+
+.app-theme-velvet-signal .apex-theme-iris .fc .fc-theme-standard th {
+    background-color: var(--app-surface-chrome);
+    border-color: var(--app-border-color);
+}
+
+.app-theme-velvet-signal .apex-theme-iris .fc .fc-theme-standard td {
+    border-color: var(--app-border-color);
+}
+
+.app-theme-velvet-signal .apex-theme-iris .fc td.fc-day-today {
+    background-color: var(--app-surface-hover);
+}
+
+.app-theme-velvet-signal .apex-theme-iris .fc td.fc-day-today .fc-daygrid-day-number {
+    background-color: var(--app-color-primary);
+    color: var(--app-text-on-accent);
+    font-weight: var(--app-font-weight-semibold);
 }
 /* @adapter-end dark/misc#3 */
 /* @theme-factory-generated */

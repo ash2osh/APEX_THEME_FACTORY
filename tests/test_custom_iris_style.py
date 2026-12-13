@@ -103,5 +103,16 @@ class CustomIrisInstallTests(unittest.TestCase):
             plan_install(self.fixture(), PACKAGE, "preserve", default_theme="not-installed")
 
 
+class DescribeTests(unittest.TestCase):
+    def test_summary_names_the_chosen_default(self):
+        from types import SimpleNamespace
+        from lib.theme_factory.install import _describe
+        items = [SimpleNamespace(name="linen", version="1.0.0"), SimpleNamespace(name="citrus-pop", version="1.0.0")]
+        self.assertIn("(default 'citrus-pop')", _describe(items))
+        self.assertIn("(default 'iris')", _describe(items, "iris"))
+        self.assertNotIn("default", _describe(items[:1]))
+        self.assertIn("(default 'iris')", _describe(items[:1], "iris"))
+
+
 if __name__ == "__main__":
     unittest.main()

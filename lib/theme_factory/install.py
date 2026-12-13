@@ -290,11 +290,13 @@ def run_install(options: InstallOptions) -> OperationReport:
     return report
 
 
-def _describe(manifests: list[ThemeManifest]) -> str:
+def _describe(manifests: list[ThemeManifest], default_theme: Optional[str] = None) -> str:
+    default = manifests[-1].name if default_theme is None else default_theme
     if len(manifests) == 1:
-        return f"theme '{manifests[0].name}' v{manifests[0].version}"
+        suffix = "" if default == manifests[0].name else f" (default '{default}')"
+        return f"theme '{manifests[0].name}' v{manifests[0].version}{suffix}"
     listed = ", ".join(f"'{manifest.name}' v{manifest.version}" for manifest in manifests)
-    return f"themes {listed} (default '{manifests[-1].name}')"
+    return f"themes {listed} (default '{default}')"
 
 
 def _run_install(options: InstallOptions, staging: list, state: dict) -> OperationReport:
@@ -390,7 +392,7 @@ def _run_install(options: InstallOptions, staging: list, state: dict) -> Operati
         print(f"  App ID:    {target_meta.app_id} ({target_meta.name})")
         print(f"  Workspace: {target_meta.workspace}")
         print(f"  Alias:     {target_meta.alias}")
-        print(f"  Install:   {_describe(manifests)}")
+        print(f"  Install:   {_describe(manifests, options.default_theme)}")
         pattern_mode = {None: "preserve", True: "on", False: "off"}[options.background_patterns]
         print(f"  Background patterns: {pattern_mode}")
         print(f"  Switcher:  {options.switcher_mode}")
@@ -411,7 +413,7 @@ def _run_install(options: InstallOptions, staging: list, state: dict) -> Operati
     print(f"  App ID:        {target_meta.app_id} ({target_meta.name})")
     print(f"  Workspace:     {target_meta.workspace}")
     print(f"  Alias:         {target_meta.alias}")
-    print(f"  Install:       {_describe(manifests)}")
+    print(f"  Install:       {_describe(manifests, options.default_theme)}")
     print(f"  Staged Digest: {staged_digest}")
     print(f"  Backup:        {backup_dir}")
     print("  Note:          the import replaces the whole application and ends its active sessions.")
@@ -499,14 +501,14 @@ def _run_install(options: InstallOptions, staging: list, state: dict) -> Operati
     finally:
         shutil.rmtree(post_temp, ignore_errors=True)
 
-    print(f"\nResult: IMPORTED {_describe(manifests)} into application {options.app_id}.")
+    print(f"\nResult: IMPORTED {_describe(manifests, options.default_theme)} into application {options.app_id}.")
     print("Status: IMPORTED")
     return OperationReport(
         status="IMPORTED",
         exit_code=0,
         backup_dir=backup_dir,
         staged_dir=None,
-        message=f"{_describe(manifests)} successfully imported",
+        message=f"{_describe(manifests, options.default_theme)} successfully imported",
     )
 
 

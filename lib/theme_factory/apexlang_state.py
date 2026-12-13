@@ -21,6 +21,30 @@ IRIS_HELP = (
 )
 
 
+IRIS_LESS_RE = re.compile(r"inputParameterFileUrls:\s*\[?\s*#THEME_FILES#less/theme/Iris\.less\b")
+
+
+def resolve_theme_style(theme_text: str) -> Tuple[str, Optional[str]]:
+    """The current style as ("iris", None) for stock Iris, ("iris", alias) for a custom style built on Iris,
+    or (name, alias) for anything else. A custom style counts as Iris only when its own block names Iris.less
+    as its Theme Roller input."""
+    stock = re.search(r"currentThemeStyle:\s*@/([^\s(){}]+)", theme_text)
+    if stock:
+        return stock.group(1).strip('"\'').lower(), None
+    custom = re.search(r"currentThemeStyle:\s*@([^/\s(){}][^\s(){}]*)", theme_text)
+    if not custom:
+        return "", None
+    alias = custom.group(1)
+    block = re.search(rf"^\s*style\s+{re.escape(alias)}\s*\(", theme_text, re.MULTILINE)
+    if not block:
+        return "", alias
+    close = _find_matching_brace(theme_text, block.end() - 1)
+    body = theme_text[block.end():close] if close != -1 else ""
+    if IRIS_LESS_RE.search(body):
+        return "iris", alias
+    return "", alias
+
+
 def _parse_block_file_urls(app_text: str, block_name: str) -> List[str]:
     urls: List[str] = []
     match = re.search(rf"\b{block_name}\s*\{{", app_text)
@@ -124,11 +148,13 @@ def inspect_export(export_dir: Path) -> TargetExport:
             f"Unsupported baseTheme: '{base_theme}' (expected 'ut-26.1' or 'ut-26.2'). {IRIS_HELP}", exit_code=3
         )
 
-    # Check currentThemeStyle
-    ts_match = re.search(r"currentThemeStyle:\s*@/([^\s\(\)\{\}]+)", theme_text)
-    theme_style = ts_match.group(1).strip('"\'').lower() if ts_match else ""
+    # Check currentThemeStyle: the stock Iris style (@/iris), or a custom style of this theme built on Iris
+    # (Theme Roller input Iris.less). A custom style is reported as "iris" so every later check treats it the same;
+    # its alias is kept in style_alias for messages.
+    theme_style, style_alias = resolve_theme_style(theme_text)
     if theme_style != "iris":
-        raise PackageError(f"Unsupported themeStyle: '{theme_style}' (expected 'iris'). {IRIS_HELP}", exit_code=3)
+        raise PackageError(f"Unsupported themeStyle: '{style_alias or theme_style}' (expected 'iris' or a custom "
+                           f"style based on Iris). {IRIS_HELP}", exit_code=3)
 
     # Locate static-files.apx
     sf_files = list(export_dir.glob("**/static-files.apx"))
@@ -177,6 +203,7 @@ def inspect_export(export_dir: Path) -> TargetExport:
         theme_number=theme_num,
         base_theme=base_theme,
         style=theme_style,
+        style_alias=style_alias,
         css_urls=css_urls,
         javascript_urls=js_urls,
         global_page=global_page,

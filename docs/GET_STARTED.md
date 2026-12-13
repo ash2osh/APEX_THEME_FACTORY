@@ -8,7 +8,7 @@ set up.
 | Item | How to check it |
 |---|---|
 | Oracle APEX 26.1.x or 26.2.x | Run `select version_no from apex_release;` in SQL Workshop. |
-| Universal Theme 42 with the Iris style | New apps on 26.1 or later already use it. Otherwise see [Is my app ready?](#is-my-app-ready) |
+| Universal Theme 42 with the Iris style, or a custom style built on Iris | New apps on 26.1 or later already use Iris. Otherwise see [Is my app ready?](#is-my-app-ready) |
 | SQLcl, with a saved connection | Run `sql -name <CONNECTION>`. You should reach the SQL prompt. |
 | Python 3.10 or newer | Run `python3 --version`, or `py -3 --version` on Windows. |
 | Your workspace name and app ID | Both are shown in App Builder. |
@@ -37,7 +37,13 @@ appears after a theme refresh, and the installer stops with exit code 3. To prep
    **Verify**, and then click **Refresh Theme**.
 2. Go to **Shared Components > User Interface Attributes**, set **Theme Style** to **Iris**, and click
    **Apply Changes**. A refresh can change the current style, so check this even if you had already picked Iris.
-3. Run the app and check it. A custom style from Theme Roller doesn't carry over, because these themes replace it.
+3. Run the app and check it.
+
+**A custom style built on Iris is accepted too.** If the current style was saved in Theme Roller from Iris (its Theme
+Roller input file is `Iris.less`), the installer keeps it as the current style and installs the themes on top of it.
+In the Theme menu the entry **Iris** then means your own style; rename it with the Text Message `THEME_FACTORY.IRIS`
+(see [Translating the switcher](#translating-the-switcher)). To keep your own style as the look people get until they
+pick a theme, add `--default-theme iris`. A custom style built on another style, such as Vita, is refused.
 
 Then run the preview in Step 2 to confirm that the app is ready.
 
@@ -269,6 +275,7 @@ In Windows PowerShell, the script is `.\scripts\install-all-themes.ps1`.
 | `--themes <list>` | Installs only these themes, comma-separated, built from `sample-themes/`. The last one becomes the default. |
 | `--packages <zip,...>` | Installs these exact ZIP files instead. |
 | `--with-switcher` / `--without-switcher` | Adds the **Theme** menu or leaves it out. The default adds it, and a navigation bar that isn't a static list is refused. |
+| `--default-theme <name>` | The theme people see until they pick one: one of the listed or installed themes, or `iris` for the app's own style (stock Iris or a custom style built on Iris). The default is the last theme listed. `install.sh` takes it too. |
 | `--background-patterns on` / `off` | Sets the default page background for this app. Visitors can override it in their browser. |
 | `--server-preference` / `--no-server-preference` | Turns the optional per-user theme preference on or off. It's off by default, and leaving the option out keeps the current setting. See [Server-side theme preference](#server-side-theme-preference). |
 | `--backup-dir <dir>` | Sets where the backup goes. The default is `theme-factory-backups/`. |

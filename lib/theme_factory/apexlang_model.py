@@ -35,6 +35,7 @@ class TargetExport:
     navigation_list_static: bool = False
     navigation_menu_template: Optional[str] = None
     has_user_interface_block: bool = False
+    style_alias: Optional[str] = None  # set when the current style is a custom style built on Iris
 
 
 @dataclass

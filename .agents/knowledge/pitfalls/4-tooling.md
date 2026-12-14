@@ -203,3 +203,14 @@ Part of the [pitfalls index](../pitfalls.md); entry numbers are stable and cited
 - **Fix:** the contrast snippet (docs/CHROME_DEVTOOLS_MCP.md) composites `document.elementsFromPoint()` at the text's
   centre, from the text's element down; it falls back to the parent walk when the text is off-screen or not
   hit-testable (`pointer-events: none`).
+
+### 4.18 A collapsed side nav hides every side-menu label from the contrast audit
+- **Symptom (2026-12-14, app 102 p500):** the audit reported 0 failures in Citrus Pop, Cobalt Press and Estate
+  Slate while their selected side-menu label was 2.30 / 2.92 / 3.25:1. The nav was collapsed
+  (`js-navCollapsed--hidden`), so the labels had no box, and collapsing also sets `aria-hidden="true"` on the nav
+  container, which the scan skips on purpose.
+- **Fix:** `page_audit.py` opens a collapsed nav in the page only before the scan (`NAV_OPEN_JS`: body
+  `js-navExpanded`, nav `visibility: inherit`, container `aria-hidden="false"`) and puts all of it back after
+  (`NAV_RESTORE_JS`); `record["nav"]` says how many labels were then on screen. It never clicks the toggle, so the
+  visitor's stored nav preference is untouched. Opening only the classes is not enough: the `aria-hidden` must go too.
+

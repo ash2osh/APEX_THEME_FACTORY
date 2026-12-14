@@ -102,6 +102,35 @@ AUDIT_TAB_NAME = "theme-factory-audit"
 AUDIT_FRAME_ID = "tf-audit-frame"
 REDIRECT_SETTLE_S = 2.5
 
+# A collapsed side nav hides every side-menu label from the contrast scan (it found nothing there on app 102 p500
+# while the selected Citrus Pop label was 2.3:1). Open it in this page only, the way theme42.js marks it open
+# (body js-navExpanded, nav visibility inherit, aria-hidden false), without its toggle: the visitor's stored nav preference stays.
+NAV_OPEN_JS = r"""async () => {
+  const body = document.body, nav = document.querySelector('.t-Body-nav');
+  if (!nav || !body.classList.contains('js-navCollapsed')) return { opened: false, collapsed: false };
+  body.dataset.tfNavClass = body.className; nav.dataset.tfNavStyle = nav.getAttribute('style') || '';
+  body.classList.remove('js-navCollapsed', 'js-navCollapsed--hidden', 'js-navCollapsed--icons');
+  body.classList.add('js-navExpanded');
+  nav.style.visibility = 'inherit'; nav.style.overflow = 'inherit';
+  // Collapsing also sets aria-hidden="true" on the nav container, and the scan skips hidden content.
+  const label = document.querySelector('.t-TreeNav .a-TreeView-label');
+  const hidden = label && label.closest('[aria-hidden="true"]');
+  if (hidden) { hidden.setAttribute('data-tf-nav-hidden', ''); hidden.setAttribute('aria-hidden', 'false'); }
+  await new Promise(r => setTimeout(r, 800));
+  const labels = Array.from(document.querySelectorAll('.t-TreeNav .a-TreeView-label'))
+    .filter(e => e.getBoundingClientRect().width > 1).length;
+  return { opened: true, collapsed: true, navWidth: nav.getBoundingClientRect().width, labels };
+}"""
+NAV_RESTORE_JS = r"""() => {
+  const body = document.body, nav = document.querySelector('.t-Body-nav');
+  if (body.dataset.tfNavClass === undefined) return { restored: false };
+  body.className = body.dataset.tfNavClass; delete body.dataset.tfNavClass;
+  for (const e of document.querySelectorAll('[data-tf-nav-hidden]')) { e.setAttribute('aria-hidden', 'true'); e.removeAttribute('data-tf-nav-hidden'); }
+  if (nav) { const style = nav.dataset.tfNavStyle; if (style) nav.setAttribute('style', style); else nav.removeAttribute('style');
+             delete nav.dataset.tfNavStyle; }
+  return { restored: true };
+}"""
+
 
 def _blocks(text: str):
     """The page's top-level components as (kind, static id, text), e.g. ("button", "next", "...")."""
@@ -536,6 +565,19 @@ def measure_contrast(browser, themes: List[str], wrap=_same, redirected_to: str 
     return contrast
 
 
+def contrast_with_nav_open(browser, themes: List[str], wrap, record: Dict, in_dialog: bool, redirected_to: str = "") -> Dict:
+    """measure_contrast with a collapsed side nav opened for the scan, then put back before the layout checks.
+    record["nav"] says whether it was opened and how many side-menu labels were then on screen."""
+    if in_dialog:   # a dialog has no side nav of its own
+        return measure_contrast(browser, themes, wrap, redirected_to=redirected_to, record=record)
+    record["nav"] = browser.evaluate(wrap(NAV_OPEN_JS)) or {}
+    try:
+        return measure_contrast(browser, themes, wrap, redirected_to=redirected_to, record=record)
+    finally:
+        if record["nav"].get("opened"):
+            browser.evaluate(wrap(NAV_RESTORE_JS))
+
+
 def measure_theme_layouts(browser, themes, width, in_frame, wrap=_same, in_dialog=False):
     def run(source):
         source = wrap(source)
@@ -593,8 +635,8 @@ def audit_page(client: BrowserClient, page_id: int, url: str, host: str, themes:
     if require_grid_toolbar:
         record["gridToolbar"] = check_grid_toolbar(client, page_id)
     final = "" if route else (browser.evaluate("() => ({href: location.href})") or {}).get("href", "")
-    record["contrast"] = measure_contrast(browser, themes, wrap, redirected_to=final if path_changed(url, final) else "",
-                                          record=record)
+    record["contrast"] = contrast_with_nav_open(browser, themes, wrap, record, bool(route),
+                                               redirected_to=final if path_changed(url, final) else "")
     record["console"] = browser.console_errors()
     record["failed"] = browser.failed_requests(app_only=True)
     seen_console = set(record["console"])
@@ -676,7 +718,7 @@ def audit_page_attached(client: BrowserClient, page_id: int, url: str, host: str
         record.update(browser.evaluate(wrap(PAGE_INFO_JS)))
         redirected = "" if route else (loaded.get("finalUrl") if loaded.get("redirected")
                                        and path_changed(url, loaded.get("finalUrl", "")) else "")
-        record["contrast"] = measure_contrast(browser, themes, wrap, redirected_to=redirected, record=record)
+        record["contrast"] = contrast_with_nav_open(browser, themes, wrap, record, bool(route), redirected_to=redirected)
         if route:
             record["overflow_dialog"] = browser.evaluate(wrap(OVERFLOW_JS))
         else:

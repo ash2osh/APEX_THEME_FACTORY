@@ -34,6 +34,8 @@
   srcdoc frame (no typed URLs, gets past `X-Frame-Options: DENY`), dialogs open by a click on their link.
 - Contrast samples what is painted under the text (`elementsFromPoint`), so sibling fills count; a page reached
   through a redirect is measured again after 2.5 s.
+- The audit opens a collapsed side nav in the page (never through its toggle) before scoring, so side-menu labels
+  are measured.
 
 ## 1.3.0 (2026-12-05)
 

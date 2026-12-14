@@ -8,7 +8,7 @@ from pathlib import Path
 from tools.browser_check import _contrast_function
 from tools.page_audit import (
     dialog_click_js, dialog_open_js, dialog_routes, dialog_run_js, frame_load_js, frame_run_js, frame_width_js,
-    main, measure_contrast, page_sources, parse_dialogs, path_changed, requested_page, with_session,
+    NAV_OPEN_JS, NAV_RESTORE_JS, contrast_with_nav_open, main, measure_contrast, page_sources, parse_dialogs, path_changed, requested_page, with_session,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -313,6 +313,79 @@ f().then(r => console.log(JSON.stringify(r)));
         out = DialogScriptTests.run_node(self, script)
         self.assertEqual(out["failures"], 1)
         self.assertEqual(out["sample"][0]["bg"], "rgb(6, 66, 65)")   # the sibling row, not the nav behind it
+
+
+class CollapsedNavTests(unittest.TestCase):
+    """A collapsed side nav hides the side-menu labels from the scan: open it in the page, then put it back."""
+
+    def run_nav(self, body_class):
+        script = """
+const classes = new Set(BODY.split(' '));
+const body = { dataset: {}, classList: { contains: c => classes.has(c), remove: (...c) => c.forEach(x => classes.delete(x)),
+               add: c => classes.add(c) } };
+Object.defineProperty(body, 'className', { get: () => [...classes].join(' '),
+  set: v => { classes.clear(); v.split(' ').forEach(c => classes.add(c)); } });
+const attrs = { style: 'visibility: hidden;' };
+const nav = { dataset: {}, style: {}, getAttribute: n => attrs[n] ?? null, setAttribute: (n, v) => { attrs[n] = v; },
+              removeAttribute: n => { delete attrs[n]; }, getBoundingClientRect: () => ({ width: 240 }) };
+const navAttrs = { 'aria-hidden': 'true' };
+const container = { setAttribute: (n, v) => { navAttrs[n] = v; }, removeAttribute: n => { delete navAttrs[n]; } };
+const label = { closest: () => navAttrs['aria-hidden'] === 'true' ? container : null };
+global.document = { body, querySelector: sel => sel.includes('a-TreeView-label') ? label : nav,
+  querySelectorAll: sel => sel === '[data-tf-nav-hidden]' ? ('data-tf-nav-hidden' in navAttrs ? [container] : [])
+                                                         : [{ getBoundingClientRect: () => ({ width: 120 }) }] };
+global.setTimeout = fn => fn();
+const open = OPEN, restore = RESTORE;
+open().then(o => { const during = body.className; const ariaDuring = navAttrs['aria-hidden']; const r = restore();
+  console.log(JSON.stringify({ o, during, after: body.className, style: attrs.style, r, ariaDuring, ariaAfter: navAttrs['aria-hidden'] })); });
+""".replace("BODY", json.dumps(body_class)).replace("OPEN", NAV_OPEN_JS).replace("RESTORE", NAV_RESTORE_JS)
+        return DialogScriptTests.run_node(self, script)
+
+    def test_collapsed_nav_is_opened_then_put_back(self):
+        start = "t-PageBody js-navCollapsed js-navCollapsed--hidden t-PageBody--hideLeft"
+        out = self.run_nav(start)
+        self.assertEqual(out["o"], {"opened": True, "collapsed": True, "navWidth": 240, "labels": 1})
+        self.assertIn("js-navExpanded", out["during"])
+        self.assertNotIn("js-navCollapsed", out["during"])
+        self.assertEqual(out["after"], start)
+        self.assertEqual(out["style"], "visibility: hidden;")
+        self.assertEqual((out["ariaDuring"], out["ariaAfter"]), ("false", "true"))
+
+    def test_open_nav_is_left_alone(self):
+        out = self.run_nav("t-PageBody js-navExpanded")
+        self.assertEqual(out["o"], {"opened": False, "collapsed": False})
+        self.assertEqual(out["r"], {"restored": False})
+
+    class Browser:
+        def __init__(self):
+            self.log = []
+
+        def call(self, name, **arguments):
+            self.log.append("swap")
+
+        def evaluate(self, function, timeout=None):
+            if function == NAV_OPEN_JS:
+                self.log.append("open")
+                return {"opened": True}
+            if function == NAV_RESTORE_JS:
+                self.log.append("restore")
+                return {"restored": True}
+            self.log.append("scan")
+            return {"failures": 1}
+
+    def test_scan_runs_with_the_nav_open_and_restores_it(self):
+        browser, record = self.Browser(), {}
+        contrast_with_nav_open(browser, ["citrus-pop"], lambda source: source, record, in_dialog=False)
+        self.assertEqual(browser.log[0], "open")
+        self.assertEqual(browser.log[-1], "restore")
+        self.assertIn("scan", browser.log)
+        self.assertEqual(record["nav"], {"opened": True})
+
+    def test_dialog_has_no_nav_to_open(self):
+        browser, record = self.Browser(), {}
+        contrast_with_nav_open(browser, ["citrus-pop"], lambda source: source, record, in_dialog=True)
+        self.assertNotIn("open", browser.log)
+        self.assertNotIn("nav", record)
 
 
 if __name__ == "__main__":

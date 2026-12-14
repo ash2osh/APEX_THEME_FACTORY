@@ -18,9 +18,6 @@
 
 ## Open
 
-- `page_audit.py` never opens a collapsed side nav, so it never scores the side-menu labels (live, app 102 page 500:
-  the nav was collapsed; with it opened by hand the old Citrus Pop label measured 2.3:1, the new one passes). Decide
-  whether the audit should open it (DOM-only, without touching the stored nav preference).
 - Run `page_audit.py --attach` once against the consumer app on its real server (CSP, session, real dialogs).
 - Import this branch's CSS into app 102 (`scripts/apex-import.sh`, the user's call); the live app still serves
   the old Citrus Pop/Cobalt Press/Estate Slate side-menu colours.
@@ -31,3 +28,5 @@
   numeric URL), so nothing is measured twice.
 - `--attach`, same pages: 0 console errors after the `<base href>` fix, dialog 1912 opened from 1910 by a click
   on its button, the 375 px frame width applied, and the tab was left on its URL with no frame or dialog.
+- The audit now opens a collapsed side nav for the scan (pitfalls §4.18). Page 500 on the app's current CSS:
+  selected label 2.30 / 2.92 / 3.25:1 in Citrus Pop / Cobalt Press / Estate Slate; with this branch's CSS, 0.

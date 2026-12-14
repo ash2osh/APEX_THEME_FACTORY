@@ -78,6 +78,7 @@ work; read a layer file when one of its headings touches the task.
 - **§4.15** Firefox can open without Marionette listening: check that port 2828 is listening, not that the window opened
 - **§4.16** Consumer app on another server: don't type its URLs (ends the session); `page_audit.py --attach` fetches into a srcdoc frame and opens dialogs by a click
 - **§4.17** A parent-chain background walk misses a sibling fill: the contrast snippet samples `elementsFromPoint`
+- **§4.18** A collapsed side nav (and its `aria-hidden`) hides the side-menu labels: `page_audit.py` opens it in the page for the scan
 
 ## 5. Workflow — [pitfalls/5-workflow.md](pitfalls/5-workflow.md)
 - **§5.1** Another agent may be editing the same tree

@@ -37,6 +37,10 @@ html.app-theme-carbon-volt {
 
     --app-text-emphasized:  var(--cv-base3);
     --app-text-primary:     var(--cv-base2);
+    /* side bar, as css/apex/shell.css paints it (read by the app-facing --tf-sidebar-* API) */
+    --app-text-chrome:          var(--app-text-secondary);
+    --app-text-chrome-muted:    var(--app-text-secondary);
+    --app-text-chrome-selected: var(--app-text-emphasized);
     --app-text-secondary:   var(--cv-base1);
     --app-text-on-accent:   var(--cv-base03);
 

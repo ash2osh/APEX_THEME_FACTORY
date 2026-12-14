@@ -10,6 +10,19 @@ them, through that page's own opener, and every check runs inside the dialog fra
 another dialog (a wizard step) is opened along that chain. The record keeps `openedFrom` and `route`. The audit tab is
 found again by its window name before each page, because tab indexes shift when a tab in front of it closes.
 
+--attach audits an app on another server in a tab where you are already signed in, without ever typing a URL into
+that tab (typing f?p or friendly URLs can end the APEX session). Each page is fetched with the tab's own session and
+shown in a full-tab iframe via srcdoc with an injected <base href>, which also gets past X-Frame-Options DENY; widths
+are the iframe's width. Dialogs are opened by a real click on the parent page's link, since the dialog URL needs the
+dialogCs checksum that only the link adds; APEX opens them in the top window, where the checks then run. Without a
+local export give the pages with --pages and dialogs as --dialogs DIALOG:PARENT,... The tab is left as it was.
+
+    python3 tools/page_audit.py --attach --label prod-like --base https://apex.example.com/ords/r/ws/app \
+        --pages 1,10,20 --dialogs 21:20 --themes linen,citrus-pop --out scratch/consumer.jsonl
+
+A page whose URL changed on load (a redirect) is measured again after REDIRECT_SETTLE_S: it measured differently
+2.5 s after load. The later numbers are kept; `redirect` records where it went and the first failure counts.
+
 --inject-css loads the current theme stylesheets from this repository into each page. Use it on an app whose
 own copy of the theme CSS is older than this checkout (the 26.2 copy of app 102 is one).
 
@@ -86,6 +99,37 @@ BLOCK_START_RE = re.compile(r"^    (\w+)(?: (\S+))? \($")
 BUTTON_NAME_RE = re.compile(r"^\s*buttonName:\s*(\S+)", re.MULTILINE)
 WHEN_BUTTON_RE = re.compile(r"^\s*whenButtonPressed:\s*@(\S+)", re.MULTILINE)
 AUDIT_TAB_NAME = "theme-factory-audit"
+AUDIT_FRAME_ID = "tf-audit-frame"
+REDIRECT_SETTLE_S = 2.5
+
+# A collapsed side nav hides every side-menu label from the contrast scan (it found nothing there on app 102 p500
+# while the selected Citrus Pop label was 2.3:1). Open it in this page only, the way theme42.js marks it open
+# (body js-navExpanded, nav visibility inherit, aria-hidden false), without its toggle: the visitor's stored nav preference stays.
+NAV_OPEN_JS = r"""async () => {
+  const body = document.body, nav = document.querySelector('.t-Body-nav');
+  if (!nav || !body.classList.contains('js-navCollapsed')) return { opened: false, collapsed: false };
+  body.dataset.tfNavClass = body.className; nav.dataset.tfNavStyle = nav.getAttribute('style') || '';
+  body.classList.remove('js-navCollapsed', 'js-navCollapsed--hidden', 'js-navCollapsed--icons');
+  body.classList.add('js-navExpanded');
+  nav.style.visibility = 'inherit'; nav.style.overflow = 'inherit';
+  // Collapsing also sets aria-hidden="true" on the nav container, and the scan skips hidden content.
+  const label = document.querySelector('.t-TreeNav .a-TreeView-label');
+  const hidden = label && label.closest('[aria-hidden="true"]');
+  if (hidden) { hidden.setAttribute('data-tf-nav-hidden', ''); hidden.setAttribute('aria-hidden', 'false'); }
+  await new Promise(r => setTimeout(r, 800));
+  const labels = Array.from(document.querySelectorAll('.t-TreeNav .a-TreeView-label'))
+    .filter(e => e.getBoundingClientRect().width > 1).length;
+  return { opened: true, collapsed: true, navWidth: nav.getBoundingClientRect().width, labels };
+}"""
+NAV_RESTORE_JS = r"""() => {
+  const body = document.body, nav = document.querySelector('.t-Body-nav');
+  if (body.dataset.tfNavClass === undefined) return { restored: false };
+  body.className = body.dataset.tfNavClass; delete body.dataset.tfNavClass;
+  for (const e of document.querySelectorAll('[data-tf-nav-hidden]')) { e.setAttribute('aria-hidden', 'true'); e.removeAttribute('data-tf-nav-hidden'); }
+  if (nav) { const style = nav.dataset.tfNavStyle; if (style) nav.setAttribute('style', style); else nav.removeAttribute('style');
+             delete nav.dataset.tfNavStyle; }
+  return { restored: true };
+}"""
 
 
 def _blocks(text: str):
@@ -232,6 +276,173 @@ def _same(source: str) -> str:
     return source
 
 
+def path_changed(requested: str, final: str) -> bool:
+    """A redirect: the page ended on another path (a session or request query alone is not one)."""
+    return bool(final) and urlsplit(requested).path.rstrip("/") != urlsplit(final).path.rstrip("/")
+
+
+def parse_dialogs(spec: str):
+    """--dialogs "21=edit-order:20,22:21" -> ({21: [20, 21], 22: [20, 21, 22]}, {21: "edit-order"}).
+
+    Each dialog's chain from its normal page, and the page aliases given (a friendly-URL link names the alias,
+    not the page number)."""
+    parents: Dict[int, int] = {}
+    aliases: Dict[int, str] = {}
+    for item in filter(None, (part.strip() for part in spec.split(","))):
+        dialog, _, parent = item.partition(":")
+        dialog, _, alias = dialog.partition("=")
+        if not dialog.isdigit() or not parent.isdigit():
+            raise ValueError(f"--dialogs takes DIALOG[=alias]:PARENT page numbers, got {item!r}")
+        parents[int(dialog)] = int(parent)
+        if alias:
+            aliases[int(dialog)] = alias.lower()
+    routes: Dict[int, List[int]] = {}
+    for dialog in parents:
+        chain, seen = [dialog], {dialog}
+        while chain[0] in parents:
+            parent = parents[chain[0]]
+            if parent in seen:
+                raise ValueError(f"--dialogs has a loop through page {parent}")
+            seen.add(parent)
+            chain.insert(0, parent)
+        routes[dialog] = chain
+    return routes, aliases
+
+
+FRAME_JS = (f"const tfAuditFrame = () => document.getElementById({json.dumps(AUDIT_FRAME_ID)});")
+
+
+FRAME_LOAD_TEMPLATE = r"""async () => {
+  __FRAME_JS__
+  const res = await fetch(__URL__, { credentials: 'same-origin', redirect: 'follow' });
+  let html = await res.text();
+  // APEX pages carry <base href="/ords/">, relative to the page: make it absolute (srcdoc has no URL of its own).
+  // A page without one gets the fetched URL as its base.
+  const baseRe = /(<base\b[^>]*\bhref\s*=\s*["'])([^"']*)(["'])/i;
+  if (baseRe.test(html)) html = html.replace(baseRe, (m, a, h, b) => a + new URL(h, res.url).href + b);
+  else {
+    const base = '<base href="' + res.url.replace(/"/g, '&quot;') + '">';
+    html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, m => m + base) : base + html;
+  }
+  let f = tfAuditFrame();
+  if (!f) {
+    f = document.createElement('iframe'); f.id = __FRAME_ID__;
+    f.setAttribute('style', 'position:fixed;top:0;left:0;width:100vw;height:100vh;border:0;z-index:2147483646;background:#fff');
+    document.body.appendChild(f);
+  }
+  f.style.width = '100vw';
+  await new Promise(r => { f.onload = r; f.srcdoc = html; });
+  const until = Date.now() + __WAIT__;
+  let w = f.contentWindow;
+  while (Date.now() < until && !(w.apex && w.apex.env && w.document.readyState === 'complete')) {
+    await new Promise(r => setTimeout(r, 250)); w = f.contentWindow;
+  }
+  await new Promise(r => setTimeout(r, 1500));
+  return { status: res.status, finalUrl: res.url, redirected: res.redirected,
+           page: w.apex && w.apex.env ? w.apex.env.APP_PAGE_ID : null };
+}"""
+
+
+def frame_load_js(url: str, wait_ms: int = 8000) -> str:
+    """Fetch `url` with the tab's own session and show it in the full-tab audit iframe (srcdoc).
+
+    srcdoc is same-origin with the tab, so the page's scripts and cookies work, and X-Frame-Options does not apply.
+    The page's own <base href> (APEX: "/ords/") is made absolute; a page without one gets the fetched URL.
+    """
+    return (FRAME_LOAD_TEMPLATE.replace("__FRAME_JS__", FRAME_JS).replace("__URL__", json.dumps(url))
+            .replace("__FRAME_ID__", json.dumps(AUDIT_FRAME_ID)).replace("__WAIT__", str(int(wait_ms))))
+
+
+def frame_run_js(source: str) -> str:
+    """Run a page check (an arrow-function source) inside the audit iframe, in the frame's own realm."""
+    return f"""async () => {{
+  {FRAME_JS}
+  const frame = tfAuditFrame();
+  if (!frame) return {{ error: 'no audit frame' }};
+  const check = frame.contentWindow.eval('(' + {json.dumps(source)} + ')');
+  return await check();
+}}"""
+
+
+def frame_width_js(width: Optional[int], settle_ms: int = 800) -> str:
+    """Set the audit iframe to `width` px (None = the full tab), so the page's media queries see that width."""
+    value = "100vw" if width is None else f"{int(width)}px"
+    return (f"async () => {{ {FRAME_JS} const f = tfAuditFrame(); if (!f) return {{ error: 'no audit frame' }};"
+            f" f.style.width = {json.dumps(value)}; await new Promise(r => setTimeout(r, {settle_ms}));"
+            " return { width: f.contentWindow.innerWidth }; }")
+
+
+def frame_close_js() -> str:
+    return f"() => {{ {FRAME_JS} const f = tfAuditFrame(); if (f) f.remove(); return true; }}"
+
+
+def dialog_link_pattern(number: int) -> str:
+    """A JS RegExp source that finds page `number` in a decoded link: pageId=N, p_page_id=N, clear=N (friendly
+    URLs) clear=RP,N, or f?p=APP:N (legacy URLs), with no digit after N."""
+    return (rf"(?:[?&](?:pageId|p_page_id)=|[?&]clear=(?:[\w$]*,)*|f\?p=[^:&'\"]+:){int(number)}(?!\d)")
+
+
+DIALOG_CLICK_TEMPLATE = r"""async () => {
+  __DIALOG_FRAME_JS__ __FRAME_JS__
+  const open = tfDialogFrame(), frame = tfAuditFrame();
+  const ctx = open ? open.contentWindow : (frame ? frame.contentWindow : window); const doc = ctx.document;
+  const decode = v => { v = v.split('\\u002F').join('/').split('\\u0026').join('&').replace(/&amp;/g, '&');
+    try { return decodeURIComponent(decodeURIComponent(v)); } catch (e) { return v; } };
+  const byId = new RegExp(__BY_ID__);
+  const byAlias = new RegExp('/' + __ALIAS_RE__ + '([?#\x27"]|$)', 'i');
+  const hits = text => byId.test(text) || (__HAS_ALIAS__ && byAlias.test(text));
+  let target = Array.from(doc.querySelectorAll('a[href], button, [onclick], [data-link]')).find(e =>
+    hits(decode([e.getAttribute('href'), e.getAttribute('onclick'), e.getAttribute('data-link')].filter(Boolean).join(' '))));
+  let opener = null;
+  if (!target) {
+    // A button or dynamic action opens it from a script: apex.navigation.redirect('#action$a-dialog-open?...').
+    // That call carries the dialog checksum; its trgEl names the element the visitor clicks.
+    for (const s of doc.scripts) {
+      for (const m of s.textContent.matchAll(/apex\.navigation\.redirect\(\s*'((?:[^'\\]|\\.)*)'/g)) {
+        let raw; try { raw = JSON.parse('"' + m[1].replace(/"/g, '\\"') + '"'); } catch (e) { continue; }
+        if (!hits(decode(raw))) continue;
+        const trg = /[?&]trgEl=#?([^&]+)/.exec(decode(raw));
+        target = trg ? doc.getElementById(trg[1]) : null;
+        opener = raw;
+        break;
+      }
+      if (opener) break;
+    }
+  }
+  if (!target && !opener) return { error: 'no link to dialog page __NUMBER__ on page ' + (ctx.apex && ctx.apex.env ? ctx.apex.env.APP_PAGE_ID : '?') };
+  if (target) target.click(); else ctx.apex.navigation.redirect(opener);
+  const until = Date.now() + __WAIT__;
+  while (Date.now() < until) {
+    await new Promise(r => setTimeout(r, 250));
+    try {
+      const w = tfDialogFrame() && tfDialogFrame().contentWindow;
+      if (w && w.apex && w.apex.env && String(w.apex.env.APP_PAGE_ID) === '__NUMBER__' && w.document.readyState === 'complete') {
+        await new Promise(r => setTimeout(r, 1500));
+        return { opened: __NUMBER__, from: ctx.apex && ctx.apex.env ? ctx.apex.env.APP_PAGE_ID : null, by: target ? 'click' : 'opener' };
+      }
+    } catch (e) {}
+  }
+  return { error: 'dialog page __NUMBER__ did not open after the click' };
+}"""
+
+
+def dialog_click_js(number: int, alias: str, wait_ms: int = 8000) -> str:
+    """Open dialog page `number` by a real click on what opens it.
+
+    The link lives in the open dialog, else the audit iframe, else the tab: an element whose href/onclick names the
+    page, or the trgEl of a script's apex.navigation.redirect('#action$a-dialog-open...') (a button). Both carry the
+    dialogCs checksum only APEX adds. APEX opens the dialog in the top window (the tab), so that is where the wait looks.
+    """
+    return (DIALOG_CLICK_TEMPLATE.replace("__DIALOG_FRAME_JS__", DIALOG_FRAME_JS).replace("__FRAME_JS__", FRAME_JS)
+            .replace("__BY_ID__", json.dumps(dialog_link_pattern(number)))
+            .replace("__ALIAS_RE__", json.dumps(re.escape(alias))).replace("__HAS_ALIAS__", json.dumps(bool(alias)))
+            .replace("__NUMBER__", str(int(number))).replace("__WAIT__", str(int(wait_ms))))
+
+
+DIALOG_CLOSE_JS = ("() => { for (const b of Array.from(document.querySelectorAll('.ui-dialog .ui-dialog-titlebar-close')).reverse())"
+                   " { try { b.click(); } catch (e) {} } return true; }")
+
+
 def mark_audit_tab(client: BrowserClient, page_id: int) -> None:
     client.call_tool("evaluate_script", {"pageId": page_id,
                                          "function": f"() => {{ window.name = {json.dumps(AUDIT_TAB_NAME)}; return true; }}"})
@@ -330,6 +541,43 @@ def chart_contrast(client: BrowserClient, page_id: int, url: str, themes: List[s
     return result
 
 
+def measure_contrast(browser, themes: List[str], wrap=_same, redirected_to: str = "", record: Optional[Dict] = None,
+                     settle_s: float = REDIRECT_SETTLE_S) -> Dict:
+    """Contrast per theme. After a redirect the page is measured again once it has settled: the later numbers are
+    kept, and record["redirect"] keeps where it went and the first failure counts."""
+    def once() -> Dict:
+        result = {}
+        try:
+            for theme in themes:
+                browser.call("evaluate_script", function=wrap(theme_swap_js(theme)))
+                result[theme] = browser.evaluate(wrap(_contrast_function()), timeout=30000)
+        finally:
+            browser.call("evaluate_script", function=wrap(theme_restore_js()))
+        return result
+
+    contrast = once()
+    if redirected_to:
+        first = {theme: (value or {}).get("failures") for theme, value in contrast.items()}
+        time.sleep(settle_s)
+        contrast = once()
+        if record is not None:
+            record["redirect"] = {"to": redirected_to, "firstFailures": first, "settleSeconds": settle_s}
+    return contrast
+
+
+def contrast_with_nav_open(browser, themes: List[str], wrap, record: Dict, in_dialog: bool, redirected_to: str = "") -> Dict:
+    """measure_contrast with a collapsed side nav opened for the scan, then put back before the layout checks.
+    record["nav"] says whether it was opened and how many side-menu labels were then on screen."""
+    if in_dialog:   # a dialog has no side nav of its own
+        return measure_contrast(browser, themes, wrap, redirected_to=redirected_to, record=record)
+    record["nav"] = browser.evaluate(wrap(NAV_OPEN_JS)) or {}
+    try:
+        return measure_contrast(browser, themes, wrap, redirected_to=redirected_to, record=record)
+    finally:
+        if record["nav"].get("opened"):
+            browser.evaluate(wrap(NAV_RESTORE_JS))
+
+
 def measure_theme_layouts(browser, themes, width, in_frame, wrap=_same, in_dialog=False):
     def run(source):
         source = wrap(source)
@@ -386,11 +634,9 @@ def audit_page(client: BrowserClient, page_id: int, url: str, host: str, themes:
     record.update(_json_result(client.call_tool("evaluate_script", {"pageId": page_id, "function": wrap(PAGE_INFO_JS)})))
     if require_grid_toolbar:
         record["gridToolbar"] = check_grid_toolbar(client, page_id)
-    record["contrast"] = {}
-    for theme in themes:
-        client.call_tool("evaluate_script", {"pageId": page_id, "function": wrap(theme_swap_js(theme))})
-        record["contrast"][theme] = browser.evaluate(wrap(_contrast_function()), timeout=30000)
-    client.call_tool("evaluate_script", {"pageId": page_id, "function": wrap(theme_restore_js())})
+    final = "" if route else (browser.evaluate("() => ({href: location.href})") or {}).get("href", "")
+    record["contrast"] = contrast_with_nav_open(browser, themes, wrap, record, bool(route),
+                                               redirected_to=final if path_changed(url, final) else "")
     record["console"] = browser.console_errors()
     record["failed"] = browser.failed_requests(app_only=True)
     seen_console = set(record["console"])
@@ -435,6 +681,96 @@ def audit_page(client: BrowserClient, page_id: int, url: str, host: str, themes:
     if record.get("svgText") and chart_reload_themes and not route:   # a reload would close the dialog
         record["chartContrast"] = chart_contrast(client, page_id, url, chart_reload_themes)
     return record
+
+
+def audit_page_attached(client: BrowserClient, page_id: int, url: str, host: str, themes: List[str],
+                        css_urls: List[str], widths: List[int], route: Optional[List[Dict]] = None) -> Dict:
+    """Audit one page inside the signed-in tab (--attach): fetched into the audit iframe, never navigated to.
+
+    With `route`, `url` is the normal page and each dialog in `route` is opened by a click on its link; the checks
+    then run in the last dialog, at its own width.
+    """
+    browser = LiveBrowserMatrix(client, page_id)
+    browser.host = host
+    browser.row_started_ms = time.time() * 1000
+    loaded = browser.evaluate(frame_load_js(url), timeout=30000)
+    if not isinstance(loaded, dict) or loaded.get("error") or not loaded.get("page"):
+        raise RuntimeError(f"Loading {url} into the audit frame: {loaded}")
+    landed = int(loaded["page"])
+    requested = requested_page(url)
+    if requested is not None and landed != requested:
+        # A redirect to login, home or an error page: those numbers must not be recorded as this page's.
+        raise RuntimeError(f"{url} landed on page {landed}, not {requested} (redirected to {loaded.get('finalUrl')})")
+    number = route[-1]["page"] if route else landed
+    record: Dict = {"page": number, "url": url, "status": loaded.get("status"), "attached": True}
+    wrap = frame_run_js
+    try:
+        if route:
+            record["openedFrom"] = int(loaded["page"])
+            record["route"] = [step["page"] for step in route]
+            for step in route:
+                opened = browser.evaluate(dialog_click_js(step["page"], step["alias"]), timeout=30000)
+                if not isinstance(opened, dict) or opened.get("error"):
+                    raise RuntimeError(f"Opening dialog page {step['page']}: {opened}")
+            wrap = dialog_run_js
+        if css_urls:
+            browser.evaluate(wrap(inject_css_js(css_urls)), timeout=30000)
+        record.update(browser.evaluate(wrap(PAGE_INFO_JS)))
+        redirected = "" if route else (loaded.get("finalUrl") if loaded.get("redirected")
+                                       and path_changed(url, loaded.get("finalUrl", "")) else "")
+        record["contrast"] = contrast_with_nav_open(browser, themes, wrap, record, bool(route), redirected_to=redirected)
+        if route:
+            record["overflow_dialog"] = browser.evaluate(wrap(OVERFLOW_JS))
+        else:
+            for width in widths:
+                applied = browser.evaluate(frame_width_js(width))
+                layouts = {}
+                try:
+                    for theme in themes:
+                        browser.call("evaluate_script", function=wrap(theme_swap_js(theme)))
+                        layouts[theme] = browser.evaluate(wrap(OVERFLOW_JS))
+                finally:
+                    browser.call("evaluate_script", function=wrap(theme_restore_js()))
+                record[f"overflow_{width}"] = {"width": (applied or {}).get("width"), "byTheme": layouts}
+            browser.evaluate(frame_width_js(None))
+    finally:
+        if route:
+            browser.call("evaluate_script", function=DIALOG_CLOSE_JS)
+    record["console"] = browser.console_errors()
+    record["failed"] = browser.failed_requests(app_only=True)
+    return record
+
+
+def find_signed_in_tab(client: BrowserClient, origin: str, wanted: Optional[int] = None) -> int:
+    """The tab to attach to: `wanted`, or the first tab on the app's origin that has a running APEX session."""
+    tabs = []
+    for line in _text(client.call_tool("list_pages", {})).splitlines():
+        match = re.match(r"^(\d+): .*?(https?://[^\s)]+)", line.strip())
+        if match and "{0.scheme}://{0.netloc}".format(urlsplit(match.group(2))) == origin:
+            tabs.append(int(match.group(1)))
+    for index in ([wanted] if wanted is not None else tabs):
+        try:
+            env = _json_result(client.call_tool("evaluate_script", {"pageId": index, "function": SESSION_JS}))
+        except Exception:
+            continue
+        if env.get("session"):
+            return index
+    raise RuntimeError(f"No signed-in tab on {origin}: sign in to the app in the browser first"
+                       + (f" (tab {wanted} has no APEX session)" if wanted is not None else ""))
+
+
+SESSION_JS = ("() => ({ session: (typeof apex !== 'undefined' && apex.env) ? apex.env.APP_SESSION : null,"
+              " app: (typeof apex !== 'undefined' && apex.env) ? apex.env.APP_ID : null })")
+
+
+def requested_page(url: str) -> Optional[int]:
+    """The page number in a .../<number>[?...] URL; None for an alias URL, whose number is not known here."""
+    last = urlsplit(url).path.rstrip("/").rsplit("/", 1)[-1]
+    return int(last) if last.isdigit() else None
+
+
+def with_session(url: str, session: str) -> str:
+    return f"{url}{'&' if '?' in url else '?'}session={session}" if session else url
 
 
 def save_screenshot(client: BrowserClient, page_id: int, path: Path, full_page: bool = True) -> str:
@@ -482,7 +818,16 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--screenshots", default="", help="directory for a full-page PNG per page and width")
     parser.add_argument("--chart-reload", action="store_true",
                         help="on pages that draw SVG charts, also check each theme after a reload (JET paints once)")
+    parser.add_argument("--attach", action="store_true",
+                        help="audit in the tab where you are signed in (another server); the tab is never navigated")
+    parser.add_argument("--tab", type=int, default=None, help="with --attach: the tab index (default: first signed-in tab)")
+    parser.add_argument("--dialogs", default="",
+                        help="dialog pages as DIALOG[=alias]:PARENT,... (default: read from the --app-dir export)")
     args = parser.parse_args(argv)
+    if args.attach and (args.chart_reload or args.screenshots):
+        parser.error("--attach cannot use --chart-reload (it stores a theme choice and reloads) or --screenshots")
+    if args.attach:
+        return main_attached(args)
 
     themes = [t for t in args.themes.split(",") if t]
     pages = [int(p) for p in args.pages.split(",") if p] or page_ids(Path(args.app_dir) / "pages")
@@ -577,6 +922,82 @@ def main(argv: Optional[List[str]] = None) -> int:
         if page_id is not None and client is not None:
             try:
                 client.call_tool("close_page", {"pageId": page_id})
+            except Exception:
+                pass
+        if server is not None:
+            server.terminate()
+            try:
+                server.wait(timeout=5)
+            except Exception:
+                server.kill()
+    return int(audit_failed)
+
+
+def main_attached(args) -> int:
+    """--attach: every page through the signed-in tab's own session, in an iframe that is removed at the end."""
+    themes = [t for t in args.themes.split(",") if t]
+    pages_dir = Path(args.app_dir) / "pages"
+    sources = page_sources(pages_dir) if pages_dir.is_dir() else {}
+    if args.dialogs:   # given by hand: the export (if any) is not this app's, so take no dialog flags from it
+        routes, aliases = parse_dialogs(args.dialogs)
+        sources = {}
+    else:
+        routes, aliases = dialog_routes(sources), {}
+    pages = [int(p) for p in args.pages.split(",") if p] or (page_ids(pages_dir) if pages_dir.is_dir() else [])
+    if not pages:
+        print("No pages to audit: give --pages (and --dialogs) for an app without a local export.", flush=True)
+        return 1
+    widths = [int(w) for w in args.widths.split(",") if w]
+    host = urlsplit(args.base).netloc
+    origin = "{0.scheme}://{0.netloc}".format(urlsplit(args.base))
+    css_urls = [f"http://127.0.0.1:{args.css_port}/{t}/theme.css" for t in themes if t != BARE] if args.inject_css else []
+    client = BrowserClient()
+    server = None
+    page_id = None
+    audit_failed = False
+    Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+    try:
+        page_id = find_signed_in_tab(client, origin, args.tab)
+        session = (_json_result(client.call_tool("evaluate_script", {"pageId": page_id, "function": SESSION_JS})) or {}).get("session")
+        server = start_css_server(args.css_port) if args.inject_css else None
+        with open(args.out, "w", encoding="utf-8") as out:
+            for number in pages:
+                url = f"{args.base}/{number}"
+                chain = routes.get(number)
+                route = None
+                if chain:
+                    route = [{"page": n, "alias": aliases.get(n) or sources.get(n, {}).get("alias", "")} for n in chain[1:]]
+                    page_url = f"{args.base}/{chain[0]}"
+                elif sources.get(number, {}).get("dialog"):
+                    record = {"page": number, "url": url, "version": args.label,
+                              "skipped": "dialog page with no normal page linking to it"}
+                    out.write(json.dumps(record, ensure_ascii=False) + "\n")
+                    print(f"{args.label} page {number}: SKIPPED {record['skipped']}", flush=True)
+                    continue
+                else:
+                    page_url = url
+                try:
+                    record = audit_page_attached(client, page_id, with_session(page_url, session), host, themes,
+                                                 css_urls, widths, route=route)
+                    record["url"] = url
+                except Exception as exc:  # one broken page must not stop the audit
+                    record = {"page": number, "url": url, "error": str(exc)[:300]}
+                record["version"] = args.label
+                out.write(json.dumps(record, ensure_ascii=False) + "\n")
+                out.flush()
+                if "error" in record:
+                    audit_failed = True
+                    print(f"{args.label} page {number}: ERROR {record['error'][:120]}", flush=True)
+                    continue
+                via = f" (opened from {record['openedFrom']})" if record.get("openedFrom") else ""
+                again = " remeasured after redirect" if record.get("redirect") else ""
+                print(f"{args.label} page {number}{via}: contrast={ {t: v.get('failures') for t, v in record['contrast'].items()} }"
+                      f"{again} console={len(record['console'])} failed={len(record['failed'])}", flush=True)
+    finally:
+        if page_id is not None:
+            try:
+                client.call_tool("evaluate_script", {"pageId": page_id, "function": DIALOG_CLOSE_JS})
+                client.call_tool("evaluate_script", {"pageId": page_id, "function": frame_close_js()})
             except Exception:
                 pass
         if server is not None:

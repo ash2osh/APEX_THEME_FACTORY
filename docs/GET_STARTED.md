@@ -206,6 +206,8 @@ An identical package can be reinstalled to change installer options. When you ed
 2. The browser console (F12) should show no errors.
 3. If you added the switcher, open the **Theme** menu. The active theme should be checked. Open **Background pattern**, choose **Off**, then navigate to another page to check the preference persists. Choose **App default** to restore the installer setting.
 4. For a fixed-theme app, use `ApexThemePatterns.setEnabled(false)` to hide patterns, `true` to show them, and `null` to follow the install default.
+5. If your app has CSS of its own, check it follows the themes: `python3 tools/consumer_css_lint.py app.css`
+   ([CONSUMER_CSS.md](CONSUMER_CSS.md)).
 
 If the page looks unchanged, open the browser's developer tools and look at the `<html>` element. It should have a
 class named `app-theme-<name>`.

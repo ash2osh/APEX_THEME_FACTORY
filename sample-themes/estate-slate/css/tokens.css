@@ -49,6 +49,7 @@ html.app-theme-estate-slate {
     --app-text-on-accent:    #ffffff;
     --app-text-chrome:       var(--est-slate-50);
     --app-text-chrome-muted: var(--est-slate-400);
+    --app-text-chrome-selected: #F5A35C; /* selected/current side-menu label on the accent shade over the side bar: 8.0:1 */
     --app-border-chrome:     var(--est-slate-800);
 
     /* Colours */

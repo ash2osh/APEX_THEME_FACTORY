@@ -30,6 +30,7 @@ work; read a layer file when one of its headings touches the task.
 - **§1.12** A layout rule must match the layout UT actually uses on that element
 - **§1.13** A `:root` alias of a palette atom freezes too: restate `--a-form-error-text-color` and the body-info band on the theme scope
 - **§1.14** Badge text reads its own atom: circular labels, outline badges and the subtle info badge need theme-scope text atoms
+- **§1.15** Consumer CSS on the outer `li.a-CardView-item` or the badge pill doubles the themes' card outline: style one level, through `--a-cv-*`
 
 ## 2. APEX JavaScript and widgets — [pitfalls/2-apex-javascript-widgets.md](pitfalls/2-apex-javascript-widgets.md)
 - **§2.1** Navigation-bar menus are built by theme42 on `apexreadyend`; `theme42ready` fires on **window**
@@ -75,6 +76,9 @@ work; read a layer file when one of its headings touches the task.
 - **§4.13** Pages can look broken when they are not: hidden labels, transparent text, direct dialog access
 - **§4.14** Firefox cannot shrink its window below about 500 px, so a 375 px resize measures 500 px: measure phone widths in a same-origin frame
 - **§4.15** Firefox can open without Marionette listening: check that port 2828 is listening, not that the window opened
+- **§4.16** Consumer app on another server: don't type its URLs (ends the session); `page_audit.py --attach` fetches into a srcdoc frame and opens dialogs by a click
+- **§4.17** A parent-chain background walk misses a sibling fill: the contrast snippet samples `elementsFromPoint`
+- **§4.18** A collapsed side nav (and its `aria-hidden`) hides the side-menu labels: `page_audit.py` opens it in the page for the scan
 
 ## 5. Workflow — [pitfalls/5-workflow.md](pitfalls/5-workflow.md)
 - **§5.1** Another agent may be editing the same tree

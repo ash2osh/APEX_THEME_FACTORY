@@ -2,6 +2,10 @@
    Scoped to html.app-theme-linen so several themes can be loaded at once and switched live. */
 html.app-theme-linen {
     --app-surface-chrome:  var(--ut-component-background-color);  /* white header + side nav */
+    /* side bar, as css/apex/shell.css paints it (read by the app-facing --tf-sidebar-* API) */
+    --app-text-chrome:          var(--ut-component-text-subtitle-color);
+    --app-text-chrome-muted:    var(--ut-component-text-subtitle-color);
+    --app-text-chrome-selected: var(--app-color-primary);
     /* Iris' #227E9E badge text is 4.0:1 on the pale badge (p3002): darken the primary-alt text to 4.9:1. */
     --ut-palette-primary-alt-text: #1d6f8f;
     /* Subtle info badges (p3002, 26.2): Iris' #227E9E text is 4.0:1 on the pale badge; #1d6f8f is 4.9:1. */

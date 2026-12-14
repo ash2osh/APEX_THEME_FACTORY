@@ -172,3 +172,45 @@ Part of the [pitfalls index](../pitfalls.md); entry numbers are stable and cited
 - **Fix:** start Firefox in whatever way ends with Marionette listening on 2828; how is the user's choice. That
   day a different Firefox build started with the same flags worked. Before blaming the daemon, check with
   `ss -ltnp | grep 2828`. Stuck processes go away when the session ends, or with `sudo kill`.
+
+### 4.16 Auditing a consumer app on another server: never type its URLs, and open dialogs by a click
+- **Symptom (2026-12-14, consumer app audit):** typing `f?p` or friendly URLs into the signed-in tab ended the APEX
+  session; normal pages sent `X-Frame-Options: DENY`, so the phone frame could not load them; a dialog URL built by
+  hand was refused (it needs the `dialogCs` checksum only the link adds), and the dialog opened in the top window,
+  not in the frame that held its parent page.
+- **Fix:** `tools/page_audit.py --attach` keeps the tab where it is: it fetches each page with the tab's own session
+  (`?session=` from `apex.env.APP_SESSION`) and shows it in a full-tab iframe through `srcdoc` with an injected
+  `<base href>` (same-origin, so XFO does not apply); widths are the iframe's width. Dialogs open by `click()` on the
+  parent's link, and the checks then run in the top window's dialog frame.
+- **Also:** a page reached through a redirect measured differently 2.5 s after load: the audit measures it again
+  (`REDIRECT_SETTLE_S`) and keeps the later numbers, with the first counts in `redirect.firstFailures`. In
+  `--attach` mode a page that lands on another page number (login, home, error) is an error, not a record.
+- **Dialog links without an alias** (`--dialogs 21:20`): the link is found by `pageId=21`, `p_page_id=21`,
+  `clear=21` / `clear=RP,21` (friendly URLs) or `f?p=APP:21` after decoding `\u002F`, `\u0026` and `&amp;`.
+- **Live on app 102 (2026-12-14):** APEX pages carry `<base href="/ords/">`. An injected base placed in front of it
+  won, so `app.bundle.css` and the app's JS resolved under the page path and were blocked (`nosniff`), and
+  contrast was measured without the theme CSS. The page's own base is now made absolute instead. A dialog that a
+  *button* opens has no link attribute: its `apex.navigation.redirect('#action$a-dialog-open…')` call is in a
+  script, and its `trgEl` names the button to click.
+- **Limits:** the srcdoc frame inherits the tab's Content Security Policy. An app with CSP nonces blocks the
+  fetched page's inline scripts (its nonce is new), so `apex.env` never appears; without `unsafe-eval` the frame
+  checks (`contentWindow.eval`) fail. APEX's `history.replaceState` from `about:srcdoc` can log console errors
+  that are the frame's, not the page's: read `record["console"]` with that in mind.
+
+### 4.17 A parent-chain background walk misses a sibling fill: sample what is painted under the text
+- **Symptom (2026-12-14):** tree-nav labels scored against the side bar, not the `.a-TreeView-row` fill that sits
+  under them as a *sibling*, so selected-item failures were both missed and invented.
+- **Fix:** the contrast snippet (docs/CHROME_DEVTOOLS_MCP.md) composites `document.elementsFromPoint()` at the text's
+  centre, from the text's element down; it falls back to the parent walk when the text is off-screen or not
+  hit-testable (`pointer-events: none`).
+
+### 4.18 A collapsed side nav hides every side-menu label from the contrast audit
+- **Symptom (2026-12-14, app 102 p500):** the audit reported 0 failures in Citrus Pop, Cobalt Press and Estate
+  Slate while their selected side-menu label was 2.30 / 2.92 / 3.25:1. The nav was collapsed
+  (`js-navCollapsed--hidden`), so the labels had no box, and collapsing also sets `aria-hidden="true"` on the nav
+  container, which the scan skips on purpose.
+- **Fix:** `page_audit.py` opens a collapsed nav in the page only before the scan (`NAV_OPEN_JS`: body
+  `js-navExpanded`, nav `visibility: inherit`, container `aria-hidden="false"`) and puts all of it back after
+  (`NAV_RESTORE_JS`); `record["nav"]` says how many labels were then on screen. It never clicks the toggle, so the
+  visitor's stored nav preference is untouched. Opening only the classes is not enough: the `aria-hidden` must go too.
+

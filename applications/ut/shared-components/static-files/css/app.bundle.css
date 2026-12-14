@@ -88,6 +88,42 @@
     --app-motion-duration: 0ms;
 }
 
+/* App-facing API, version 1 (docs/CONSUMER_CSS.md). The only variables a consumer app's own CSS should read:
+   names and roles in a version never change or go away; a new name or role means --tf-api-version goes up.
+   Declared on body too, because themes set the Iris palette (--ut-palette-*) on .apex-theme-iris (body), and a
+   :root alias would freeze to Iris' values (pitfalls §1.2); for the same reason an app overrides one on body or
+   lower, not on :root. theme.sh check measures each text/fill pair below (THEME_PAIR_CONTRAST, AA 4.5:1) wherever
+   the theme's tokens resolve to a colour; pairs that alias Iris are left to the live audit (and named in a
+   THEME_PAIRS_UNRESOLVED note when only some of a theme's pairs resolve). */
+:root,
+body {
+    --tf-api-version: 1;
+
+    --tf-surface-page:   var(--app-surface-page);
+    --tf-surface-raised: var(--app-surface-card);
+    --tf-text:           var(--app-text-primary);
+    --tf-text-muted:     var(--app-text-secondary);
+    --tf-border:         var(--app-border-color);
+    --tf-radius:         var(--app-radius-md);
+
+    --tf-sidebar-background:    var(--app-surface-chrome, var(--ut-body-nav-background-color));
+    --tf-sidebar-text:          var(--app-text-chrome, var(--ut-body-nav-text-color));
+    --tf-sidebar-text-muted:    var(--app-text-chrome-muted, var(--app-text-chrome, var(--ut-body-nav-text-color)));
+    --tf-sidebar-text-selected: var(--app-text-chrome-selected, var(--app-text-chrome, var(--ut-body-nav-text-color)));
+
+    --tf-primary:    var(--ut-palette-primary);
+    --tf-on-primary: var(--ut-palette-primary-contrast);
+    --tf-primary-text: var(--ut-palette-primary-text, var(--ut-palette-primary));  /* primary as text on a raised surface */
+    --tf-success:    var(--ut-palette-success);
+    --tf-on-success: var(--ut-palette-success-contrast);
+    --tf-warning:    var(--ut-palette-warning);
+    --tf-on-warning: var(--ut-palette-warning-contrast);
+    --tf-danger:     var(--ut-palette-danger);
+    --tf-on-danger:  var(--ut-palette-danger-contrast);
+    --tf-info:       var(--ut-palette-info);
+    --tf-on-info:    var(--ut-palette-info-contrast);
+}
+
 /* Reduced motion (WCAG 2.3.3): themes animate only through --app-motion-duration and move only through
    --app-hover-transform, so zeroing both here stops every theme's motion when the visitor asks for less.
    :root:root[class*="app-theme-"] (0,3,0) outranks each theme's html.app-theme-<name> scope (0,1,1). */
@@ -408,6 +444,10 @@ html.app-theme-carbon-volt {
 
     --app-text-emphasized:  var(--cv-base3);
     --app-text-primary:     var(--cv-base2);
+    /* side bar, as css/apex/shell.css paints it (read by the app-facing --tf-sidebar-* API) */
+    --app-text-chrome:          var(--app-text-secondary);
+    --app-text-chrome-muted:    var(--app-text-secondary);
+    --app-text-chrome-selected: var(--app-text-emphasized);
     --app-text-secondary:   var(--cv-base1);
     --app-text-on-accent:   var(--cv-base03);
 
@@ -1987,6 +2027,7 @@ html.app-theme-citrus-pop {
     --app-text-on-accent:    #ffffff;
     --app-text-chrome:       var(--cit-slate-50);
     --app-text-chrome-muted: var(--cit-slate-400);
+    --app-text-chrome-selected: #5FD4C9; /* selected/current side-menu label on the accent shade over the side bar: 6.3:1 */
     --app-calendar-warning-text: #000000; /* black on tangerine is 4.97:1 */
     --app-border-chrome:     var(--cit-slate-800);
 
@@ -2141,7 +2182,7 @@ html.app-theme-citrus-pop {
 }
 
 .app-theme-citrus-pop .apex-theme-iris .t-Header-logo-link:hover {
-    color: var(--app-color-primary);
+    color: var(--app-text-chrome-selected, var(--app-color-primary));
 }
 
 .app-theme-citrus-pop .apex-theme-iris .t-Header .t-Button--header {
@@ -2161,10 +2202,10 @@ html.app-theme-citrus-pop {
 
 .app-theme-citrus-pop .apex-theme-iris .t-Body-nav .t-TreeNav {
     --a-treeview-node-selected-background-color: var(--app-accent-shade);
-    --a-treeview-node-selected-text-color: var(--app-color-primary);
+    --a-treeview-node-selected-text-color: var(--app-text-chrome-selected, var(--app-color-primary));
     --a-treeview-node-focused-background-color: var(--app-accent-shade);
-    --a-treeview-node-focused-text-color: var(--app-color-primary);
-    --a-treeview-node-focused-shadow: inset 0 0 0 1px var(--app-color-primary);
+    --a-treeview-node-focused-text-color: var(--app-text-chrome-selected, var(--app-color-primary));
+    --a-treeview-node-focused-shadow: inset 0 0 0 1px var(--app-text-chrome-selected, var(--app-color-primary));
     --a-treeview-node-font-weight: var(--app-font-weight-medium);
 }
 
@@ -2214,11 +2255,11 @@ html.app-theme-citrus-pop {
 
 .app-theme-citrus-pop .apex-theme-iris .t-TreeNav--styleB .a-TreeView-node--topLevel .a-TreeView-content.is-current--top,
 .app-theme-citrus-pop .apex-theme-iris .t-TreeNav--styleB .a-TreeView-node--topLevel .a-TreeView-row.is-current--top.is-selected + .a-TreeView-toggle {
-    color: var(--app-color-primary);
+    color: var(--app-text-chrome-selected, var(--app-color-primary));
 }
 
 .app-theme-citrus-pop .apex-theme-iris .t-TreeNav--styleB .a-TreeView-node--topLevel .a-TreeView-content.is-current--top.is-hover {
-    color: var(--app-color-primary) !important; /* Iris: color:#fff!important */
+    color: var(--app-text-chrome-selected, var(--app-color-primary)) !important; /* Iris: color:#fff!important */
 }
 
 .app-theme-citrus-pop .apex-theme-iris .t-TreeNav--styleB .a-TreeView-node--topLevel .a-TreeView-row.is-current--top.is-hover {
@@ -2847,6 +2888,7 @@ html.app-theme-cobalt-press {
     --app-text-on-accent:    #ffffff;
     --app-text-chrome:       var(--cp-slate-50);
     --app-text-chrome-muted: var(--cp-slate-400);
+    --app-text-chrome-selected: #8FA8FF; /* selected/current side-menu label on the accent shade over the side bar: 6.9:1 */
     --app-border-chrome:     var(--cp-slate-800);
 
     /* Colours */
@@ -2996,7 +3038,7 @@ html.app-theme-cobalt-press {
 }
 
 .app-theme-cobalt-press .apex-theme-iris .t-Header-logo-link:hover {
-    color: var(--app-color-primary);
+    color: var(--app-text-chrome-selected, var(--app-color-primary));
 }
 
 .app-theme-cobalt-press .apex-theme-iris .t-Header .t-Button--header {
@@ -3016,10 +3058,10 @@ html.app-theme-cobalt-press {
 
 .app-theme-cobalt-press .apex-theme-iris .t-Body-nav .t-TreeNav {
     --a-treeview-node-selected-background-color: var(--app-accent-shade);
-    --a-treeview-node-selected-text-color: var(--app-color-primary);
+    --a-treeview-node-selected-text-color: var(--app-text-chrome-selected, var(--app-color-primary));
     --a-treeview-node-focused-background-color: var(--app-accent-shade);
-    --a-treeview-node-focused-text-color: var(--app-color-primary);
-    --a-treeview-node-focused-shadow: inset 0 0 0 1px var(--app-color-primary);
+    --a-treeview-node-focused-text-color: var(--app-text-chrome-selected, var(--app-color-primary));
+    --a-treeview-node-focused-shadow: inset 0 0 0 1px var(--app-text-chrome-selected, var(--app-color-primary));
     --a-treeview-node-font-weight: var(--app-font-weight-medium);
 }
 
@@ -3069,11 +3111,11 @@ html.app-theme-cobalt-press {
 
 .app-theme-cobalt-press .apex-theme-iris .t-TreeNav--styleB .a-TreeView-node--topLevel .a-TreeView-content.is-current--top,
 .app-theme-cobalt-press .apex-theme-iris .t-TreeNav--styleB .a-TreeView-node--topLevel .a-TreeView-row.is-current--top.is-selected + .a-TreeView-toggle {
-    color: var(--app-color-primary);
+    color: var(--app-text-chrome-selected, var(--app-color-primary));
 }
 
 .app-theme-cobalt-press .apex-theme-iris .t-TreeNav--styleB .a-TreeView-node--topLevel .a-TreeView-content.is-current--top.is-hover {
-    color: var(--app-color-primary) !important; /* Iris: color:#fff!important */
+    color: var(--app-text-chrome-selected, var(--app-color-primary)) !important; /* Iris: color:#fff!important */
 }
 
 .app-theme-cobalt-press .apex-theme-iris .t-TreeNav--styleB .a-TreeView-node--topLevel .a-TreeView-row.is-current--top.is-hover {
@@ -3700,6 +3742,10 @@ html.app-theme-coin-cavern {
   /* Typography roles */
   --app-text-emphasized:  var(--coin-hud-white);
   --app-text-primary:     var(--coin-hud-white);
+  /* side bar, as css/apex/shell.css paints it (read by the app-facing --tf-sidebar-* API) */
+  --app-text-chrome:          var(--app-text-secondary);
+  --app-text-chrome-muted:    var(--app-text-secondary);
+  --app-text-chrome-selected: var(--app-text-emphasized);
   --app-text-secondary:   var(--coin-stone-muted);
   --app-text-on-accent:   var(--coin-ink-dark);
 
@@ -5528,6 +5574,10 @@ html.app-theme-estate-slate-dark {
     /* Text */
     --app-text-emphasized: var(--est-dark-text-emph);
     --app-text-primary:    var(--est-dark-text-body);
+    /* side bar, as css/apex/shell.css paints it (read by the app-facing --tf-sidebar-* API) */
+    --app-text-chrome:          var(--app-text-secondary);
+    --app-text-chrome-muted:    var(--app-text-secondary);
+    --app-text-chrome-selected: var(--app-text-emphasized);
     --app-text-secondary:  var(--est-dark-text-muted);
     --app-text-on-accent:  var(--est-dark-text-dark);
 
@@ -6981,6 +7031,7 @@ html.app-theme-estate-slate {
     --app-text-on-accent:    #ffffff;
     --app-text-chrome:       var(--est-slate-50);
     --app-text-chrome-muted: var(--est-slate-400);
+    --app-text-chrome-selected: #F5A35C; /* selected/current side-menu label on the accent shade over the side bar: 8.0:1 */
     --app-border-chrome:     var(--est-slate-800);
 
     /* Colours */
@@ -7127,7 +7178,7 @@ html.app-theme-estate-slate {
 }
 
 .app-theme-estate-slate .apex-theme-iris .t-Header-logo-link:hover {
-    color: var(--app-color-primary);
+    color: var(--app-text-chrome-selected, var(--app-color-primary));
 }
 
 .app-theme-estate-slate .apex-theme-iris .t-Header .t-Button--header {
@@ -7147,10 +7198,10 @@ html.app-theme-estate-slate {
 
 .app-theme-estate-slate .apex-theme-iris .t-Body-nav .t-TreeNav {
     --a-treeview-node-selected-background-color: var(--app-accent-shade);
-    --a-treeview-node-selected-text-color: var(--app-color-primary);
+    --a-treeview-node-selected-text-color: var(--app-text-chrome-selected, var(--app-color-primary));
     --a-treeview-node-focused-background-color: var(--app-accent-shade);
-    --a-treeview-node-focused-text-color: var(--app-color-primary);
-    --a-treeview-node-focused-shadow: inset 0 0 0 1px var(--app-color-primary);
+    --a-treeview-node-focused-text-color: var(--app-text-chrome-selected, var(--app-color-primary));
+    --a-treeview-node-focused-shadow: inset 0 0 0 1px var(--app-text-chrome-selected, var(--app-color-primary));
     --a-treeview-node-font-weight: var(--app-font-weight-medium);
 }
 
@@ -7200,11 +7251,11 @@ html.app-theme-estate-slate {
 
 .app-theme-estate-slate .apex-theme-iris .t-TreeNav--styleB .a-TreeView-node--topLevel .a-TreeView-content.is-current--top,
 .app-theme-estate-slate .apex-theme-iris .t-TreeNav--styleB .a-TreeView-node--topLevel .a-TreeView-row.is-current--top.is-selected + .a-TreeView-toggle {
-    color: var(--app-color-primary);
+    color: var(--app-text-chrome-selected, var(--app-color-primary));
 }
 
 .app-theme-estate-slate .apex-theme-iris .t-TreeNav--styleB .a-TreeView-node--topLevel .a-TreeView-content.is-current--top.is-hover {
-    color: var(--app-color-primary) !important; /* Iris: color:#fff!important */
+    color: var(--app-text-chrome-selected, var(--app-color-primary)) !important; /* Iris: color:#fff!important */
 }
 
 .app-theme-estate-slate .apex-theme-iris .t-TreeNav--styleB .a-TreeView-node--topLevel .a-TreeView-row.is-current--top.is-hover {
@@ -7773,6 +7824,10 @@ html.app-theme-estate-slate body.apex-theme-iris .app-theme-artwork::after {
    Scoped to html.app-theme-linen so several themes can be loaded at once and switched live. */
 html.app-theme-linen {
     --app-surface-chrome:  var(--ut-component-background-color);  /* white header + side nav */
+    /* side bar, as css/apex/shell.css paints it (read by the app-facing --tf-sidebar-* API) */
+    --app-text-chrome:          var(--ut-component-text-subtitle-color);
+    --app-text-chrome-muted:    var(--ut-component-text-subtitle-color);
+    --app-text-chrome-selected: var(--app-color-primary);
     /* Iris' #227E9E badge text is 4.0:1 on the pale badge (p3002): darken the primary-alt text to 4.9:1. */
     --ut-palette-primary-alt-text: #1d6f8f;
     /* Subtle info badges (p3002, 26.2): Iris' #227E9E text is 4.0:1 on the pale badge; #1d6f8f is 4.9:1. */
@@ -8474,6 +8529,10 @@ html.app-theme-solarized-dark {
     /* text — see the deviation note above */
     --app-text-emphasized:  var(--sol-base3);           /* titles, headings, input text        12.0:1 on cards */
     --app-text-primary:     var(--sol-base2);           /* body                                10.6:1 */
+    /* side bar, as css/apex/shell.css paints it (read by the app-facing --tf-sidebar-* API) */
+    --app-text-chrome:          var(--app-text-secondary);
+    --app-text-chrome-muted:    var(--app-text-secondary);
+    --app-text-chrome-selected: var(--app-text-emphasized);
     --app-text-secondary:   var(--sol-base1);           /* labels, subtitles, placeholders      4.9:1 */
     --app-text-on-accent:   var(--sol-base03);          /* on cyan / green / yellow / blue-text ≥ 4.7:1 */
 
@@ -10060,6 +10119,10 @@ html.app-theme-velvet-signal {
 
     --app-text-emphasized: var(--vs-base3);
     --app-text-primary: var(--vs-base2);
+    /* side bar, as css/apex/shell.css paints it (read by the app-facing --tf-sidebar-* API) */
+    --app-text-chrome:          var(--app-text-secondary);
+    --app-text-chrome-muted:    var(--app-text-secondary);
+    --app-text-chrome-selected: var(--app-text-emphasized);
     --app-text-secondary: var(--vs-base1);
     --app-text-on-accent: #200D1A;
 

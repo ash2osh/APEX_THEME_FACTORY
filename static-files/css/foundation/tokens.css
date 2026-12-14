@@ -83,6 +83,42 @@
     --app-motion-duration: 0ms;
 }
 
+/* App-facing API, version 1 (docs/CONSUMER_CSS.md). The only variables a consumer app's own CSS should read:
+   names and roles in a version never change or go away; a new name or role means --tf-api-version goes up.
+   Declared on body too, because themes set the Iris palette (--ut-palette-*) on .apex-theme-iris (body), and a
+   :root alias would freeze to Iris' values (pitfalls §1.2); for the same reason an app overrides one on body or
+   lower, not on :root. theme.sh check measures each text/fill pair below (THEME_PAIR_CONTRAST, AA 4.5:1) wherever
+   the theme's tokens resolve to a colour; pairs that alias Iris are left to the live audit (and named in a
+   THEME_PAIRS_UNRESOLVED note when only some of a theme's pairs resolve). */
+:root,
+body {
+    --tf-api-version: 1;
+
+    --tf-surface-page:   var(--app-surface-page);
+    --tf-surface-raised: var(--app-surface-card);
+    --tf-text:           var(--app-text-primary);
+    --tf-text-muted:     var(--app-text-secondary);
+    --tf-border:         var(--app-border-color);
+    --tf-radius:         var(--app-radius-md);
+
+    --tf-sidebar-background:    var(--app-surface-chrome, var(--ut-body-nav-background-color));
+    --tf-sidebar-text:          var(--app-text-chrome, var(--ut-body-nav-text-color));
+    --tf-sidebar-text-muted:    var(--app-text-chrome-muted, var(--app-text-chrome, var(--ut-body-nav-text-color)));
+    --tf-sidebar-text-selected: var(--app-text-chrome-selected, var(--app-text-chrome, var(--ut-body-nav-text-color)));
+
+    --tf-primary:    var(--ut-palette-primary);
+    --tf-on-primary: var(--ut-palette-primary-contrast);
+    --tf-primary-text: var(--ut-palette-primary-text, var(--ut-palette-primary));  /* primary as text on a raised surface */
+    --tf-success:    var(--ut-palette-success);
+    --tf-on-success: var(--ut-palette-success-contrast);
+    --tf-warning:    var(--ut-palette-warning);
+    --tf-on-warning: var(--ut-palette-warning-contrast);
+    --tf-danger:     var(--ut-palette-danger);
+    --tf-on-danger:  var(--ut-palette-danger-contrast);
+    --tf-info:       var(--ut-palette-info);
+    --tf-on-info:    var(--ut-palette-info-contrast);
+}
+
 /* Reduced motion (WCAG 2.3.3): themes animate only through --app-motion-duration and move only through
    --app-hover-transform, so zeroing both here stops every theme's motion when the visitor asks for less.
    :root:root[class*="app-theme-"] (0,3,0) outranks each theme's html.app-theme-<name> scope (0,1,1). */

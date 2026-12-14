@@ -37,6 +37,10 @@ html.app-theme-velvet-signal {
 
     --app-text-emphasized: var(--vs-base3);
     --app-text-primary: var(--vs-base2);
+    /* side bar, as css/apex/shell.css paints it (read by the app-facing --tf-sidebar-* API) */
+    --app-text-chrome:          var(--app-text-secondary);
+    --app-text-chrome-muted:    var(--app-text-secondary);
+    --app-text-chrome-selected: var(--app-text-emphasized);
     --app-text-secondary: var(--vs-base1);
     --app-text-on-accent: #200D1A;
 

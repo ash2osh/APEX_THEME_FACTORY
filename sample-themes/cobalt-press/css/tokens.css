@@ -42,6 +42,7 @@ html.app-theme-cobalt-press {
     --app-text-on-accent:    #ffffff;
     --app-text-chrome:       var(--cp-slate-50);
     --app-text-chrome-muted: var(--cp-slate-400);
+    --app-text-chrome-selected: #8FA8FF; /* selected/current side-menu label on the accent shade over the side bar: 6.9:1 */
     --app-border-chrome:     var(--cp-slate-800);
 
     /* Colours */

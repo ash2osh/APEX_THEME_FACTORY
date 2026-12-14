@@ -48,6 +48,10 @@ html.app-theme-solarized-dark {
     /* text — see the deviation note above */
     --app-text-emphasized:  var(--sol-base3);           /* titles, headings, input text        12.0:1 on cards */
     --app-text-primary:     var(--sol-base2);           /* body                                10.6:1 */
+    /* side bar, as css/apex/shell.css paints it (read by the app-facing --tf-sidebar-* API) */
+    --app-text-chrome:          var(--app-text-secondary);
+    --app-text-chrome-muted:    var(--app-text-secondary);
+    --app-text-chrome-selected: var(--app-text-emphasized);
     --app-text-secondary:   var(--sol-base1);           /* labels, subtitles, placeholders      4.9:1 */
     --app-text-on-accent:   var(--sol-base03);          /* on cyan / green / yellow / blue-text ≥ 4.7:1 */
 

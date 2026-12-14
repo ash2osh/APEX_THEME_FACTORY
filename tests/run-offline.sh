@@ -22,6 +22,7 @@ scripts/check-agent-layout.sh
 python3 -m lib.theme_factory.adapters --repo-root . --check
 python3 -m lib.theme_factory.responsive --repo-root . --check
 python3 -m lib.theme_factory.sync_static --repo-root . --check
+python3 -m lib.theme_factory.dialog_slots applications/ut/pages
 
 tmp="$(mktemp -d)"
 trap 'rm -rf -- "$tmp" "$unit_log"' EXIT

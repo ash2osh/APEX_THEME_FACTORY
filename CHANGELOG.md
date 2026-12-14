@@ -9,6 +9,34 @@
 - New `--default-theme <name|iris>` for `install.sh`, `theme_factory install` and `install-all-themes`: choose the
   default theme instead of the last one listed. `iris` keeps the app's own style as the default.
 
+### Themes and checks
+
+- `theme.sh check` measures each theme's own colour pairs (`THEME_PAIR_CONTRAST`, AA 4.5:1): the app-facing `--tf-*`
+  pairs and the selected/current side-menu label over its fill on the side bar. Pairs that alias Iris are left to the live
+  audit, with a `THEME_PAIRS_UNRESOLVED` note when only some of a theme's pairs resolve.
+- The dark themes and Linen declare `--app-text-chrome`, `-muted` and `-selected` as their side bar paints them, so
+  `--tf-sidebar-*` matches what is on screen.
+- Citrus Pop, Cobalt Press and Estate Slate: the selected side-menu label was the primary colour on the dark side bar
+  (2.3–3.3:1); a new `--app-text-chrome-selected` token carries a light tint (6.3–8.0:1).
+- Offline gate: a dialog button in a Buttons Container footer slot (create, next, previous, close …) must sit in a
+  footer region (`lib/theme_factory/dialog_slots.py`).
+
+### For consumer apps
+
+- A versioned app-facing CSS API, `--tf-*` (`--tf-api-version: 1`): surfaces, text, side bar, and status fills with
+  their text colours. Guide: `docs/CONSUMER_CSS.md`.
+- `tools/consumer_css_lint.py` checks an app's own CSS against that guide (brand scope, literal colours, white on a
+  themed fill, internal tokens, card outlines).
+
+### Audit tooling
+
+- `tools/page_audit.py --attach` audits an app on another server in the signed-in tab: pages are fetched into a
+  srcdoc frame (no typed URLs, gets past `X-Frame-Options: DENY`), dialogs open by a click on their link.
+- Contrast samples what is painted under the text (`elementsFromPoint`), so sibling fills count; a page reached
+  through a redirect is measured again after 2.5 s.
+- The audit opens a collapsed side nav in the page (never through its toggle) before scoring, so side-menu labels
+  are measured.
+
 ## 1.3.0 (2026-12-05)
 
 ### Installer and runtime

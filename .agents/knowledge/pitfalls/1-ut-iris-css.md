@@ -163,3 +163,15 @@ Part of the [pitfalls index](../pitfalls.md); entry numbers are stable and cited
   swatch's contrast ink; outline badges take `--ut-palette-{success,danger}-text`; the subtle info badge takes
   `--ut-badge-subtle-info-text-color`. Find the atom with a `getComputedStyle` probe plus a walk of
   `document.styleSheets` on the badge element.
+
+### 1.15 Consumer CSS on the outer card item doubles the themes' card outline
+- **Symptom (2026-12-14, consumer app audit, all four installed themes):** cards showed two outlines and a pill
+  inside a pill. The app styled `li.a-CardView-item` (border, radius, top accent bar) and the
+  `.a-CardView-badgeValue` pill; the themes style one level in: `.a-CardView` gets its own border and radius
+  (`--a-cv-border-color`, `--a-cv-border-radius`, 16px in Citrus Pop) and the `.a-CardView-badge` holder gets a
+  coloured background (`--a-cv-badge-background-color`).
+- **Fix:** style one level only. A consumer app that wants its own card look sets the `--a-cv-*` atoms on its
+  region (`.my-cards { --a-cv-border-radius: …; --a-cv-badge-background-color: transparent; }`) instead of a
+  border on the outer `li`; for a brand-only look, scope it to `html:not([class*="app-theme-"])`.
+  `tools/consumer_css_lint.py` flags border/radius on `.a-CardView-item` and a background on
+  `.a-CardView-badgeValue` (rule `CARD_OUTER_LEVEL`); docs/CONSUMER_CSS.md has the guide.

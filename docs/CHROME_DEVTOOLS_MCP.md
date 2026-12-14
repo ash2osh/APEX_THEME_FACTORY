@@ -115,8 +115,9 @@ All page-scoped tools require `pageId` (from `list_pages`) because `--pageIdRout
 
 ### Contrast audit (run before calling any theme or restyle "verified")
 
-Every visible text node vs its effective background — translucent ancestors are composited with source-over
-maths (alpha preserved until an opaque layer, then the page canvas) — against the AA thresholds (4.5:1, or
+Every visible text node vs its effective background — the elements painted under the text's centre
+(`elementsFromPoint`, so a sibling fill counts; the ancestor chain when the text is off-screen), translucent
+layers composited with source-over maths (alpha preserved until an opaque layer, then the page canvas) — against the AA thresholds (4.5:1, or
 3:1 for ≥ 24 px / bold ≥ 18.66 px). Sanity checks: 50 % red over 50 % blue over white must give `rgb(191,64,128)`;
 a lone 50 % black on `<body>` over an unstyled canvas must give `rgb(128,128,128)` (not `rgb(64,64,64)` — that
 number means `<body>`'s background got composited twice). Returns the failures with selector, colours, ratio.
@@ -133,6 +134,14 @@ async () => {
   const over = (t, u) => { const a = t.a + u.a*(1-t.a); return a ? { r: (t.r*t.a + u.r*u.a*(1-t.a))/a, g: (t.g*t.a + u.g*u.a*(1-t.a))/a, b: (t.b*t.a + u.b*u.a*(1-t.a))/a, a } : { r: 0, g: 0, b: 0, a: 0 }; };
   const WHITE = { r: 255, g: 255, b: 255, a: 1 };
   const bgOf = el => { let e = el, acc = { r: 0, g: 0, b: 0, a: 0 }; while (e && e !== document.documentElement) { const c = parse(getComputedStyle(e).backgroundColor); if (c && c.a > 0) { acc = over(acc, c); if (acc.a >= 0.999) return acc; } e = e.parentElement; } const html = parse(getComputedStyle(document.documentElement).backgroundColor); const canvas = (html && html.a > 0) ? over(html, WHITE) : WHITE; return over(acc, canvas); };
+  // What is painted under the text: a sibling (the tree-nav label sits over a sibling .a-TreeView-row) is invisible to a
+  // parent walk, so sample the stack at the text's centre; off-screen or not hit-testable, fall back to bgOf.
+  const bgAt = el => { const r = el.getBoundingClientRect(), x = r.left + r.width/2, y = r.top + r.height/2;
+    if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return bgOf(el);
+    const stack = document.elementsFromPoint(x, y), i = stack.indexOf(el); if (i < 0) return bgOf(el);
+    let acc = { r: 0, g: 0, b: 0, a: 0 };
+    for (const e of stack.slice(i)) { if (e === document.documentElement) break; const c = parse(getComputedStyle(e).backgroundColor); if (c && c.a > 0) { acc = over(acc, c); if (acc.a >= 0.999) return acc; } }
+    const html = parse(getComputedStyle(document.documentElement).backgroundColor); return over(acc, (html && html.a > 0) ? over(html, WHITE) : WHITE); };
   const cr = (a, b) => { const la = lum(a), lb = lum(b); return (Math.max(la,lb)+0.05)/(Math.min(la,lb)+0.05); };
   const bad = [], seen = new Set(), w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
   while ((n = w.nextNode())) {
@@ -140,7 +149,7 @@ async () => {
     const el = n.parentElement; if (!el || el.closest('#apexDevToolbar, script, style, [aria-hidden="true"], .u-VisuallyHidden')) continue;
     const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0') continue;
     const r = el.getBoundingClientRect(); if (!r.width || !r.height || r.width <= 1 || r.height <= 1) continue;  // 1px = visually hidden
-    const fg = parse(cs.color); if (!fg || fg.a === 0) continue; const bg = bgOf(el); const ratio = cr(fg.a < 1 ? over(fg, bg) : fg, bg);
+    const fg = parse(cs.color); if (!fg || fg.a === 0) continue; const bg = bgAt(el); const ratio = cr(fg.a < 1 ? over(fg, bg) : fg, bg);
     const size = parseFloat(cs.fontSize), weight = parseInt(cs.fontWeight) || 400, need = (size >= 24 || (size >= 18.66 && weight >= 700)) ? 3 : 4.5;
     if (ratio < need) { const k = el.className + '|' + cs.color + '|' + t.slice(0, 20); if (seen.has(k)) continue; seen.add(k);
       bad.push({ text: t.slice(0, 40), sel: el.tagName.toLowerCase() + '.' + String(el.className).trim().split(/\s+/).slice(0, 3).join('.'), fg: cs.color, bg: `rgb(${Math.round(bg.r)}, ${Math.round(bg.g)}, ${Math.round(bg.b)})`, ratio: +ratio.toFixed(2), size }); }

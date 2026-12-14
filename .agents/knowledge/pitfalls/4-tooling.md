@@ -172,3 +172,22 @@ Part of the [pitfalls index](../pitfalls.md); entry numbers are stable and cited
 - **Fix:** start Firefox in whatever way ends with Marionette listening on 2828; how is the user's choice. That
   day a different Firefox build started with the same flags worked. Before blaming the daemon, check with
   `ss -ltnp | grep 2828`. Stuck processes go away when the session ends, or with `sudo kill`.
+
+### 4.16 Auditing a consumer app on another server: never type its URLs, and open dialogs by a click
+- **Symptom (2026-12-14, consumer app audit):** typing `f?p` or friendly URLs into the signed-in tab ended the APEX
+  session; normal pages sent `X-Frame-Options: DENY`, so the phone frame could not load them; a dialog URL built by
+  hand was refused (it needs the `dialogCs` checksum only the link adds), and the dialog opened in the top window,
+  not in the frame that held its parent page.
+- **Fix:** `tools/page_audit.py --attach` keeps the tab where it is: it fetches each page with the tab's own session
+  (`?session=` from `apex.env.APP_SESSION`) and shows it in a full-tab iframe through `srcdoc` with an injected
+  `<base href>` (same-origin, so XFO does not apply); widths are the iframe's width. Dialogs open by `click()` on the
+  parent's link, and the checks then run in the top window's dialog frame.
+- **Also:** a page reached through a redirect measured differently 2.5 s after load: the audit measures it again
+  (`REDIRECT_SETTLE_S`) and keeps the later numbers, with the first counts in `redirect.firstFailures`.
+
+### 4.17 A parent-chain background walk misses a sibling fill: sample what is painted under the text
+- **Symptom (2026-12-14):** tree-nav labels scored against the side bar, not the `.a-TreeView-row` fill that sits
+  under them as a *sibling*, so selected-item failures were both missed and invented.
+- **Fix:** the contrast snippet (docs/CHROME_DEVTOOLS_MCP.md) composites `document.elementsFromPoint()` at the text's
+  centre, from the text's element down; it falls back to the parent walk when the text is off-screen or not
+  hit-testable (`pointer-events: none`).

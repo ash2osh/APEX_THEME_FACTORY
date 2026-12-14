@@ -19,8 +19,6 @@
 ## Open
 
 - Run `page_audit.py --attach` once against the consumer app on its real server (CSP, session, real dialogs).
-- Import this branch's CSS into app 102 (`scripts/apex-import.sh`, the user's call); the live app still serves
-  the old Citrus Pop/Cobalt Press/Estate Slate side-menu colours.
 
 ## Checked live on app 102 (2026-12-14)
 
@@ -30,3 +28,6 @@
   on its button, the 375 px frame width applied, and the tab was left on its URL with no frame or dialog.
 - The audit now opens a collapsed side nav for the scan (pitfalls §4.18). Page 500 on the app's current CSS:
   selected label 2.30 / 2.92 / 3.25:1 in Citrus Pop / Cobalt Press / Estate Slate; with this branch's CSS, 0.
+- Imported into app 102 on local Docker (backup: `theme-factory-backups/app102-before-pr11-import-20261214/`,
+  APEXLang and `f102.sql`). Audit with no injected CSS, pages 500/406/1912 in Citrus Pop, Cobalt Press, Estate
+  Slate, Velvet Signal and Linen: 0 contrast failures, 0 console errors, 0 failed requests, no 375 px overflow.

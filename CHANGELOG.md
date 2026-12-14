@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Installer
+
+- A custom Universal Theme style built on Iris (Theme Roller input `Iris.less`) is accepted as the current style; the
+  installer keeps it and installs on top of it. A custom style built on another style is still refused (exit 3).
+- New `--default-theme <name|iris>` for `install.sh`, `theme_factory install` and `install-all-themes`: choose the
+  default theme instead of the last one listed. `iris` keeps the app's own style as the default.
+
 ## 1.3.0 (2026-12-05)
 
 ### Installer and runtime

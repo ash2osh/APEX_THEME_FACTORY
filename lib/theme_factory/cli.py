@@ -32,6 +32,13 @@ def register_package_commands(subparsers: argparse._SubParsersAction) -> None:
     verify.set_defaults(handler=_handle_verify_package)
 
 
+def default_theme_name(value: str) -> str:
+    from lib.theme_factory.manifest import NAME_REGEX
+    if value != "iris" and NAME_REGEX.fullmatch(value) is None:
+        raise argparse.ArgumentTypeError(f"invalid theme name '{value}'")
+    return value
+
+
 DISCARD_TRANSLATIONS_HELP = "Don't keep Application-Based translations: the import empties them."
 
 
@@ -51,6 +58,8 @@ def register_install_commands(subparsers: argparse._SubParsersAction) -> None:
     switcher = install.add_mutually_exclusive_group()
     switcher.add_argument("--with-switcher", action="store_true")
     switcher.add_argument("--without-switcher", action="store_true")
+    install.add_argument("--default-theme", default=None, type=default_theme_name,
+                         help="Theme shown when a visitor has not picked one: a listed or installed theme name, or 'iris' for the app's own style (stock Iris or a custom style built on Iris). Default: the last theme listed")
     install.add_argument("--backup-dir", type=Path, default=None)
     install.add_argument("--apply", action="store_true")
     install.add_argument("--yes", action="store_true",

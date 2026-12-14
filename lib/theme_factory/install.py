@@ -43,6 +43,7 @@ class InstallOptions:
     discard_translations: bool = False
     background_patterns: Optional[bool] = None
     server_preference: Optional[bool] = None
+    default_theme: Optional[str] = None  # None: the last package listed; "iris": the app's own style
 
 
 @dataclass(frozen=True)
@@ -289,11 +290,13 @@ def run_install(options: InstallOptions) -> OperationReport:
     return report
 
 
-def _describe(manifests: list[ThemeManifest]) -> str:
+def _describe(manifests: list[ThemeManifest], default_theme: Optional[str] = None) -> str:
+    default = manifests[-1].name if default_theme is None else default_theme
     if len(manifests) == 1:
-        return f"theme '{manifests[0].name}' v{manifests[0].version}"
+        suffix = "" if default == manifests[0].name else f" (default '{default}')"
+        return f"theme '{manifests[0].name}' v{manifests[0].version}{suffix}"
     listed = ", ".join(f"'{manifest.name}' v{manifest.version}" for manifest in manifests)
-    return f"themes {listed} (default '{manifests[-1].name}')"
+    return f"themes {listed} (default '{default}')"
 
 
 def _run_install(options: InstallOptions, staging: list, state: dict) -> OperationReport:
@@ -308,6 +311,7 @@ def _run_install(options: InstallOptions, staging: list, state: dict) -> Operati
         raise PackageError(f"Theme listed more than once: {', '.join(repeated)}")
     manifest = manifests[-1]
     label = manifest.name if len(manifests) == 1 else f"{len(manifests)}-themes"
+    expected_default = manifest.name if options.default_theme is None else options.default_theme
 
     # 2. Setup SQLcl client & validate connection/workspace/app_id
     sqlcl = SqlclClient(options.connection)
@@ -357,9 +361,11 @@ def _run_install(options: InstallOptions, staging: list, state: dict) -> Operati
     # 6. Plan and apply one staged patch per package, in the order given
     diffs = []
     try:
-        for package_root in package_roots:
+        for index, package_root in enumerate(package_roots):
+            # The chosen default is applied with the last package, when every listed theme is in the registry.
+            last = index == len(package_roots) - 1
             patch = plan_install(staged_dir, package_root, options.switcher_mode, options.background_patterns,
-                                 options.server_preference)
+                                 options.server_preference, options.default_theme if last else None)
             apply_patch(patch)
             diffs.append(patch.diff)
         staged_digest = canonical_digest(staged_dir)
@@ -386,10 +392,11 @@ def _run_install(options: InstallOptions, staging: list, state: dict) -> Operati
         print(f"  App ID:    {target_meta.app_id} ({target_meta.name})")
         print(f"  Workspace: {target_meta.workspace}")
         print(f"  Alias:     {target_meta.alias}")
-        print(f"  Install:   {_describe(manifests)}")
+        print(f"  Install:   {_describe(manifests, options.default_theme)}")
         pattern_mode = {None: "preserve", True: "on", False: "off"}[options.background_patterns]
         print(f"  Background patterns: {pattern_mode}")
         print(f"  Switcher:  {options.switcher_mode}")
+        print(f"  Default:   {expected_default}")
         print("  Backup:    none (dry run; --apply writes one before importing)")
         print("\nUnified Diff:\n" + "\n".join(diffs))
         print("\nStatus: STAGED_ONLY (dry-run, no database changes applied)")
@@ -406,7 +413,7 @@ def _run_install(options: InstallOptions, staging: list, state: dict) -> Operati
     print(f"  App ID:        {target_meta.app_id} ({target_meta.name})")
     print(f"  Workspace:     {target_meta.workspace}")
     print(f"  Alias:         {target_meta.alias}")
-    print(f"  Install:       {_describe(manifests)}")
+    print(f"  Install:       {_describe(manifests, options.default_theme)}")
     print(f"  Staged Digest: {staged_digest}")
     print(f"  Backup:        {backup_dir}")
     print("  Note:          the import replaces the whole application and ends its active sessions.")
@@ -480,7 +487,7 @@ def _run_install(options: InstallOptions, staging: list, state: dict) -> Operati
         expected_switcher = options.switcher_mode == "enable" or (
             options.switcher_mode == "preserve" and switcher_enabled
         )
-        if any(item.name not in installed for item in manifests) or default_theme != manifest.name or (
+        if any(item.name not in installed for item in manifests) or default_theme != expected_default or (
             options.switcher_mode != "preserve" and switcher_enabled != expected_switcher
         ):
             print("Status: IMPORTED_POSTCHECK_FAILED")
@@ -494,14 +501,14 @@ def _run_install(options: InstallOptions, staging: list, state: dict) -> Operati
     finally:
         shutil.rmtree(post_temp, ignore_errors=True)
 
-    print(f"\nResult: IMPORTED {_describe(manifests)} into application {options.app_id}.")
+    print(f"\nResult: IMPORTED {_describe(manifests, options.default_theme)} into application {options.app_id}.")
     print("Status: IMPORTED")
     return OperationReport(
         status="IMPORTED",
         exit_code=0,
         backup_dir=backup_dir,
         staged_dir=None,
-        message=f"{_describe(manifests)} successfully imported",
+        message=f"{_describe(manifests, options.default_theme)} successfully imported",
     )
 
 
@@ -522,6 +529,7 @@ def run_install_cli(args) -> None:
         switcher_mode=switcher_mode,
         background_patterns=None if args.background_patterns is None else args.background_patterns == "on",
         server_preference=getattr(args, "server_preference", None),
+        default_theme=getattr(args, "default_theme", None),
         backup_dir=getattr(args, "backup_dir", None),
         apply=getattr(args, "apply", False),
         discard_translations=getattr(args, "discard_translations", False),

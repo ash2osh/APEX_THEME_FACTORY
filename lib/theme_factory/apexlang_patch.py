@@ -29,8 +29,13 @@ def plan_install(
     mode: str = "preserve",
     background_patterns: Optional[bool] = None,
     server_preference: Optional[bool] = None,
+    default_theme: Optional[str] = None,
 ) -> InstallPatch:
-    """Plan staged changes for installing a theme package into an APEXLang export."""
+    """Plan staged changes for installing a theme package into an APEXLang export.
+
+    default_theme: None makes this package the default (the long-standing behaviour); "iris" keeps the app's own
+    style (stock Iris or a custom style built on it) as the default; another name must be installed already or be
+    this package."""
     if mode not in ("preserve", "enable", "disable"):
         raise PackageError(f"Invalid switcher mode: '{mode}'")
 
@@ -93,7 +98,10 @@ def plan_install(
 
     pkg_stylesheet_url = f"#APP_FILES#theme-factory/packages/{manifest.name}/{manifest.version}/theme.css"
     other_pkgs = [p for p in installed_pkgs if p.name != manifest.name]
-    default_theme = manifest.name
+    if default_theme is None:
+        default_theme = manifest.name
+    elif default_theme != "iris" and default_theme not in {p.name for p in other_pkgs} | {manifest.name}:
+        raise PackageError(f"Default theme '{default_theme}' is neither 'iris' nor an installed or listed theme")
 
     before_files: Dict[Path, str] = {}
     after_files: Dict[Path, str] = {}

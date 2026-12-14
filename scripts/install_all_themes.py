@@ -21,6 +21,7 @@ if str(repo_root) not in sys.path:
 from lib.theme_factory.archive import build_package, extract_package
 from lib.theme_factory.discovery import theme_names
 from lib.theme_factory.errors import PackageError
+from lib.theme_factory.cli import default_theme_name
 from lib.theme_factory.install import InstallOptions, run_install
 
 
@@ -49,6 +50,8 @@ def parse_args(argv=None):
                                 help="Enable the navigation-bar theme switcher (default)")
     switcher_group.add_argument("--without-switcher", dest="switcher", action="store_false",
                                 help="Install without the navigation-bar switcher")
+    parser.add_argument("--default-theme", default=None, type=default_theme_name,
+                        help="Theme shown when a visitor has not picked one: a listed or installed theme name, or 'iris' for the app's own style (stock Iris or a custom style built on Iris). Default: the last theme listed")
     parser.add_argument("--backup-dir", type=Path, default=repo_root / "theme-factory-backups",
                         help="Backup root (default: theme-factory-backups/)")
     parser.add_argument("--apply", action="store_true", help="Import into the database (default is a dry run)")
@@ -86,6 +89,7 @@ def main(argv=None) -> int:
             app_id=args.app_id,
             background_patterns=None if args.background_patterns is None else args.background_patterns == "on",
             server_preference=args.server_preference,
+            default_theme=args.default_theme,
             switcher_mode="enable" if args.switcher else "disable",
             backup_dir=args.backup_dir,
             apply=args.apply,

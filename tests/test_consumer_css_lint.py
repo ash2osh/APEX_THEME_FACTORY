@@ -1,0 +1,109 @@
+"""tools/consumer_css_lint.py: consumer-app CSS that follows the themes (docs/CONSUMER_CSS.md)."""
+
+from pathlib import Path
+import io
+import json
+import tempfile
+import unittest
+from contextlib import redirect_stdout
+
+from tools.consumer_css_lint import lint_text, main, parse_rules
+
+GOOD = """
+/* brand look, only without a theme */
+html:not([class*="app-theme-"]) {
+    --brand-c-0b5cad: #0b5cad;
+    --brand-c-ffffff: #ffffff;
+}
+.my-header { background: var(--brand-c-0b5cad, var(--tf-primary)); color: var(--brand-c-ffffff, var(--tf-on-primary)); }
+.status-late { background: #fde2e1; color: #7a1712; }   /* fixed status tint, fixed text */
+.my-cards { --a-cv-border-radius: 4px; --a-cv-badge-background-color: transparent; }
+@media (max-width: 640px) {
+    .my-header { padding: 0; }
+}
+/* theme-only overrides */
+html[class*="app-theme-"] .my-header { box-shadow: none; }
+html.app-theme-citrus-pop .my-header { color: #000000; }
+"""
+
+
+class ConsumerCssLintTests(unittest.TestCase):
+    def codes(self, css: str) -> list[str]:
+        return [finding.code for finding in lint_text(css)]
+
+    def test_the_documented_pattern_is_clean(self):
+        self.assertEqual(lint_text(GOOD), [])
+
+    def test_brand_token_outside_the_brand_scope_is_an_error(self):
+        findings = lint_text(":root { --brand-c-0b5cad: #0b5cad; }")
+        self.assertEqual([(f.code, f.severity) for f in findings], [("BRAND_TOKEN_SCOPE", "error")])
+
+    def test_literal_colour_outside_the_brand_scope(self):
+        self.assertEqual(self.codes(".nav a { color: #0b5cad; }"), ["LITERAL_COLOR"])
+        self.assertEqual(self.codes('html:not([class*="app-theme-"]) .nav a { color: #0b5cad; }'), [])
+        self.assertEqual(self.codes(".nav a { color: var(--brand-c-0b5cad, #0b5cad); }"), [])
+
+    def test_white_on_a_themed_fill(self):
+        self.assertEqual(self.codes(".pill { background: var(--tf-primary); color: #fff; }"), ["LITERAL_COLOR", "WHITE_ON_FILL"])
+
+    def test_internal_token(self):
+        self.assertEqual(self.codes(".side a { color: var(--app-text-chrome); }"), ["INTERNAL_TOKEN"])
+        self.assertEqual(self.codes(".side a { color: var(--tf-sidebar-text); }"), [])
+
+    def test_card_outer_level(self):
+        self.assertEqual(self.codes(".my-cards li.a-CardView-item { border: 0; border-radius: 12px; }"),
+                         ["CARD_OUTER_LEVEL", "CARD_OUTER_LEVEL"])
+        self.assertEqual(self.codes(".my-cards .a-CardView-badgeValue { background: var(--tf-success); }"),
+                         ["CARD_OUTER_LEVEL"])
+        self.assertEqual(self.codes(".my-cards .a-CardView-item .a-CardView-title { font-weight: 700; }"), [])
+        self.assertEqual(self.codes('html:not([class*="app-theme-"]) li.a-CardView-item { border: 0; }'), [])
+
+    def test_line_numbers_and_nested_media(self):
+        rules = parse_rules("a { color: red; }\n@media print {\n  .x {\n    color: blue;\n  }\n}\n")
+        self.assertEqual([(r.selector, r.line) for r in rules], [("a", 1), (".x", 3)])
+        finding = lint_text("\n\n.x {\n  color: #123456;\n}")[0]
+        self.assertEqual(finding.line, 4)
+
+    def test_cli_exit_codes_and_json(self):
+        with tempfile.TemporaryDirectory() as folder:
+            good, bad = Path(folder, "good.css"), Path(folder, "bad.css")
+            good.write_text(GOOD, encoding="utf-8")
+            bad.write_text(":root { --brand-c-1: #111; }\n.a { color: #222; }", encoding="utf-8")
+            with redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(main([str(good)]), 0)
+            self.assertIn("CONSUMER_CSS status=PASS", out.getvalue())
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(main([str(bad)]), 1)
+            warn = Path(folder, "warn.css")
+            warn.write_text(".a { color: #222; }", encoding="utf-8")
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(main([str(warn)]), 0)
+                self.assertEqual(main([str(warn), "--strict"]), 1)
+            with redirect_stdout(io.StringIO()) as out:
+                main([str(bad), "--json"])
+            self.assertEqual(json.loads(out.getvalue())["errors"], 1)
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+
+class AppFacingApiTests(unittest.TestCase):
+    """docs/CONSUMER_CSS.md lists the --tf-* API; the foundation declares exactly that, on :root and body."""
+
+    def test_documented_api_matches_the_foundation(self):
+        import re
+        root = Path(__file__).resolve().parent.parent
+        doc = (root / "docs/CONSUMER_CSS.md").read_text(encoding="utf-8")
+        table = doc.split("| Variable | Role |", 1)[1].split("\n\n", 1)[0]
+        documented = set()
+        for cell in re.findall(r"^\| ([^|]+) \|", table, re.MULTILINE):
+            names = re.findall(r"`(--tf-[\w-]+)`", cell)
+            documented.update(names)
+            for suffix in re.findall(r"`(-[a-z][\w-]*)`", cell):   # `--tf-sidebar-text` / `-muted` / `-selected`
+                documented.add(names[0] + suffix)
+        foundation = (root / "static-files/css/foundation/tokens.css").read_text(encoding="utf-8")
+        block = foundation.split(":root,\nbody {", 1)[1].split("}", 1)[0]
+        declared = set(re.findall(r"(--tf-[\w-]+)\s*:", block))
+        self.assertEqual(documented, declared)
+        self.assertIn("--tf-api-version: 1;", block)

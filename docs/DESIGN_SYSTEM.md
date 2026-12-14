@@ -148,6 +148,11 @@ what every theme package can rely on. A package changes values only under `html.
 `html.app-theme-<name>` scope. It only works because themes animate through those two tokens: never write a
 literal transition duration or `transform: translate…` in a theme (a test enforces it).
 
+**App-facing API.** Below the `--app-*` block the foundation declares the versioned `--tf-*` variables
+(`--tf-api-version: 1`) that a consumer app's own CSS should read instead of `--app-*`; see
+[CONSUMER_CSS.md](CONSUMER_CSS.md). Light-shell themes with a dark side bar also set `--app-text-chrome-selected`
+for the current/selected side-menu label; `theme.sh check` measures it over the selected fill (`THEME_PAIR_CONTRAST`).
+
 ### 3.2 Theme deltas
 
 | Theme | Direction | Typography |

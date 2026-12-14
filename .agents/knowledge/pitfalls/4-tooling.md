@@ -187,6 +187,11 @@ Part of the [pitfalls index](../pitfalls.md); entry numbers are stable and cited
   `--attach` mode a page that lands on another page number (login, home, error) is an error, not a record.
 - **Dialog links without an alias** (`--dialogs 21:20`): the link is found by `pageId=21`, `p_page_id=21`,
   `clear=21` / `clear=RP,21` (friendly URLs) or `f?p=APP:21` after decoding `\u002F`, `\u0026` and `&amp;`.
+- **Live on app 102 (2026-12-14):** APEX pages carry `<base href="/ords/">`. An injected base placed in front of it
+  won, so `app.bundle.css` and the app's JS resolved under the page path and were blocked (`nosniff`), and
+  contrast was measured without the theme CSS. The page's own base is now made absolute instead. A dialog that a
+  *button* opens has no link attribute: its `apex.navigation.redirect('#action$a-dialog-open…')` call is in a
+  script, and its `trgEl` names the button to click.
 - **Limits:** the srcdoc frame inherits the tab's Content Security Policy. An app with CSP nonces blocks the
   fetched page's inline scripts (its nonce is new), so `apex.env` never appears; without `unsafe-eval` the frame
   checks (`contentWindow.eval`) fail. APEX's `history.replaceState` from `about:srcdoc` can log console errors

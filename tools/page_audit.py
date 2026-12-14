@@ -283,34 +283,45 @@ def parse_dialogs(spec: str):
 FRAME_JS = (f"const tfAuditFrame = () => document.getElementById({json.dumps(AUDIT_FRAME_ID)});")
 
 
-def frame_load_js(url: str, wait_ms: int = 8000) -> str:
-    """Fetch `url` with the tab's own session and show it in the full-tab audit iframe (srcdoc + <base href>).
-
-    srcdoc is same-origin with the tab, so the page's scripts and cookies work, and X-Frame-Options does not apply.
-    """
-    return f"""async () => {{
-  {FRAME_JS}
-  const res = await fetch({json.dumps(url)}, {{ credentials: 'same-origin', redirect: 'follow' }});
+FRAME_LOAD_TEMPLATE = r"""async () => {
+  __FRAME_JS__
+  const res = await fetch(__URL__, { credentials: 'same-origin', redirect: 'follow' });
   let html = await res.text();
-  const base = '<base href="' + res.url.replace(/"/g, '&quot;') + '">';
-  html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, m => m + base) : base + html;
+  // APEX pages carry <base href="/ords/">, relative to the page: make it absolute (srcdoc has no URL of its own).
+  // A page without one gets the fetched URL as its base.
+  const baseRe = /(<base\b[^>]*\bhref\s*=\s*["'])([^"']*)(["'])/i;
+  if (baseRe.test(html)) html = html.replace(baseRe, (m, a, h, b) => a + new URL(h, res.url).href + b);
+  else {
+    const base = '<base href="' + res.url.replace(/"/g, '&quot;') + '">';
+    html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, m => m + base) : base + html;
+  }
   let f = tfAuditFrame();
-  if (!f) {{
-    f = document.createElement('iframe'); f.id = {json.dumps(AUDIT_FRAME_ID)};
+  if (!f) {
+    f = document.createElement('iframe'); f.id = __FRAME_ID__;
     f.setAttribute('style', 'position:fixed;top:0;left:0;width:100vw;height:100vh;border:0;z-index:2147483646;background:#fff');
     document.body.appendChild(f);
-  }}
+  }
   f.style.width = '100vw';
-  await new Promise(r => {{ f.onload = r; f.srcdoc = html; }});
-  const until = Date.now() + {wait_ms};
+  await new Promise(r => { f.onload = r; f.srcdoc = html; });
+  const until = Date.now() + __WAIT__;
   let w = f.contentWindow;
-  while (Date.now() < until && !(w.apex && w.apex.env && w.document.readyState === 'complete')) {{
+  while (Date.now() < until && !(w.apex && w.apex.env && w.document.readyState === 'complete')) {
     await new Promise(r => setTimeout(r, 250)); w = f.contentWindow;
-  }}
+  }
   await new Promise(r => setTimeout(r, 1500));
-  return {{ status: res.status, finalUrl: res.url, redirected: res.redirected,
-           page: w.apex && w.apex.env ? w.apex.env.APP_PAGE_ID : null }};
-}}"""
+  return { status: res.status, finalUrl: res.url, redirected: res.redirected,
+           page: w.apex && w.apex.env ? w.apex.env.APP_PAGE_ID : null };
+}"""
+
+
+def frame_load_js(url: str, wait_ms: int = 8000) -> str:
+    """Fetch `url` with the tab's own session and show it in the full-tab audit iframe (srcdoc).
+
+    srcdoc is same-origin with the tab, so the page's scripts and cookies work, and X-Frame-Options does not apply.
+    The page's own <base href> (APEX: "/ords/") is made absolute; a page without one gets the fetched URL.
+    """
+    return (FRAME_LOAD_TEMPLATE.replace("__FRAME_JS__", FRAME_JS).replace("__URL__", json.dumps(url))
+            .replace("__FRAME_ID__", json.dumps(AUDIT_FRAME_ID)).replace("__WAIT__", str(int(wait_ms))))
 
 
 def frame_run_js(source: str) -> str:
@@ -342,39 +353,61 @@ def dialog_link_pattern(number: int) -> str:
     return (rf"(?:[?&](?:pageId|p_page_id)=|[?&]clear=(?:[\w$]*,)*|f\?p=[^:&'\"]+:){int(number)}(?!\d)")
 
 
-def dialog_click_js(number: int, alias: str, wait_ms: int = 8000) -> str:
-    """Open dialog page `number` by a real click on the link that opens it.
-
-    The link lives in the open dialog, else the audit iframe, else the tab. Its URL carries the dialogCs checksum
-    only the link adds. APEX opens the dialog in the top window (the tab), so that is where the wait looks.
-    """
-    return f"""async () => {{
-  {DIALOG_FRAME_JS} {FRAME_JS}
+DIALOG_CLICK_TEMPLATE = r"""async () => {
+  __DIALOG_FRAME_JS__ __FRAME_JS__
   const open = tfDialogFrame(), frame = tfAuditFrame();
   const ctx = open ? open.contentWindow : (frame ? frame.contentWindow : window); const doc = ctx.document;
-  const decode = v => {{ v = v.split({json.dumps(chr(92) + "u002F")}).join('/').split({json.dumps(chr(92) + "u0026")}).join('&').replace(/&amp;/g, '&');
-    try {{ return decodeURIComponent(decodeURIComponent(v)); }} catch (e) {{ return v; }} }};
-  const byId = new RegExp({json.dumps(dialog_link_pattern(number))});
-  const byAlias = new RegExp('/' + {json.dumps(re.escape(alias))} + '([?#\\x27"]|$)', 'i');
-  const target = Array.from(doc.querySelectorAll('a[href], button, [onclick], [data-link]')).find(e => {{
-    const text = decode([e.getAttribute('href'), e.getAttribute('onclick'), e.getAttribute('data-link')].filter(Boolean).join(' '));
-    return byId.test(text) || ({json.dumps(bool(alias))} && byAlias.test(text));
-  }});
-  if (!target) return {{ error: 'no link to dialog page {number} on page ' + (ctx.apex && ctx.apex.env ? ctx.apex.env.APP_PAGE_ID : '?') }};
-  target.click();
-  const until = Date.now() + {wait_ms};
-  while (Date.now() < until) {{
+  const decode = v => { v = v.split('\\u002F').join('/').split('\\u0026').join('&').replace(/&amp;/g, '&');
+    try { return decodeURIComponent(decodeURIComponent(v)); } catch (e) { return v; } };
+  const byId = new RegExp(__BY_ID__);
+  const byAlias = new RegExp('/' + __ALIAS_RE__ + '([?#\x27"]|$)', 'i');
+  const hits = text => byId.test(text) || (__HAS_ALIAS__ && byAlias.test(text));
+  let target = Array.from(doc.querySelectorAll('a[href], button, [onclick], [data-link]')).find(e =>
+    hits(decode([e.getAttribute('href'), e.getAttribute('onclick'), e.getAttribute('data-link')].filter(Boolean).join(' '))));
+  let opener = null;
+  if (!target) {
+    // A button or dynamic action opens it from a script: apex.navigation.redirect('#action$a-dialog-open?...').
+    // That call carries the dialog checksum; its trgEl names the element the visitor clicks.
+    for (const s of doc.scripts) {
+      for (const m of s.textContent.matchAll(/apex\.navigation\.redirect\(\s*'((?:[^'\\]|\\.)*)'/g)) {
+        let raw; try { raw = JSON.parse('"' + m[1].replace(/"/g, '\\"') + '"'); } catch (e) { continue; }
+        if (!hits(decode(raw))) continue;
+        const trg = /[?&]trgEl=#?([^&]+)/.exec(decode(raw));
+        target = trg ? doc.getElementById(trg[1]) : null;
+        opener = raw;
+        break;
+      }
+      if (opener) break;
+    }
+  }
+  if (!target && !opener) return { error: 'no link to dialog page __NUMBER__ on page ' + (ctx.apex && ctx.apex.env ? ctx.apex.env.APP_PAGE_ID : '?') };
+  if (target) target.click(); else ctx.apex.navigation.redirect(opener);
+  const until = Date.now() + __WAIT__;
+  while (Date.now() < until) {
     await new Promise(r => setTimeout(r, 250));
-    try {{
+    try {
       const w = tfDialogFrame() && tfDialogFrame().contentWindow;
-      if (w && w.apex && w.apex.env && String(w.apex.env.APP_PAGE_ID) === '{number}' && w.document.readyState === 'complete') {{
+      if (w && w.apex && w.apex.env && String(w.apex.env.APP_PAGE_ID) === '__NUMBER__' && w.document.readyState === 'complete') {
         await new Promise(r => setTimeout(r, 1500));
-        return {{ opened: {number}, from: ctx.apex && ctx.apex.env ? ctx.apex.env.APP_PAGE_ID : null }};
-      }}
-    }} catch (e) {{}}
-  }}
-  return {{ error: 'dialog page {number} did not open after the click' }};
-}}"""
+        return { opened: __NUMBER__, from: ctx.apex && ctx.apex.env ? ctx.apex.env.APP_PAGE_ID : null, by: target ? 'click' : 'opener' };
+      }
+    } catch (e) {}
+  }
+  return { error: 'dialog page __NUMBER__ did not open after the click' };
+}"""
+
+
+def dialog_click_js(number: int, alias: str, wait_ms: int = 8000) -> str:
+    """Open dialog page `number` by a real click on what opens it.
+
+    The link lives in the open dialog, else the audit iframe, else the tab: an element whose href/onclick names the
+    page, or the trgEl of a script's apex.navigation.redirect('#action$a-dialog-open...') (a button). Both carry the
+    dialogCs checksum only APEX adds. APEX opens the dialog in the top window (the tab), so that is where the wait looks.
+    """
+    return (DIALOG_CLICK_TEMPLATE.replace("__DIALOG_FRAME_JS__", DIALOG_FRAME_JS).replace("__FRAME_JS__", FRAME_JS)
+            .replace("__BY_ID__", json.dumps(dialog_link_pattern(number)))
+            .replace("__ALIAS_RE__", json.dumps(re.escape(alias))).replace("__HAS_ALIAS__", json.dumps(bool(alias)))
+            .replace("__NUMBER__", str(int(number))).replace("__WAIT__", str(int(wait_ms))))
 
 
 DIALOG_CLOSE_JS = ("() => { for (const b of Array.from(document.querySelectorAll('.ui-dialog .ui-dialog-titlebar-close')).reverse())"

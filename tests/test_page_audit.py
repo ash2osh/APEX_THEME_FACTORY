@@ -178,13 +178,13 @@ f().then(r => console.log(JSON.stringify(r)));
 """
         self.assertEqual(DialogScriptTests.run_node(self, script), {"ran": "frame"})
 
-    def click_script(self, href, wanted, alias):
+    def click_script(self, href, wanted, alias, scripts="[]"):
         return f"""
 const clicked = [];
 const dialogWin = {{ apex: {{ env: {{ APP_PAGE_ID: '{wanted}' }} }}, document: {{ readyState: 'complete' }} }};
 let opened = false;
 const link = {{ getAttribute: n => n === 'href' ? {json.dumps(href)} : null, click: () => {{ clicked.push(true); opened = true; }} }};
-const frameDoc = {{ querySelectorAll: () => [link] }};
+const frameDoc = {{ querySelectorAll: () => [link], scripts: SCRIPTS, getElementById: id => id === 'B42' ? link : null }};
 const frameWin = {{ apex: {{ env: {{ APP_PAGE_ID: '20' }} }}, document: frameDoc }};
 global.window = {{}};
 global.document = {{
@@ -194,13 +194,13 @@ global.document = {{
 global.setTimeout = (fn) => fn();
 const f = {dialog_click_js(wanted, alias, wait_ms=2000)};
 f().then(r => console.log(JSON.stringify({{ r, clicked: clicked.length }})));
-"""
+""".replace("SCRIPTS", scripts)
 
     def test_dialog_opens_by_a_click_on_its_link(self):
         href = ("javascript:apex.navigation.dialog('\\u002Fords\\u002Fr\\u002Fw\\u002Fapp\\u002Fedit-order"
                 "?session=1\\u0026dialogCs=abc',{title:'Edit'},'t-Dialog-page--standard',$('#R1'));")
         out = DialogScriptTests.run_node(self, self.click_script(href, 21, "edit-order"))
-        self.assertEqual(out, {"r": {"opened": 21, "from": "20"}, "clicked": 1})
+        self.assertEqual(out, {"r": {"opened": 21, "from": "20", "by": "click"}, "clicked": 1})
 
     def test_no_matching_link_is_reported_not_clicked(self):
         out = DialogScriptTests.run_node(self, self.click_script("/ords/r/w/app/other", 21, "edit-order"))
@@ -215,11 +215,19 @@ f().then(r => console.log(JSON.stringify({{ r, clicked: clicked.length }})));
                      "?clear=RP,21\\u0026session=1\\u0026dialogCs=x');"):
             with self.subTest(href=href[:40]):
                 out = DialogScriptTests.run_node(self, self.click_script(href, 21, ""))
-                self.assertEqual(out, {"r": {"opened": 21, "from": "20"}, "clicked": 1})
+                self.assertEqual(out, {"r": {"opened": 21, "from": "20", "by": "click"}, "clicked": 1})
         for href in ("f?p=100:210:777", "/ords/r/w/app/x?clear=211"):
             with self.subTest(href=href):
                 out = DialogScriptTests.run_node(self, self.click_script(href, 21, ""))
                 self.assertEqual(out["clicked"], 0)
+
+    def test_dialog_opened_from_a_script_clicks_its_trigger_element(self):
+        # Page 1910 of app 102: a button opens 1912 through apex.navigation.redirect('#action$a-dialog-open?...').
+        opener = ("apex.navigation.redirect('#action$a-dialog-open?url=\\u00252Fords\\u00252Fr\\u00252Fdemo"
+                  "\\u00252Fut\\u00252Fmodal-dialog-demo\\u00253Fclear\\u00253DRP\\u0026appId=102"
+                  "\\u0026pageId=21\\u0026trgEl=\\u002523B42');")
+        out = DialogScriptTests.run_node(self, self.click_script("#", 21, "", scripts=json.dumps([{"textContent": opener}])))
+        self.assertEqual(out, {"r": {"opened": 21, "from": "20", "by": "click"}, "clicked": 1})
 
     def test_requested_page_number(self):
         self.assertEqual(requested_page("https://h/ords/r/w/app/21?session=1"), 21)

@@ -18,8 +18,16 @@
 
 ## Open
 
-- Run the normal `page_audit.py` once on app 102 and check how many pages report `redirect`: if APEX rewrites
-  `/10` to the page alias, every page is measured twice (+2.5 s) and `path_changed` should ignore alias rewrites.
-- Run `page_audit.py --attach` once against the consumer app on its real server, and once against local app 102.
-  So far its browser code is proven on a local harness page in a real browser (X-Frame-Options DENY page loaded,
-  sibling tree-nav fill scored 2.31:1, 375 px overflow caught, dialog opened by a click), not against APEX.
+- `page_audit.py` never opens a collapsed side nav, so it never scores the side-menu labels (live, app 102 page 500:
+  the nav was collapsed; with it opened by hand the old Citrus Pop label measured 2.3:1, the new one passes). Decide
+  whether the audit should open it (DOM-only, without touching the stored nav preference).
+- Run `page_audit.py --attach` once against the consumer app on its real server (CSP, session, real dialogs).
+- Import this branch's CSS into app 102 (`scripts/apex-import.sh`, the user's call); the live app still serves
+  the old Citrus Pop/Cobalt Press/Estate Slate side-menu colours.
+
+## Checked live on app 102 (2026-12-14)
+
+- Normal audit, pages 500/406/1912 in citrus-pop and velvet-signal: no page reports a redirect (APEX keeps the
+  numeric URL), so nothing is measured twice.
+- `--attach`, same pages: 0 console errors after the `<base href>` fix, dialog 1912 opened from 1910 by a click
+  on its button, the 375 px frame width applied, and the tab was left on its URL with no frame or dialog.

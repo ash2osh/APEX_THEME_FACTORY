@@ -6,7 +6,7 @@ import tempfile
 import unittest
 
 from lib.theme_factory.archive import build_package_from_root
-from lib.theme_factory.checks import _token_issues
+from lib.theme_factory.checks import _theme_pair_issues, _token_issues
 from lib.theme_factory.recipe import load_recipe
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -58,6 +58,53 @@ class TokenCheckTests(unittest.TestCase):
         self.assertNotIn("RECIPE_DRIFT", self.codes(tokens, recipe))
         self.assertIn("RECIPE_DRIFT", self.codes(tokens.replace("--app-text-primary:     var(--cv-base2)",
                                                                 "--app-text-primary:     var(--cv-base3)"), recipe))
+
+
+SHELL = """.app-theme-demo .apex-theme-iris .t-Body-nav .t-TreeNav {
+    --a-treeview-node-selected-background-color: rgba(0, 127, 120, .11);
+    --a-treeview-node-selected-text-color: var(--app-text-chrome-selected, var(--app-color-primary));
+}
+"""
+
+
+class ThemePairContrastTests(unittest.TestCase):
+    """theme.sh check: palette fills with their contrast colour, side-bar text and selected side-menu labels."""
+
+    def codes(self, tokens: str, shell: str = "") -> list[str]:
+        root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, root)
+        (root / "css/apex").mkdir(parents=True)
+        (root / "css/tokens.css").write_text(tokens, encoding="utf-8")
+        if shell:
+            (root / "css/apex/shell.css").write_text(shell, encoding="utf-8")
+        return [issue.code for issue in _theme_pair_issues(root, root)]
+
+    CHROME = "html.app-theme-demo {\n    --app-surface-chrome: #073B3A;\n    --app-color-primary: #007F78;\n%s}\n"
+
+    def test_primary_label_on_the_dark_side_bar_fails(self):
+        # Citrus Pop before the fix: teal on its dark side bar under an 11% teal shade, 2.31:1.
+        self.assertEqual(self.codes(self.CHROME % "", SHELL), ["THEME_PAIR_CONTRAST"])
+
+    def test_a_chrome_selected_token_fixes_it(self):
+        self.assertEqual(self.codes(self.CHROME % "    --app-text-chrome-selected: #5FD4C9;\n", SHELL), [])
+
+    def test_palette_fill_with_white_text_fails(self):
+        tokens = "html.app-theme-demo {\n    --ut-palette-warning: #FF6B35;\n    --ut-palette-warning-contrast: #ffffff;\n}\n"
+        self.assertEqual(self.codes(tokens), ["THEME_PAIR_CONTRAST"])
+        self.assertEqual(self.codes(tokens.replace("#ffffff", "#000000")), [])
+
+    def test_side_bar_text_is_checked(self):
+        tokens = "html.app-theme-demo {\n    --app-surface-chrome: #1A1A26;\n    --app-text-chrome-muted: #4A4A5A;\n}\n"
+        self.assertEqual(self.codes(tokens), ["THEME_PAIR_CONTRAST"])
+
+    def test_aliases_of_iris_are_skipped(self):
+        tokens = "html.app-theme-demo {\n    --ut-palette-primary: var(--a-palette-primary);\n    --ut-palette-primary-contrast: #fff;\n}\n"
+        self.assertEqual(self.codes(tokens), [])
+
+    def test_every_sample_theme_passes(self):
+        for theme in sorted((REPO_ROOT / "sample-themes").glob("*/theme.json")):
+            with self.subTest(theme=theme.parent.name):
+                self.assertEqual(_theme_pair_issues(REPO_ROOT, theme.parent), [])
 
 
 class ReducedMotionTests(unittest.TestCase):

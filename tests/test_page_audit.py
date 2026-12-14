@@ -8,7 +8,7 @@ from pathlib import Path
 from tools.browser_check import _contrast_function
 from tools.page_audit import (
     dialog_click_js, dialog_open_js, dialog_routes, dialog_run_js, frame_load_js, frame_run_js, frame_width_js,
-    measure_contrast, page_sources, parse_dialogs, path_changed, with_session,
+    main, measure_contrast, page_sources, parse_dialogs, path_changed, requested_page, with_session,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -206,6 +206,49 @@ f().then(r => console.log(JSON.stringify({{ r, clicked: clicked.length }})));
         out = DialogScriptTests.run_node(self, self.click_script("/ords/r/w/app/other", 21, "edit-order"))
         self.assertIn("no link to dialog page 21", out["r"]["error"])
         self.assertEqual(out["clicked"], 0)
+
+    def test_dialog_opens_from_legacy_and_friendly_links_without_an_alias(self):
+        # A hand-given --dialogs 21:20 has no alias: the page number must be found in real link shapes.
+        for href in ("f?p=100:21:777::NO::P21_ID:5",
+                     "/ords/r/w/app/edit-order?p21_id=5&amp;clear=21&amp;session=1",
+                     "javascript:apex.navigation.dialog('\\u002Fords\\u002Fr\\u002Fw\\u002Fapp\\u002Fedit"
+                     "?clear=RP,21\\u0026session=1\\u0026dialogCs=x');"):
+            with self.subTest(href=href[:40]):
+                out = DialogScriptTests.run_node(self, self.click_script(href, 21, ""))
+                self.assertEqual(out, {"r": {"opened": 21, "from": "20"}, "clicked": 1})
+        for href in ("f?p=100:210:777", "/ords/r/w/app/x?clear=211"):
+            with self.subTest(href=href):
+                out = DialogScriptTests.run_node(self, self.click_script(href, 21, ""))
+                self.assertEqual(out["clicked"], 0)
+
+    def test_requested_page_number(self):
+        self.assertEqual(requested_page("https://h/ords/r/w/app/21?session=1"), 21)
+        self.assertIsNone(requested_page("https://h/ords/r/w/app/home?session=1"))
+
+    def test_no_signed_in_tab_leaves_no_css_server_running(self):
+        from unittest import mock
+        import tools.page_audit as audit
+        with mock.patch.object(audit, "BrowserClient"), \
+                mock.patch.object(audit, "find_signed_in_tab", side_effect=RuntimeError("no tab")), \
+                mock.patch.object(audit, "start_css_server") as server, tempfile.TemporaryDirectory() as folder:
+            with self.assertRaises(RuntimeError):
+                main(["--attach", "--label", "t", "--base", "https://h/ords/r/w/app", "--pages", "1",
+                      "--inject-css", "--out", str(Path(folder) / "o.jsonl")])
+        server.assert_not_called()
+
+    def test_attached_page_that_lands_elsewhere_is_an_error(self):
+        from unittest import mock
+        import tools.page_audit as audit
+
+        class Browser:
+            host = row_started_ms = None
+            def __init__(self, *_):
+                pass
+            def evaluate(self, function, timeout=None):
+                return {"status": 200, "finalUrl": "https://h/ords/r/w/app/login", "redirected": True, "page": "9999"}
+        with mock.patch.object(audit, "LiveBrowserMatrix", Browser):
+            with self.assertRaisesRegex(RuntimeError, "landed on page 9999, not 21"):
+                audit.audit_page_attached(None, 1, "https://h/ords/r/w/app/21?session=1", "h", ["linen"], [], [375])
 
 
 class RedirectRemeasureTests(unittest.TestCase):

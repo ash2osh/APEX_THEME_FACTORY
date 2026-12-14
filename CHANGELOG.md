@@ -11,12 +11,15 @@
 
 ### Themes and checks
 
-- `theme.sh check` measures each theme's own colour pairs (`THEME_PAIR_CONTRAST`, AA 4.5:1): Iris palette fills with
-  their contrast colour, side-bar text, and the selected/current side-menu label over its fill on the side bar.
+- `theme.sh check` measures each theme's own colour pairs (`THEME_PAIR_CONTRAST`, AA 4.5:1): the app-facing `--tf-*`
+  pairs and the selected/current side-menu label over its fill on the side bar. Pairs that alias Iris are left to the live
+  audit, with a `THEME_PAIRS_UNRESOLVED` note when only some of a theme's pairs resolve.
+- The dark themes and Linen declare `--app-text-chrome`, `-muted` and `-selected` as their side bar paints them, so
+  `--tf-sidebar-*` matches what is on screen.
 - Citrus Pop, Cobalt Press and Estate Slate: the selected side-menu label was the primary colour on the dark side bar
   (2.3–3.3:1); a new `--app-text-chrome-selected` token carries a light tint (6.3–8.0:1).
-- Offline gate: a dialog button in a footer slot (create, next, previous, close …) must sit in a footer region
-  (`lib/theme_factory/dialog_slots.py`).
+- Offline gate: a dialog button in a Buttons Container footer slot (create, next, previous, close …) must sit in a
+  footer region (`lib/theme_factory/dialog_slots.py`).
 
 ### For consumer apps
 

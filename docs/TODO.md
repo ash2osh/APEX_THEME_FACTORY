@@ -18,6 +18,8 @@
 
 ## Open
 
+- Run the normal `page_audit.py` once on app 102 and check how many pages report `redirect`: if APEX rewrites
+  `/10` to the page alias, every page is measured twice (+2.5 s) and `path_changed` should ignore alias rewrites.
 - Run `page_audit.py --attach` once against the consumer app on its real server, and once against local app 102.
   So far its browser code is proven on a local harness page in a real browser (X-Frame-Options DENY page loaded,
   sibling tree-nav fill scored 2.31:1, 375 px overflow caught, dialog opened by a click), not against APEX.

@@ -14,9 +14,14 @@ add `--strict` to fail on warnings too, `--json` for a machine-readable report.
 
 ## 1. Read the versioned API, not package internals
 
-The themes expose a small set of variables for app CSS. They are declared by every package (and with Iris
-defaults when no theme is active), and every text/fill pair passes WCAG AA (4.5:1) in every sample theme:
-`theme.sh check` fails a theme that breaks one (`THEME_PAIR_CONTRAST`, `TOKEN_CONTRAST`).
+The themes expose a small set of variables for app CSS. Every package declares them, and with no theme active
+they carry the Iris defaults. `theme.sh check` measures each text/fill pair below against WCAG AA (4.5:1) and fails
+a theme that misses one (`THEME_PAIR_CONTRAST`). It can only measure colours the theme's own tokens resolve to.
+A theme that aliases Iris for every pair (Linen) is left to the live contrast audit; a theme where only some pairs
+resolve gets a `THEME_PAIRS_UNRESOLVED` note naming the rest. In the other eight sample themes every pair is measured
+and passes.
+
+They are declared on `body` as well as `:root`, so override one on `body` or a lower element, not on `:root`.
 
 | Variable | Role |
 |---|---|
@@ -25,7 +30,7 @@ defaults when no theme is active), and every text/fill pair passes WCAG AA (4.5:
 | `--tf-text` / `--tf-text-muted` | body text / labels, subtitles (on either surface) |
 | `--tf-border` / `--tf-radius` | decorative hairline / the theme's medium radius |
 | `--tf-sidebar-background` | side navigation fill |
-| `--tf-sidebar-text` / `-muted` / `-selected` | side-menu labels: normal, secondary, current or selected item |
+| `--tf-sidebar-text` / `-muted` / `-selected` | text on `--tf-sidebar-background`: normal, secondary, and the colour the theme gives the current or selected item |
 | `--tf-primary` / `--tf-on-primary` | primary fill / text on it |
 | `--tf-primary-text` | primary as text on `--tf-surface-raised` (links, emphasis) |
 | `--tf-success`, `--tf-warning`, `--tf-danger`, `--tf-info` | status fills |

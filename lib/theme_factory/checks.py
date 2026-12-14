@@ -177,16 +177,24 @@ RECIPE_TOKEN_ROLES = (
 )
 
 
-# The theme's own fill/text pairs (WCAG AA 4.5:1): Iris palette fills with their contrast colour, and the side bar.
+# The app-facing --tf-* pairs (docs/CONSUMER_CSS.md), WCAG AA 4.5:1, resolved from the foundation plus the theme's
+# css/tokens.css: what a consumer app gets when it puts one on the other.
 THEME_PAIR_CONTRAST = (
-    ("--ut-palette-primary-contrast", "--ut-palette-primary"),
-    ("--ut-palette-success-contrast", "--ut-palette-success"),
-    ("--ut-palette-warning-contrast", "--ut-palette-warning"),
-    ("--ut-palette-danger-contrast", "--ut-palette-danger"),
-    ("--ut-palette-info-contrast", "--ut-palette-info"),
-    ("--app-text-chrome", "--app-surface-chrome"),
-    ("--app-text-chrome-muted", "--app-surface-chrome"),
+    ("--tf-on-primary", "--tf-primary"),
+    ("--tf-on-success", "--tf-success"),
+    ("--tf-on-warning", "--tf-warning"),
+    ("--tf-on-danger", "--tf-danger"),
+    ("--tf-on-info", "--tf-info"),
+    ("--tf-text", "--tf-surface-page"),
+    ("--tf-text", "--tf-surface-raised"),
+    ("--tf-text-muted", "--tf-surface-page"),
+    ("--tf-text-muted", "--tf-surface-raised"),
+    ("--tf-primary-text", "--tf-surface-raised"),
+    ("--tf-sidebar-text", "--tf-sidebar-background"),
+    ("--tf-sidebar-text-muted", "--tf-sidebar-background"),
+    ("--tf-sidebar-text-selected", "--tf-sidebar-background"),
 )
+FOUNDATION_TOKENS = Path("static-files/css/foundation/tokens.css")
 # Side-menu labels read from css/apex/shell.css: text property -> its fill, drawn over --app-surface-chrome.
 NAV_STATE_PAIRS = (
     ("--a-treeview-node-selected-text-color", "--a-treeview-node-selected-background-color"),
@@ -232,46 +240,60 @@ def _hex(color: tuple[float, float, float, float]) -> str:
     return "#" + "".join(f"{round(value * 255):02X}" for value in color[:3])
 
 
-def theme_pair_contrast(theme_root: Path) -> list[tuple[str, str, str, str, float]]:
-    """Every resolvable theme pair as (foreground, background, fg hex, bg hex, ratio); unresolvable pairs are left out."""
+def theme_pair_contrast(theme_root: Path, repo_root: Path | None = None) -> tuple[list, list]:
+    """(measured, unresolved): measured pairs as (foreground, background, fg hex, bg hex, ratio); unresolved pairs as
+    (foreground, background), left to the live audit (a theme that aliases Iris has no literal to measure here)."""
     tokens_path = theme_root / "css/tokens.css"
     if not tokens_path.is_file():
-        return []
-    declarations = _css_declarations(tokens_path.read_text(encoding="utf-8"))
-    results = []
+        return [], []
+    theme = _css_declarations(tokens_path.read_text(encoding="utf-8"))
+    foundation_path = (repo_root or theme_root.parent.parent) / FOUNDATION_TOKENS
+    foundation = _css_declarations(foundation_path.read_text(encoding="utf-8")) if foundation_path.is_file() else {}
+    declarations = {**foundation, **theme}
+    results, unresolved = [], []
     for foreground, background in THEME_PAIR_CONTRAST:
         fg = _rgba(f"var({foreground})", declarations)
         bg = _rgba(f"var({background})", declarations)
         if fg is None or bg is None:
+            unresolved.append((foreground, background))
             continue
         under = _hex(bg)
         results.append((foreground, background, _over(fg, under), under, contrast_ratio(_over(fg, under), under)))
     shell = theme_root / "css/apex/shell.css"
     chrome = _rgba("var(--app-surface-chrome)", declarations)
-    if shell.is_file() and chrome is not None:
+    if shell.is_file():
         merged = {**declarations, **_css_declarations(shell.read_text(encoding="utf-8"))}
         for text_name, fill_name in NAV_STATE_PAIRS:
             if text_name not in merged:
                 continue
             fg = _rgba(f"var({text_name})", merged)
-            if fg is None:
+            if fg is None or chrome is None:
+                unresolved.append((text_name, f"{fill_name} over --app-surface-chrome"))
                 continue
             fill = _rgba(f"var({fill_name})", merged)
             under = _over(fill, _hex(chrome)) if fill is not None else _hex(chrome)
             shown = _over(fg, under)
             results.append((text_name, f"{fill_name} over --app-surface-chrome", shown, under, contrast_ratio(shown, under)))
-    return results
+    return results, unresolved
 
 
 def _theme_pair_issues(repo_root: Path, theme_root: Path) -> list[CheckIssue]:
-    """Build-time contrast of the theme's own colour pairs: palette fills, side-bar text, selected side-menu labels."""
+    """Build-time contrast of the theme's own colour pairs: the --tf-* API pairs and the selected side-menu labels."""
     issues = []
-    for foreground, background, fg, bg, ratio in theme_pair_contrast(theme_root):
+    measured, unresolved = theme_pair_contrast(theme_root, repo_root)
+    for foreground, background, fg, bg, ratio in measured:
         if ratio < 4.5:
             path = "css/apex/shell.css" if foreground.startswith("--a-treeview") else "css/tokens.css"
             issues.append(CheckIssue("error", "THEME_PAIR_CONTRAST",
                                      f"{foreground} on {background} is {ratio:.2f}:1 ({fg} on {bg}); AA needs 4.5:1",
                                      _relative(repo_root, theme_root / path)))
+    # As with TOKENS_UNRESOLVED: a theme that aliases Iris for every pair (Linen) is a deliberate design, left to the
+    # live audit; only a partial mix, where some pairs escape the check, is worth a note.
+    if unresolved and measured:
+        issues.append(CheckIssue("info", "THEME_PAIRS_UNRESOLVED",
+                                 f"{len(unresolved)} pair(s) alias Iris, so not measured here (the live audit does): "
+                                 + ", ".join(f"{fg} on {bg}" for fg, bg in unresolved),
+                                 _relative(repo_root, theme_root / "css/tokens.css")))
     return issues
 
 

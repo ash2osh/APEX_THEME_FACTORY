@@ -15,7 +15,9 @@ import re
 import sys
 
 DIALOG_MODES = {"modalDialog", "nonModalDialog", "drawer"}
-# Button slots of the Buttons Container region template that belong in the dialog's button bar.
+# Button slots of the Buttons Container region template that belong in the dialog's button bar. The same slot
+# names are header button positions of the Standard region template, so only Buttons Container regions are checked.
+BUTTONS_CONTAINER_TEMPLATES = {"buttons-container"}
 FOOTER_BUTTON_SLOTS = {"create", "next", "previous", "close", "change", "delete", "edit", "help", "copy"}
 # Page positions of the dialog and wizard page templates that render as the footer button bar.
 FOOTER_REGION_SLOTS = {"dialogFooter", "wizardButtons"}
@@ -25,6 +27,7 @@ _BLOCK_START = re.compile(r"^    (\w+)(?: (\S+))? \($")
 _SLOT = re.compile(r"^\s*slot:\s*(\S+)", re.MULTILINE)
 _REGION = re.compile(r"^\s*region:\s*@(\S+)", re.MULTILINE)
 _PARENT = re.compile(r"^\s*parentRegion:\s*@(\S+)", re.MULTILINE)
+_TEMPLATE = re.compile(r"^\s*template:\s*@/(\S+)", re.MULTILINE)
 
 
 @dataclass(frozen=True)
@@ -61,11 +64,14 @@ def page_issues(text: str, page_file: str = "") -> list[SlotIssue]:
         return []
     blocks = list(_blocks(text))
     regions: dict[str, tuple[str, str]] = {}
+    templates: dict[str, str] = {}
     for kind, name, body in blocks:
         if kind == "region" and name:
             slot = _SLOT.search(body)
             parent = _PARENT.search(body)
+            template = _TEMPLATE.search(body)
             regions[name] = (slot.group(1) if slot else "", parent.group(1) if parent else "")
+            templates[name] = template.group(1) if template else ""
 
     def page_slot(region: str) -> str:
         """The page position a region renders in: a sub-region renders where its top-level ancestor does."""
@@ -82,6 +88,8 @@ def page_issues(text: str, page_file: str = "") -> list[SlotIssue]:
         slot, region = _SLOT.search(body), _REGION.search(body)
         if not slot or not region or slot.group(1) not in FOOTER_BUTTON_SLOTS:
             continue
+        if templates.get(region.group(1)) not in BUTTONS_CONTAINER_TEMPLATES:
+            continue   # a Standard region's own header button positions share these names
         where = page_slot(region.group(1))
         if where and where not in FOOTER_REGION_SLOTS:
             issues.append(SlotIssue(page_file, name, slot.group(1), region.group(1), where))

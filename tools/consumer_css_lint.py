@@ -6,7 +6,7 @@
 Exit 0 when there are no errors (warnings too with --strict), 1 otherwise, 2 on a usage or read error.
 Rules:
   BRAND_TOKEN_SCOPE  error    a --brand-c-* token defined outside the brand scope html:not([class*="app-theme-"])
-  LITERAL_COLOR      warning  a literal colour outside the brand and theme-only scopes; write var(--brand-c-<hex>, var(--tf-...))
+  LITERAL_COLOR      warning  a literal colour (also in a custom property) outside the brand and theme-only scopes; write var(--brand-c-<hex>, var(--tf-...))
   WHITE_ON_FILL      warning  white text on a var() fill; use the fill's contrast colour (--tf-on-primary ...)
   INTERNAL_TOKEN     warning  reads a package-internal token (--app-*); read the versioned --tf-* API instead
   CARD_OUTER_LEVEL   warning  border/radius on li.a-CardView-item or a fill on .a-CardView-badgeValue (pitfalls §1.15)
@@ -21,14 +21,33 @@ from pathlib import Path
 import re
 import sys
 
-BRAND_SCOPE = re.compile(r'html:not\(\[class\*=["\']?app-theme-["\']?\]\)')
-THEME_SCOPE = re.compile(r'html\[class\*=["\']?app-theme-["\']?\]|\.app-theme-[a-z0-9-]+|html\.app-theme-')
-COLOR = re.compile(r"(?i)#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?)\([^)]*\)|\b(?:white|black)\b")
-WHITE = re.compile(r"(?i)^(?:#fff(?:f)?|#ffffff(?:ff)?|white|rgba?\(\s*255\s*,\s*255\s*,\s*255\s*(?:,\s*1(?:\.0*)?\s*)?\))$")
+BRAND_SCOPE = re.compile(r'html:not\(\[class\*=["\']?app-theme-?["\']?\]\)')
+THEME_SCOPE = re.compile(r'html\[class\*=["\']?app-theme-?["\']?\]|\.app-theme-[a-z0-9-]+|html\.app-theme-')
+NOT_RE = re.compile(r":not\((?:[^()]|\([^()]*\))*\)")
+# CSS named colours (CSS Color 4), so `color: red` is a literal colour too.
+NAMED_COLORS = (
+    "aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown burlywood "
+    "cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan darkgoldenrod darkgray "
+    "darkgreen darkgrey darkkhaki darkmagenta darkolivegreen darkorange darkorchid darkred darksalmon darkseagreen "
+    "darkslateblue darkslategray darkslategrey darkturquoise darkviolet deeppink deepskyblue dimgray dimgrey dodgerblue "
+    "firebrick floralwhite forestgreen fuchsia gainsboro ghostwhite gold goldenrod gray green greenyellow grey honeydew "
+    "hotpink indianred indigo ivory khaki lavender lavenderblush lawngreen lemonchiffon lightblue lightcoral lightcyan "
+    "lightgoldenrodyellow lightgray lightgreen lightgrey lightpink lightsalmon lightseagreen lightskyblue lightslategray "
+    "lightslategrey lightsteelblue lightyellow lime limegreen linen magenta maroon mediumaquamarine mediumblue "
+    "mediumorchid mediumpurple mediumseagreen mediumslateblue mediumspringgreen mediumturquoise mediumvioletred "
+    "midnightblue mintcream mistyrose moccasin navajowhite navy oldlace olive olivedrab orange orangered orchid "
+    "palegoldenrod palegreen paleturquoise palevioletred papayawhip peachpuff peru pink plum powderblue purple "
+    "rebeccapurple red rosybrown royalblue saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue "
+    "slateblue slategray slategrey snow springgreen steelblue tan teal thistle tomato turquoise violet wheat white "
+    "whitesmoke yellow yellowgreen"
+).split()
+COLOR = re.compile(r"(?i)#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\([^)]*\)|"
+                   r"(?<![\w-])(?:" + "|".join(NAMED_COLORS) + r")(?![\w-])")
+WHITE = re.compile(r"(?i)^(?:#fff(?:f)?|#ffffff(?:ff)?|white|rgba?\(\s*255[\s,]+255[\s,]+255\s*(?:[,/]\s*1(?:\.0*)?\s*|[,/]\s*100%\s*)?\))$")
 NEUTRAL = {"transparent", "inherit", "currentcolor", "initial", "unset", "none"}
-COLOR_PROPERTIES = re.compile(r"^(?:color|background(?:-color)?|border(?:-[a-z-]+)?-color|border(?:-[a-z]+)?|outline(?:-color)?|"
-                              r"fill|stroke|box-shadow|text-decoration-color|caret-color|accent-color)$")
-
+COLOR_PROPERTIES = re.compile(r"^(?:color|background(?:-[a-z-]+)?|border(?:-[a-z-]+)?|outline(?:-[a-z-]+)?|fill|stroke|"
+                              r"(?:box|text)-shadow|text-decoration(?:-color)?|caret-color|accent-color|"
+                              r"column-rule(?:-color)?|text-emphasis(?:-color)?)$")
 
 @dataclass(frozen=True)
 class Finding:
@@ -51,8 +70,31 @@ class Rule:
 
 
 def _strip_comments(text: str) -> str:
-    """Blank out comments, keeping newlines so line numbers survive."""
-    return re.sub(r"/\*.*?\*/", lambda m: re.sub(r"[^\n]", " ", m.group(0)), text, flags=re.DOTALL)
+    """Blank out comments, and braces or semicolons inside strings (content: "{"), keeping every newline so line
+    numbers survive and every string's other characters so selectors such as [class*="app-theme-"] still read."""
+    out, index, quote = [], 0, ""
+    while index < len(text):
+        character = text[index]
+        if quote:
+            if character == "\\" and index + 1 < len(text):
+                out.append("  " if text[index + 1] != "\n" else " \n")
+                index += 2
+                continue
+            if character == quote:
+                quote = ""
+            out.append(" " if character in "{};" else character)
+        elif text.startswith("/*", index):
+            end = text.find("*/", index + 2)
+            end = len(text) if end < 0 else end + 2
+            out.append(re.sub(r"[^\n]", " ", text[index:end]))
+            index = end
+            continue
+        else:
+            if character in "\"'":
+                quote = character
+            out.append(character)
+        index += 1
+    return "".join(out)
 
 
 def parse_rules(text: str) -> list[Rule]:
@@ -77,7 +119,7 @@ def parse_rules(text: str) -> list[Rule]:
                 cursor += 1
             body_end = cursor - 1
             if selector.startswith("@"):
-                if re.match(r"@(media|supports|layer|container|document)\b", selector):
+                if re.match(r"@(media|supports|layer|container|document|scope)\b", selector):
                     walk(brace + 1, body_end)
             else:
                 lead = len(text[selector_start:brace]) - len(text[selector_start:brace].lstrip())
@@ -112,8 +154,9 @@ def _selectors(selector: str) -> list[str]:
 
 
 def _literal_colours(value: str) -> list[str]:
-    """Literal colours in a value, ignoring the fallbacks of var() (var(--brand-c-x, #fff) is the intended form)."""
-    without_vars = value
+    """Literal colours in a value, ignoring the fallbacks of var() (var(--brand-c-x, #fff) is the intended form)
+    and url() (a file named white-paper.png is not a colour)."""
+    without_vars = re.sub(r"(?i)url\((?:[^()]|\([^()]*\))*\)|\"[^\"]*\"|'[^']*'", "", value)
     while True:
         reduced = re.sub(r"var\([^()]*(?:\([^()]*\)[^()]*)*\)", "", without_vars)
         if reduced == without_vars:
@@ -127,7 +170,9 @@ def lint_text(text: str, path: str = "<css>") -> list[Finding]:
     for rule in parse_rules(text):
         selectors = _selectors(rule.selector)
         brand = bool(selectors) and all(BRAND_SCOPE.search(s) for s in selectors)
-        theme_only = bool(selectors) and all(THEME_SCOPE.search(s) and not BRAND_SCOPE.search(s) for s in selectors)
+        # A theme named inside :not() is the opposite of theme-only: the rule applies under every other theme.
+        theme_only = bool(selectors) and all(THEME_SCOPE.search(NOT_RE.sub("", s)) and not BRAND_SCOPE.search(s)
+                                             for s in selectors)
         declarations = _declarations(rule)
         props = {name: value for name, value, _line in declarations}
 
@@ -148,7 +193,20 @@ def lint_text(text: str, path: str = "<css>") -> list[Finding]:
             # A fixed status tint keeps its fixed text colour; a theme-only section is deliberate per-theme CSS.
             fixed_tint = (background_literal and text_literal) or theme_only
             for name, value, line in declarations:
-                if name.startswith("--") or not COLOR_PROPERTIES.match(name) or fixed_tint:
+                if fixed_tint:
+                    continue
+                if name.startswith("--"):
+                    # A custom property holding a fixed colour freezes it as surely as a property does.
+                    if name.startswith(("--brand-c-", "--tf-")):
+                        continue
+                    literals = [c for c in _literal_colours(value) if c.lower() not in NEUTRAL]
+                    if literals:
+                        findings.append(Finding(path, line, "warning", "LITERAL_COLOR",
+                                                f"{name}: {literals[0]} is fixed under every theme; define it as a "
+                                                "--brand-c-<hex> token in the brand scope and read it with a --tf-* "
+                                                "fallback, or move it to a theme-only section"))
+                    continue
+                if not COLOR_PROPERTIES.match(name):
                     continue
                 literals = [c for c in _literal_colours(value) if c.lower() not in NEUTRAL]
                 if literals:
@@ -156,7 +214,7 @@ def lint_text(text: str, path: str = "<css>") -> list[Finding]:
                                             f"{name}: {literals[0]} is fixed under every theme; write "
                                             f"var(--brand-c-<hex>, var(--tf-...)) with the token defined in the brand "
                                             f"scope, or move it to a theme-only section"))
-            colour = props.get("color", "").strip()
+            colour = re.sub(r"(?i)\s*!important$", "", props.get("color", "").strip())
             fill = next((v for v in backgrounds if v and "var(" in v), None)
             if WHITE.match(colour) and fill:
                 line = next(line for name, _v, line in declarations if name == "color")
@@ -167,14 +225,14 @@ def lint_text(text: str, path: str = "<css>") -> list[Finding]:
         if not brand and not theme_only:
             for selector in selectors:
                 last = re.split(r"\s*[>+~\s]\s*", selector.strip())[-1]
-                if ".a-CardView-item" in last:
+                if re.search(r"\.a-CardView-item(?![\w-])", last):
                     for name, _value, line in declarations:
                         if name.startswith("border"):
                             findings.append(Finding(path, line, "warning", "CARD_OUTER_LEVEL",
                                                     f"{name} on .a-CardView-item doubles the themes' own card outline "
                                                     "(they style .a-CardView); set --a-cv-* atoms on the region instead "
                                                     "(pitfalls §1.15)"))
-                if ".a-CardView-badgeValue" in last:
+                if re.search(r"\.a-CardView-badgeValue(?![\w-])", last):
                     for name, _value, line in declarations:
                         if name.startswith("background"):
                             findings.append(Finding(path, line, "warning", "CARD_OUTER_LEVEL",

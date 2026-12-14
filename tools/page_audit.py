@@ -336,6 +336,12 @@ def frame_close_js() -> str:
     return f"() => {{ {FRAME_JS} const f = tfAuditFrame(); if (f) f.remove(); return true; }}"
 
 
+def dialog_link_pattern(number: int) -> str:
+    """A JS RegExp source that finds page `number` in a decoded link: pageId=N, p_page_id=N, clear=N (friendly
+    URLs) clear=RP,N, or f?p=APP:N (legacy URLs), with no digit after N."""
+    return (rf"(?:[?&](?:pageId|p_page_id)=|[?&]clear=(?:[\w$]*,)*|f\?p=[^:&'\"]+:){int(number)}(?!\d)")
+
+
 def dialog_click_js(number: int, alias: str, wait_ms: int = 8000) -> str:
     """Open dialog page `number` by a real click on the link that opens it.
 
@@ -346,9 +352,10 @@ def dialog_click_js(number: int, alias: str, wait_ms: int = 8000) -> str:
   {DIALOG_FRAME_JS} {FRAME_JS}
   const open = tfDialogFrame(), frame = tfAuditFrame();
   const ctx = open ? open.contentWindow : (frame ? frame.contentWindow : window); const doc = ctx.document;
-  const decode = v => {{ try {{ return decodeURIComponent(decodeURIComponent(v.replace(/\\\\u002F/gi, '/'))); }} catch (e) {{ return v.replace(/\\\\u002F/gi, '/'); }} }};
-  const byId = new RegExp('[?&](pageId|p_page_id)={number}(&|$|\\\\b)');
-  const byAlias = new RegExp('/' + {json.dumps(alias)} + '([?#\\x27"]|$)', 'i');
+  const decode = v => {{ v = v.split({json.dumps(chr(92) + "u002F")}).join('/').split({json.dumps(chr(92) + "u0026")}).join('&').replace(/&amp;/g, '&');
+    try {{ return decodeURIComponent(decodeURIComponent(v)); }} catch (e) {{ return v; }} }};
+  const byId = new RegExp({json.dumps(dialog_link_pattern(number))});
+  const byAlias = new RegExp('/' + {json.dumps(re.escape(alias))} + '([?#\\x27"]|$)', 'i');
   const target = Array.from(doc.querySelectorAll('a[href], button, [onclick], [data-link]')).find(e => {{
     const text = decode([e.getAttribute('href'), e.getAttribute('onclick'), e.getAttribute('data-link')].filter(Boolean).join(' '));
     return byId.test(text) || ({json.dumps(bool(alias))} && byAlias.test(text));
@@ -488,7 +495,7 @@ def measure_contrast(browser, themes: List[str], wrap=_same, redirected_to: str 
 
     contrast = once()
     if redirected_to:
-        first = {theme: value.get("failures") for theme, value in contrast.items()}
+        first = {theme: (value or {}).get("failures") for theme, value in contrast.items()}
         time.sleep(settle_s)
         contrast = once()
         if record is not None:
@@ -614,7 +621,12 @@ def audit_page_attached(client: BrowserClient, page_id: int, url: str, host: str
     loaded = browser.evaluate(frame_load_js(url), timeout=30000)
     if not isinstance(loaded, dict) or loaded.get("error") or not loaded.get("page"):
         raise RuntimeError(f"Loading {url} into the audit frame: {loaded}")
-    number = route[-1]["page"] if route else int(loaded["page"])
+    landed = int(loaded["page"])
+    requested = requested_page(url)
+    if requested is not None and landed != requested:
+        # A redirect to login, home or an error page: those numbers must not be recorded as this page's.
+        raise RuntimeError(f"{url} landed on page {landed}, not {requested} (redirected to {loaded.get('finalUrl')})")
+    number = route[-1]["page"] if route else landed
     record: Dict = {"page": number, "url": url, "status": loaded.get("status"), "attached": True}
     wrap = frame_run_js
     try:
@@ -644,7 +656,7 @@ def audit_page_attached(client: BrowserClient, page_id: int, url: str, host: str
                         layouts[theme] = browser.evaluate(wrap(OVERFLOW_JS))
                 finally:
                     browser.call("evaluate_script", function=wrap(theme_restore_js()))
-                record[f"overflow_{width}"] = {"width": applied.get("width"), "byTheme": layouts}
+                record[f"overflow_{width}"] = {"width": (applied or {}).get("width"), "byTheme": layouts}
             browser.evaluate(frame_width_js(None))
     finally:
         if route:
@@ -659,7 +671,7 @@ def find_signed_in_tab(client: BrowserClient, origin: str, wanted: Optional[int]
     tabs = []
     for line in _text(client.call_tool("list_pages", {})).splitlines():
         match = re.match(r"^(\d+): .*?(https?://[^\s)]+)", line.strip())
-        if match and match.group(2).startswith(origin):
+        if match and "{0.scheme}://{0.netloc}".format(urlsplit(match.group(2))) == origin:
             tabs.append(int(match.group(1)))
     for index in ([wanted] if wanted is not None else tabs):
         try:
@@ -674,6 +686,12 @@ def find_signed_in_tab(client: BrowserClient, origin: str, wanted: Optional[int]
 
 SESSION_JS = ("() => ({ session: (typeof apex !== 'undefined' && apex.env) ? apex.env.APP_SESSION : null,"
               " app: (typeof apex !== 'undefined' && apex.env) ? apex.env.APP_ID : null })")
+
+
+def requested_page(url: str) -> Optional[int]:
+    """The page number in a .../<number>[?...] URL; None for an alias URL, whose number is not known here."""
+    last = urlsplit(url).path.rstrip("/").rsplit("/", 1)[-1]
+    return int(last) if last.isdigit() else None
 
 
 def with_session(url: str, session: str) -> str:
@@ -859,12 +877,14 @@ def main_attached(args) -> int:
     origin = "{0.scheme}://{0.netloc}".format(urlsplit(args.base))
     css_urls = [f"http://127.0.0.1:{args.css_port}/{t}/theme.css" for t in themes if t != BARE] if args.inject_css else []
     client = BrowserClient()
-    server = start_css_server(args.css_port) if args.inject_css else None
-    page_id = find_signed_in_tab(client, origin, args.tab)
-    session = (_json_result(client.call_tool("evaluate_script", {"pageId": page_id, "function": SESSION_JS})) or {}).get("session")
+    server = None
+    page_id = None
     audit_failed = False
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     try:
+        page_id = find_signed_in_tab(client, origin, args.tab)
+        session = (_json_result(client.call_tool("evaluate_script", {"pageId": page_id, "function": SESSION_JS})) or {}).get("session")
+        server = start_css_server(args.css_port) if args.inject_css else None
         with open(args.out, "w", encoding="utf-8") as out:
             for number in pages:
                 url = f"{args.base}/{number}"
@@ -899,13 +919,18 @@ def main_attached(args) -> int:
                 print(f"{args.label} page {number}{via}: contrast={ {t: v.get('failures') for t, v in record['contrast'].items()} }"
                       f"{again} console={len(record['console'])} failed={len(record['failed'])}", flush=True)
     finally:
-        try:
-            client.call_tool("evaluate_script", {"pageId": page_id, "function": DIALOG_CLOSE_JS})
-            client.call_tool("evaluate_script", {"pageId": page_id, "function": frame_close_js()})
-        except Exception:
-            pass
+        if page_id is not None:
+            try:
+                client.call_tool("evaluate_script", {"pageId": page_id, "function": DIALOG_CLOSE_JS})
+                client.call_tool("evaluate_script", {"pageId": page_id, "function": frame_close_js()})
+            except Exception:
+                pass
         if server is not None:
             server.terminate()
+            try:
+                server.wait(timeout=5)
+            except Exception:
+                server.kill()
     return int(audit_failed)
 
 

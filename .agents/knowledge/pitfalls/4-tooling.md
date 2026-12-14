@@ -183,7 +183,14 @@ Part of the [pitfalls index](../pitfalls.md); entry numbers are stable and cited
   `<base href>` (same-origin, so XFO does not apply); widths are the iframe's width. Dialogs open by `click()` on the
   parent's link, and the checks then run in the top window's dialog frame.
 - **Also:** a page reached through a redirect measured differently 2.5 s after load: the audit measures it again
-  (`REDIRECT_SETTLE_S`) and keeps the later numbers, with the first counts in `redirect.firstFailures`.
+  (`REDIRECT_SETTLE_S`) and keeps the later numbers, with the first counts in `redirect.firstFailures`. In
+  `--attach` mode a page that lands on another page number (login, home, error) is an error, not a record.
+- **Dialog links without an alias** (`--dialogs 21:20`): the link is found by `pageId=21`, `p_page_id=21`,
+  `clear=21` / `clear=RP,21` (friendly URLs) or `f?p=APP:21` after decoding `\u002F`, `\u0026` and `&amp;`.
+- **Limits:** the srcdoc frame inherits the tab's Content Security Policy. An app with CSP nonces blocks the
+  fetched page's inline scripts (its nonce is new), so `apex.env` never appears; without `unsafe-eval` the frame
+  checks (`contentWindow.eval`) fail. APEX's `history.replaceState` from `about:srcdoc` can log console errors
+  that are the frame's, not the page's: read `record["console"]` with that in mind.
 
 ### 4.17 A parent-chain background walk misses a sibling fill: sample what is painted under the text
 - **Symptom (2026-12-14):** tree-nav labels scored against the side bar, not the `.a-TreeView-row` fill that sits

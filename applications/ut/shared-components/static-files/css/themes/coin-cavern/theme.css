@@ -65,6 +65,10 @@ html.app-theme-coin-cavern {
   /* Typography roles */
   --app-text-emphasized:  var(--coin-hud-white);
   --app-text-primary:     var(--coin-hud-white);
+  /* side bar, as css/apex/shell.css paints it (read by the app-facing --tf-sidebar-* API) */
+  --app-text-chrome:          var(--app-text-secondary);
+  --app-text-chrome-muted:    var(--app-text-secondary);
+  --app-text-chrome-selected: var(--app-text-emphasized);
   --app-text-secondary:   var(--coin-stone-muted);
   --app-text-on-accent:   var(--coin-ink-dark);
 

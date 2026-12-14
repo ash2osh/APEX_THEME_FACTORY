@@ -58,6 +58,29 @@ class ConsumerCssLintTests(unittest.TestCase):
         self.assertEqual(self.codes(".my-cards .a-CardView-item .a-CardView-title { font-weight: 700; }"), [])
         self.assertEqual(self.codes('html:not([class*="app-theme-"]) li.a-CardView-item { border: 0; }'), [])
 
+    def test_review_findings(self):
+        cases = {
+            ":root { --my-primary: #0b5cad; } .h { background: var(--my-primary); }": ["LITERAL_COLOR"],
+            ".a-CardView-items { border: 1px solid var(--tf-border); }": [],
+            "html:not(.app-theme-citrus-pop) .h { color: #123456; }": ["LITERAL_COLOR"],
+            'html:not([class*="app-theme"]) { --brand-c-111111: #111; }': [],
+            ".x { background: url(white-paper.png); }": [],
+            ".x { color: red; }": ["LITERAL_COLOR"],
+            ".x { background-image: linear-gradient(#123, #456); }": ["LITERAL_COLOR"],
+            ".x { border-inline-start: 2px solid #123; }": ["LITERAL_COLOR"],
+            "@scope (.card) { .t { color: #123; } }": ["LITERAL_COLOR"],
+            ".p { background: var(--tf-primary); color: #fff !important; }": ["LITERAL_COLOR", "WHITE_ON_FILL"],
+            ".p { background: var(--tf-primary); color: rgb(255 255 255); }": ["LITERAL_COLOR", "WHITE_ON_FILL"],
+            ':root { --font: "Linen Sans"; } .x { white-space: nowrap; color: var(--tf-text); }': [],
+        }
+        for css, expected in cases.items():
+            with self.subTest(css=css):
+                self.assertEqual(sorted(self.codes(css)), expected)
+
+    def test_a_brace_inside_a_string_does_not_swallow_the_next_rule(self):
+        findings = lint_text('.a { content: "{"; }\n.b { color: #123; }')
+        self.assertEqual([(f.code, f.line) for f in findings], [("LITERAL_COLOR", 2)])
+
     def test_line_numbers_and_nested_media(self):
         rules = parse_rules("a { color: red; }\n@media print {\n  .x {\n    color: blue;\n  }\n}\n")
         self.assertEqual([(r.selector, r.line) for r in rules], [("a", 1), (".x", 3)])

@@ -48,6 +48,10 @@ html.app-theme-estate-slate-dark {
     /* Text */
     --app-text-emphasized: var(--est-dark-text-emph);
     --app-text-primary:    var(--est-dark-text-body);
+    /* side bar, as css/apex/shell.css paints it (read by the app-facing --tf-sidebar-* API) */
+    --app-text-chrome:          var(--app-text-secondary);
+    --app-text-chrome-muted:    var(--app-text-secondary);
+    --app-text-chrome-selected: var(--app-text-emphasized);
     --app-text-secondary:  var(--est-dark-text-muted);
     --app-text-on-accent:  var(--est-dark-text-dark);
 

@@ -8,7 +8,7 @@ from lib.theme_factory.dialog_slots import page_issues, pages_issues
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def page(mode="modalDialog", region_slot="dialogFooter", button_slot="create", parent=""):
+def page(mode="modalDialog", region_slot="dialogFooter", button_slot="create", parent="", template="buttons-container"):
     parent_line = f"            parentRegion: @{parent}\n" if parent else ""
     return f"""page 50 (
     pageMode: {mode}
@@ -22,6 +22,9 @@ def page(mode="modalDialog", region_slot="dialogFooter", button_slot="create", p
     region buttons (
         layout {{
 {parent_line}            slot: {"body" if parent else region_slot}
+        }}
+        appearance {{
+            template: @/{template}
         }}
     )
 
@@ -52,6 +55,9 @@ class DialogSlotTests(unittest.TestCase):
     def test_normal_pages_and_other_slots_are_ignored(self):
         self.assertEqual(page_issues(page(mode="normal", region_slot="contentBody")), [])
         self.assertEqual(page_issues(page(region_slot="contentBody", button_slot="body")), [])
+
+    def test_a_standard_regions_header_buttons_are_not_footer_buttons(self):
+        self.assertEqual(page_issues(page(region_slot="contentBody", button_slot="edit", template="standard")), [])
 
     def test_app_102_dialogs_keep_footer_buttons_in_the_footer(self):
         self.assertEqual([i.message() for i in pages_issues(ROOT / "applications/ut/pages")], [])

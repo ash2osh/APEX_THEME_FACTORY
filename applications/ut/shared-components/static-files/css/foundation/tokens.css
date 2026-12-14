@@ -86,8 +86,10 @@
 /* App-facing API, version 1 (docs/CONSUMER_CSS.md). The only variables a consumer app's own CSS should read:
    names and roles in a version never change or go away; a new name or role means --tf-api-version goes up.
    Declared on body too, because themes set the Iris palette (--ut-palette-*) on .apex-theme-iris (body), and a
-   :root alias would freeze to Iris' values (pitfalls §1.2). Each pair below passes 4.5:1 in every sample theme
-   (theme.sh check THEME_PAIR_CONTRAST / TOKEN_CONTRAST). */
+   :root alias would freeze to Iris' values (pitfalls §1.2); for the same reason an app overrides one on body or
+   lower, not on :root. theme.sh check measures each text/fill pair below (THEME_PAIR_CONTRAST, AA 4.5:1) wherever
+   the theme's tokens resolve to a colour; pairs that alias Iris are left to the live audit (and named in a
+   THEME_PAIRS_UNRESOLVED note when only some of a theme's pairs resolve). */
 :root,
 body {
     --tf-api-version: 1;

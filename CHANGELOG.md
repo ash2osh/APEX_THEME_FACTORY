@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.4.0 (2026-12-16)
 
 ### Installer
 
@@ -22,6 +22,8 @@
   it (Citrus Pop, Velvet Signal, Linen, Solarized Dark, Estate Slate, Estate Slate Dark).
 - Offline gate: a dialog button in a Buttons Container footer slot (create, next, previous, close …) must sit in a
   footer region (`lib/theme_factory/dialog_slots.py`).
+- Theme versions: `carbon-volt` 1.3.6, `citrus-pop` 1.4.1, `cobalt-press` 1.3.6, `coin-cavern` 1.2.2, `estate-slate`
+  1.3.5, `estate-slate-dark` 1.3.6, `linen` 1.4.1, `solarized-dark` 1.5.2, `velvet-signal` 1.3.6.
 
 ### For consumer apps
 

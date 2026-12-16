@@ -2655,6 +2655,11 @@ html.app-theme-citrus-pop:not([data-app-patterns="off"]) body.apex-theme-iris .t
 .app-theme-citrus-pop .apex-theme-iris .a-IRR-toolbar {
     background-color: var(--app-surface-subtle);
 }
+/* The toolbar's square corners cover the report's rounded border on 26.2: follow the report's inner radius */
+.app-theme-citrus-pop .apex-theme-iris .a-IRR-toolbar {
+    border-start-start-radius: calc(var(--a-gv-border-radius) - 1px);
+    border-start-end-radius: calc(var(--a-gv-border-radius) - 1px);
+}
 /* identity: layered dialogs with buoyant rounded surfaces */
 .app-theme-citrus-pop .apex-theme-iris .ui-dialog { box-shadow: var(--app-shadow-dialog); border-radius: var(--app-radius-lg); }
 /* @adapter light/dialogs#1 prefix=cit - generated from theme-templates/adapters/light/dialogs.css.tmpl; edit there, then run scripts/theme.sh adapters */
@@ -6510,6 +6515,11 @@ html.app-theme-estate-slate-dark:not([data-app-patterns="off"]) body.apex-theme-
     background-color: var(--app-surface-chrome);
     border-bottom: 1px solid var(--app-border-color);
 }
+/* The toolbar's square corners cover the report's rounded border on 26.2: follow the report's inner radius */
+.app-theme-estate-slate-dark .apex-theme-iris .a-IRR-toolbar {
+    border-start-start-radius: calc(var(--a-gv-border-radius) - 1px);
+    border-start-end-radius: calc(var(--a-gv-border-radius) - 1px);
+}
 
 .app-theme-estate-slate-dark .apex-theme-iris .a-IRR-search-field {
     background-color: var(--app-surface-input);
@@ -7634,6 +7644,11 @@ html.app-theme-estate-slate:not([data-app-patterns="off"]) body.apex-theme-iris 
 .app-theme-estate-slate .apex-theme-iris .a-IRR-toolbar {
     background-color: var(--app-surface-subtle);
 }
+/* The toolbar's square corners cover the report's rounded border on 26.2: follow the report's inner radius */
+.app-theme-estate-slate .apex-theme-iris .a-IRR-toolbar {
+    border-start-start-radius: calc(var(--a-gv-border-radius) - 1px);
+    border-start-end-radius: calc(var(--a-gv-border-radius) - 1px);
+}
 
 /* identity: ruled data rows */
 .app-theme-estate-slate .apex-theme-iris .a-IRR-table tr,
@@ -8281,6 +8296,11 @@ html.app-theme-linen:not([data-app-patterns="off"]) body.apex-theme-iris .t-Body
 .app-theme-linen .apex-theme-iris .a-IG-header {
     background-color: var(--app-accent-shade);
     border-block-end-color: var(--app-color-primary);
+}
+/* The toolbar's square corners cover the report's rounded border on 26.2: follow the report's inner radius */
+.app-theme-linen .apex-theme-iris .a-IRR-toolbar {
+    border-start-start-radius: calc(var(--a-gv-border-radius) - 1px);
+    border-start-end-radius: calc(var(--a-gv-border-radius) - 1px);
 }
 
 /* Horizontal rules only (Core's border-width is one value for all four sides) */
@@ -9553,6 +9573,11 @@ html.app-theme-solarized-dark:not([data-app-patterns="off"]) body.apex-theme-iri
 .app-theme-solarized-dark .apex-theme-iris .a-IG-header {
     background-color: var(--app-surface-subtle);
     border-block-start: 1px solid var(--sol-cyan);
+}
+/* The toolbar's square corners cover the report's rounded border on 26.2: follow the report's inner radius */
+.app-theme-solarized-dark .apex-theme-iris .a-IRR-toolbar {
+    border-start-start-radius: calc(var(--a-gv-border-radius) - 1px);
+    border-start-end-radius: calc(var(--a-gv-border-radius) - 1px);
 }
 /* identity: flat dialogs preserve the documentation workspace plane */
 .app-theme-solarized-dark .apex-theme-iris .ui-dialog { box-shadow: none; }
@@ -11168,6 +11193,12 @@ html.app-theme-velvet-signal:not([data-app-patterns="off"]) body.apex-theme-iris
     font-variant-numeric: tabular-nums;
 }
 /* @adapter-end dark/reports#1 */
+
+/* The toolbar's square corners cover the report's rounded border on 26.2: follow the report's inner radius */
+.app-theme-velvet-signal .apex-theme-iris .a-IRR-toolbar {
+    border-start-start-radius: calc(var(--a-gv-border-radius) - 1px);
+    border-start-end-radius: calc(var(--a-gv-border-radius) - 1px);
+}
 /* identity: layered dialogs with sculpted violet depth */
 /* signal-glow: a violet ring separates the dialog from the dimmed page. */
 .app-theme-velvet-signal .apex-theme-iris .ui-dialog {

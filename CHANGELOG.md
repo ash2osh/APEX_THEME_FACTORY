@@ -18,6 +18,8 @@
   `--tf-sidebar-*` matches what is on screen.
 - Citrus Pop, Cobalt Press and Estate Slate: the selected side-menu label was the primary colour on the dark side bar
   (2.3–3.3:1); a new `--app-text-chrome-selected` token carries a light tint (6.3–8.0:1).
+- Interactive reports on APEX 26.2: the toolbar's square corners covered the report's rounded border; they now follow
+  it (Citrus Pop, Velvet Signal, Linen, Solarized Dark, Estate Slate, Estate Slate Dark).
 - Offline gate: a dialog button in a Buttons Container footer slot (create, next, previous, close …) must sit in a
   footer region (`lib/theme_factory/dialog_slots.py`).
 

@@ -677,6 +677,11 @@ html.app-theme-citrus-pop:not([data-app-patterns="off"]) body.apex-theme-iris .t
 .app-theme-citrus-pop .apex-theme-iris .a-IRR-toolbar {
     background-color: var(--app-surface-subtle);
 }
+/* The toolbar's square corners cover the report's rounded border on 26.2: follow the report's inner radius */
+.app-theme-citrus-pop .apex-theme-iris .a-IRR-toolbar {
+    border-start-start-radius: calc(var(--a-gv-border-radius) - 1px);
+    border-start-end-radius: calc(var(--a-gv-border-radius) - 1px);
+}
 /* identity: layered dialogs with buoyant rounded surfaces */
 .app-theme-citrus-pop .apex-theme-iris .ui-dialog { box-shadow: var(--app-shadow-dialog); border-radius: var(--app-radius-lg); }
 /* @adapter light/dialogs#1 prefix=cit - generated from theme-templates/adapters/light/dialogs.css.tmpl; edit there, then run scripts/theme.sh adapters */

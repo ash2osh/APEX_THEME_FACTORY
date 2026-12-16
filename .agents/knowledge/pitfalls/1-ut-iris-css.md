@@ -175,3 +175,11 @@ Part of the [pitfalls index](../pitfalls.md); entry numbers are stable and cited
   border on the outer `li`; for a brand-only look, scope it to `html:not([class*="app-theme-"])`.
   `tools/consumer_css_lint.py` flags border/radius on `.a-CardView-item` and a background on
   `.a-CardView-badgeValue` (rule `CARD_OUTER_LEVEL`); docs/CONSUMER_CSS.md has the guide.
+
+### 1.16 The report toolbar covers the rounded corners of its report on 26.2
+- **Symptom (2026-12-16, in-place 26.1.0 → 26.2.0 upgrade test):** `.a-IRR` has the theme's radius but the filled
+  `.a-IRR-toolbar` inside it is square, so its top corners cover the border. Not visible in the 26.1 captures; the
+  shipped toolbar CSS is the same in both releases, so the cause of the change is not known. Contrast and overflow
+  audits do not see it; compare screenshots after an upgrade.
+- **Fix:** round the toolbar with `calc(var(--a-gv-border-radius) - 1px)` on its two block-start corners (the inner
+  radius inside the 1px border). A new theme that fills the toolbar and has a radius needs the same rule.

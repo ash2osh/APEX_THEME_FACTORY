@@ -31,6 +31,7 @@ work; read a layer file when one of its headings touches the task.
 - **§1.13** A `:root` alias of a palette atom freezes too: restate `--a-form-error-text-color` and the body-info band on the theme scope
 - **§1.14** Badge text reads its own atom: circular labels, outline badges and the subtle info badge need theme-scope text atoms
 - **§1.15** Consumer CSS on the outer `li.a-CardView-item` or the badge pill doubles the themes' card outline: style one level, through `--a-cv-*`
+- **§1.16** A filled `.a-IRR-toolbar` covers its report's rounded corners on 26.2: give it the report's inner radius
 
 ## 2. APEX JavaScript and widgets — [pitfalls/2-apex-javascript-widgets.md](pitfalls/2-apex-javascript-widgets.md)
 - **§2.1** Navigation-bar menus are built by theme42 on `apexreadyend`; `theme42ready` fires on **window**

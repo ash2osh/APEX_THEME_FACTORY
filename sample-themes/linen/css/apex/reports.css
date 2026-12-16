@@ -47,6 +47,11 @@
     background-color: var(--app-accent-shade);
     border-block-end-color: var(--app-color-primary);
 }
+/* The toolbar's square corners cover the report's rounded border on 26.2: follow the report's inner radius */
+.app-theme-linen .apex-theme-iris .a-IRR-toolbar {
+    border-start-start-radius: calc(var(--a-gv-border-radius) - 1px);
+    border-start-end-radius: calc(var(--a-gv-border-radius) - 1px);
+}
 
 /* Horizontal rules only (Core's border-width is one value for all four sides) */
 .app-theme-linen .apex-theme-iris .a-IRR-table td,

@@ -1088,6 +1088,12 @@ html.app-theme-velvet-signal:not([data-app-patterns="off"]) body.apex-theme-iris
     font-variant-numeric: tabular-nums;
 }
 /* @adapter-end dark/reports#1 */
+
+/* The toolbar's square corners cover the report's rounded border on 26.2: follow the report's inner radius */
+.app-theme-velvet-signal .apex-theme-iris .a-IRR-toolbar {
+    border-start-start-radius: calc(var(--a-gv-border-radius) - 1px);
+    border-start-end-radius: calc(var(--a-gv-border-radius) - 1px);
+}
 /* identity: layered dialogs with sculpted violet depth */
 /* signal-glow: a violet ring separates the dialog from the dimmed page. */
 .app-theme-velvet-signal .apex-theme-iris .ui-dialog {

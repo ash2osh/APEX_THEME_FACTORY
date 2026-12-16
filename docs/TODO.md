@@ -20,6 +20,14 @@
 
 - Run `page_audit.py --attach` once against the consumer app on its real server (CSP, session, real dialogs).
 
+## Upgrade test 26.1.0 → 26.2.0 (2026-12-16) — done
+
+- A throwaway copy with all nine themes installed was upgraded in place, then Refresh Theme. 123 pages of app 102 in
+  every theme at 1440 and 375 px (headless Chrome, the `page_audit.py` checks): contrast counts per page unchanged, no
+  overflow, no failed request; app 9010 kept its themes. Not covered: map drawing (no WebGL2), page 1202 (access denied).
+- Only regression: report toolbar corners (pitfalls §1.16), fixed and imported into app 102 on local Docker (backup:
+  `theme-factory-backups/app102-before-irr-corners-20261216/`). The fix was not re-run on 26.1.
+
 ## Checked live on app 102 (2026-12-14)
 
 - Normal audit, pages 500/406/1912 in citrus-pop and velvet-signal: no page reports a redirect (APEX keeps the

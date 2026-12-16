@@ -987,6 +987,11 @@ html.app-theme-estate-slate-dark:not([data-app-patterns="off"]) body.apex-theme-
     background-color: var(--app-surface-chrome);
     border-bottom: 1px solid var(--app-border-color);
 }
+/* The toolbar's square corners cover the report's rounded border on 26.2: follow the report's inner radius */
+.app-theme-estate-slate-dark .apex-theme-iris .a-IRR-toolbar {
+    border-start-start-radius: calc(var(--a-gv-border-radius) - 1px);
+    border-start-end-radius: calc(var(--a-gv-border-radius) - 1px);
+}
 
 .app-theme-estate-slate-dark .apex-theme-iris .a-IRR-search-field {
     background-color: var(--app-surface-input);

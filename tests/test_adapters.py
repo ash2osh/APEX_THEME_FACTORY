@@ -134,7 +134,7 @@ class OptInAdapterTests(unittest.TestCase):
 
 
 class DarkChromeRepositoryTests(unittest.TestCase):
-    DARK = ("carbon-volt", "coin-cavern", "solarized-dark", "velvet-signal", "estate-slate-dark")
+    DARK = ("carbon-volt", "coin-cavern", "estate-slate-dark", "ramadan-nights", "solarized-dark", "velvet-signal")
 
     def test_exactly_the_dark_themes_opt_in(self):
         import json as _json

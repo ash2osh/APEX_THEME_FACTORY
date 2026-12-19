@@ -85,6 +85,20 @@ html.page-406 .theme-lab-actions {
     gap: var(--app-space-2);
 }
 
+/* Keep the overlay/reference buttons sized to their labels instead of fixed col-1 (83 px) cells */
+html.page-406 .t-ContentBlock .row:has(> .col-1.apex-col-auto > .t-Button) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--app-space-2);
+}
+
+html.page-406 .t-ContentBlock .row:has(> .col-1.apex-col-auto > .t-Button) > .col-1 {
+    flex: 0 0 auto;
+    width: auto;
+    max-width: none;
+    padding-inline: 0;
+}
+
 html.page-406 .theme-lab-data-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

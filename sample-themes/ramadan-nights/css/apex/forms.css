@@ -1,0 +1,149 @@
+/* Form items — recessed midnight-indigo input wells, 3.8:1 moonlight borders, crescent-emerald focus halo.
+   All rules scoped to .app-theme-ramadan-nights. */
+
+/* @adapter dark/forms#1 prefix=rn - generated from theme-templates/adapters/dark/forms.css.tmpl; edit there, then run scripts/theme.sh adapters */
+.app-theme-ramadan-nights .apex-theme-iris {
+    --a-field-input-border-radius: var(--app-radius-sm);
+    --a-field-input-padding-y: .4375rem;                /* stacked/inline items → ~36px */
+    --a-field-input-padding-x: .625rem;
+    --a-field-input-background-color: var(--app-surface-input);
+    --a-field-input-hover-background-color: var(--app-surface-input);   /* Iris literal #fff otherwise */
+    --a-field-input-text-color: var(--app-text-emphasized);
+    --a-field-input-border-color: var(--app-border-strong);        /* ≥ 3:1 on cards (WCAG 1.4.11) */
+    --a-field-input-hover-border-color: var(--app-border-strong);
+    --a-field-input-focus-border-color: var(--rn-cyan);
+    --a-field-input-focus-background-color: var(--app-surface-input);
+    --a-field-placeholder-text-color: var(--app-text-secondary);   /* needs ≥ 4.5:1 on the input surface */
+    --a-field-placeholder-opacity: 1;
+    --a-chip-border-color: var(--app-border-strong);
+
+    /* File Drop (p1601, p423) */
+    --a-filedrop-border-color: var(--app-border-strong);
+    --a-filedrop-focus-border-color: var(--rn-cyan);
+    --a-filedrop-heading-text-color: var(--app-text-emphasized);
+    --a-filedrop-text-color: var(--app-text-secondary);
+    --a-filedrop-icon-action-background-color: var(--app-surface-hover);   /* not in Iris — widget CSS
+                                                                               fallback is #fff; the 16px
+                                                                               action glyph inherits
+                                                                               --a-filedrop-text-color, which
+                                                                               is unreadable on that fallback */
+    --a-filedrop-icon-action-border-color: var(--app-border-strong);
+
+    /* Markdown Editor (p1601) */
+    --a-mdeditor-background-color: var(--app-surface-input);
+    --a-mdeditor-border-color: var(--app-border-strong);
+    --a-mdeditor-focus-border-color: var(--rn-cyan);
+
+    /* Combo Box (p1601) */
+    --a-combo-select-item-selected-background-color: var(--app-surface-selected);
+}
+
+/* Stacked / inline labels: 13px, medium, secondary text (≥ 4.5:1) */
+.app-theme-ramadan-nights .apex-theme-iris .t-Form-fieldContainer:not(.t-Form-fieldContainer--floatingLabel) .t-Form-label {
+    font-size: var(--app-text-sm);
+    font-weight: var(--app-font-weight-medium);
+    color: var(--app-text-secondary);
+}
+
+/* Floating labels are 11px on the highlight surface: body colour at rest, light while active (the cyan focus
+   border already marks focus; 11px accent-coloured text risks falling under 4.5:1 there) */
+.app-theme-ramadan-nights .apex-theme-iris .t-Form-fieldContainer--floatingLabel .t-Form-label {
+    color: var(--app-text-primary);
+}
+.app-theme-ramadan-nights .apex-theme-iris .t-Form-fieldContainer--floatingLabel.is-active .t-Form-label {
+    color: var(--app-text-emphasized);
+}
+
+/* Focus halo (soft cyan) on the native item types */
+.app-theme-ramadan-nights .apex-theme-iris .apex-item-text:focus-visible,
+.app-theme-ramadan-nights .apex-theme-iris .apex-item-textarea:focus-visible,
+.app-theme-ramadan-nights .apex-theme-iris .apex-item-select:focus-visible,
+.app-theme-ramadan-nights .apex-theme-iris .apex-item-group--rc input:focus-visible + label {
+    box-shadow: 0 0 0 3px var(--app-focus-halo-color);
+    border-color: var(--rn-cyan);
+    outline: 2px solid transparent; /* Preserve focus when forced colors suppress shadows. */
+}
+/* @adapter-end dark/forms#1 */
+
+/* Comfortable editorial vertical rhythm */
+.app-theme-ramadan-nights .apex-theme-iris .t-Form-fieldContainer {
+    row-gap: var(--app-space-unit);
+}
+
+/* Radio / checkbox group legends and template-option labels (explicit AA readability) */
+.app-theme-ramadan-nights .apex-theme-iris .t-Form-labelContainer .t-Form-label,
+.app-theme-ramadan-nights .apex-theme-iris .t-Form-fieldContainer fieldset legend,
+.app-theme-ramadan-nights .apex-theme-iris .apex-item-radio label,
+.app-theme-ramadan-nights .apex-theme-iris .apex-item-checkbox label {
+    color: var(--app-text-secondary);
+}
+
+/* Native HTML5 date / color / list-manager / combo-box dark surfaces */
+.app-theme-ramadan-nights .apex-theme-iris input[type="date"],
+.app-theme-ramadan-nights .apex-theme-iris input[type="color"],
+.app-theme-ramadan-nights .apex-theme-iris .apex-item-list-manager .apex-item-select,
+.app-theme-ramadan-nights .apex-theme-iris .a-ListManager-list {
+    background-color: var(--app-surface-input);
+    color: var(--app-text-emphasized);
+    border-color: var(--app-border-strong);
+}
+
+.app-theme-ramadan-nights .apex-theme-iris .a-ComboBox,
+.app-theme-ramadan-nights .apex-theme-iris .a-ComboBox-chips {
+    background-color: var(--app-surface-input);
+    color: var(--app-text-emphasized);
+    border-color: var(--app-border-strong);
+}
+
+.app-theme-ramadan-nights .apex-theme-iris .a-ComboBox .a-Chip {
+    background-color: var(--app-surface-selected);
+    color: var(--app-text-emphasized);
+    border-color: var(--app-border-strong);
+}
+
+/* Markdown editor toolbar & surface (p1601) */
+.app-theme-ramadan-nights .apex-theme-iris .a-MDEditor-toolbar,
+.app-theme-ramadan-nights .apex-theme-iris .a-MDEditor-editor,
+.app-theme-ramadan-nights .apex-theme-iris .a-MDEditor-preview {
+    background-color: var(--app-surface-input);
+    color: var(--app-text-primary);
+    border-color: var(--app-border-color);
+}
+
+/* Switch toggle label & track readability */
+.app-theme-ramadan-nights .apex-theme-iris .a-Switch-toggle {
+    background-color: var(--app-surface-subtle);
+    border-color: var(--app-border-strong);
+}
+.app-theme-ramadan-nights .apex-theme-iris input:checked + .a-Switch-toggle {
+    background-color: var(--rn-emerald);
+    border-color: var(--rn-emerald);
+}
+
+/* File drop button readability (p1601) */
+.app-theme-ramadan-nights .apex-theme-iris .apex-item-filedrop-action {
+    background-color: var(--app-surface-hover);
+    color: var(--app-text-emphasized);
+    border-color: var(--app-border-strong);
+}
+
+/* Inline datepicker & popup picker contrast */
+.app-theme-ramadan-nights .apex-theme-iris .a-DatePicker {
+    background-color: var(--app-surface-card);
+    color: var(--app-text-primary);
+    border-color: var(--app-border-color);
+}
+.app-theme-ramadan-nights .apex-theme-iris .a-DatePicker-calendarHeader,
+.app-theme-ramadan-nights .apex-theme-iris .a-DatePicker-calendarHeaderButton {
+    background-color: var(--app-surface-chrome);
+    color: var(--app-text-emphasized);
+}
+.app-theme-ramadan-nights .apex-theme-iris .a-DatePicker-footer {
+    background-color: var(--app-surface-chrome);
+    border-top: 1px solid var(--app-border-color);
+}
+.app-theme-ramadan-nights .apex-theme-iris .a-DatePicker-footer button {
+    color: var(--app-text-primary);
+    background-color: var(--app-surface-card);
+    border-color: var(--app-border-strong);
+}

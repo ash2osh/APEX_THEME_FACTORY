@@ -1,0 +1,12 @@
+/* @theme-factory-generated */
+/* generated-from: theme.recipe.json */
+/* Responsive rules for html.app-theme-ramadan-nights: strategy reflow, at 768px and below. */
+
+@media (max-width: 768px) {
+  /* reflow: header buttons wrap under the title; button-region content moves below its buttons */
+  html.app-theme-ramadan-nights .t-Region-header { flex-wrap: wrap; }
+  html.app-theme-ramadan-nights .t-ButtonRegion-wrap {
+    grid-template-areas: "button-left button-right" "button-content button-content";
+    grid-template-columns: 1fr auto;
+  }
+}

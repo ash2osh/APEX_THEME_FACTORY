@@ -1,0 +1,258 @@
+/* Page shell — header, side navigation, title bar, footer, and Ramadan lantern backdrop.
+   Scoped to .app-theme-ramadan-nights .apex-theme-iris. */
+
+/* Editorial header: deep midnight chrome with a thin warm lantern-gold top hairline strip */
+.app-theme-ramadan-nights .apex-theme-iris .t-Header {
+    --ut-header-strip-size: 2px;
+/* @adapter dark/shell#1 prefix=rn - generated from theme-templates/adapters/dark/shell.css.tmpl; edit there, then run scripts/theme.sh adapters */
+    --ut-header-background-color: var(--app-surface-subtle);
+    --ut-header-text-color: var(--app-text-emphasized);
+    --ut-header-border-color: var(--app-border-color);
+    --ut-header-menubar-background-color: var(--app-surface-subtle);
+    --ut-header-menubar-item-text-color: var(--app-text-primary);
+    --ut-header-menubar-item-border-color: var(--app-border-color);
+    --ut-header-menubar-item-current-background-color: var(--app-accent-shade);
+    --ut-header-menubar-item-current-text-color: var(--app-text-emphasized);
+    --ut-header-menubar-item-split-border-color: var(--app-border-color);
+    --ut-header-menubar-item-split-icon-color: var(--app-text-secondary);
+}
+.app-theme-ramadan-nights .apex-theme-iris .t-Header-logo-link {
+    font-weight: var(--app-font-weight-semibold);
+    color: var(--app-text-emphasized);
+}
+/* @adapter-end dark/shell#1 */
+
+.app-theme-ramadan-nights .apex-theme-iris .t-Header-logo-link:dir(ltr) {
+    letter-spacing: -0.015em;
+}
+.app-theme-ramadan-nights .apex-theme-iris .t-Header-logo-link:hover {
+    color: var(--app-color-primary);
+}
+
+/* @adapter dark-chrome/shell#1 prefix=rn - generated from theme-templates/adapters/dark-chrome/shell.css.tmpl; edit there, then run scripts/theme.sh adapters */
+/* Nav-bar / menu-toggle buttons: readable at rest, emphasized on hover */
+.app-theme-ramadan-nights .apex-theme-iris .t-Header .t-Button--header {
+    --a-button-text-color: var(--app-text-emphasized);
+    --a-button-hover-text-color: var(--app-text-emphasized);
+    --a-button-border-radius: var(--app-radius-sm);
+}
+
+/* ---- Side navigation: side-bar surface, selection pill with light text ----------- */
+.app-theme-ramadan-nights .apex-theme-iris .t-Body-nav {
+    --ut-body-nav-background-color: var(--app-surface-chrome);
+    --ut-body-nav-text-color: var(--app-text-secondary);            /* ≥ 4.5:1 on the side bar */
+    --ut-body-nav-border-color: var(--app-border-color);
+    --ut-body-nav-scrollbar-thumb-background-color: var(--app-border-strong);
+    --ut-body-nav-scrollbar-track-background-color: var(--app-surface-chrome);
+}
+/* @adapter-end dark-chrome/shell#1 */
+
+/* Subtle lantern-gold leading marker on the active TreeNav row */
+.app-theme-ramadan-nights .apex-theme-iris .t-TreeNav .a-TreeView-row.is-current--top {
+    border-inline-start: 3px solid var(--app-color-primary);
+}
+
+/* @adapter dark/shell#2 prefix=rn - generated from theme-templates/adapters/dark/shell.css.tmpl; edit there, then run scripts/theme.sh adapters */
+.app-theme-ramadan-nights .apex-theme-iris .t-Body-nav .t-TreeNav {
+    --a-treeview-node-selected-background-color: var(--app-surface-selected);
+    --a-treeview-node-selected-text-color: var(--app-text-emphasized);   /* ≥ 4.5:1 on the pill */
+    --a-treeview-node-focused-background-color: var(--app-surface-selected);
+    --a-treeview-node-focused-text-color: var(--app-text-emphasized);
+    --a-treeview-node-focused-shadow: inset 0 0 0 1px var(--rn-cyan);
+    --a-treeview-node-font-weight: var(--app-font-weight-medium);
+}
+/* @adapter-end dark/shell#2 */
+
+/* @adapter dark-chrome/shell#2 prefix=rn - generated from theme-templates/adapters/dark-chrome/shell.css.tmpl; edit there, then run scripts/theme.sh adapters */
+/* Iris paints current/expanded top-level rows white-on-translucent for its dark nav; neutralise. */
+.app-theme-ramadan-nights .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel .a-TreeView-row.is-current--top,
+.app-theme-ramadan-nights .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel ul,
+.app-theme-ramadan-nights .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel.is-collapsible > .a-TreeView-row {
+    background-color: transparent;
+    color: inherit;
+}
+.app-theme-ramadan-nights .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel .a-TreeView-row.is-current,
+.app-theme-ramadan-nights .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel .a-TreeView-row.is-current--top.is-selected,
+.app-theme-ramadan-nights .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel .a-TreeView-row.is-selected {
+    background-color: var(--app-surface-selected);
+}
+/* @adapter-end dark-chrome/shell#2 */
+
+/* @adapter dark/shell#3 prefix=rn - generated from theme-templates/adapters/dark/shell.css.tmpl; edit there, then run scripts/theme.sh adapters */
+/* Iris declares the hover tint with !important (Iris.min.css: `.a-TreeView-row.is-hover{…!important}`), so the
+   override has to be !important too. */
+.app-theme-ramadan-nights .apex-theme-iris .t-TreeNav .a-TreeView-node > .a-TreeView-row.is-hover {
+    background-color: var(--app-surface-hover) !important; /* Iris: `.a-TreeView-row.is-hover{…!important}` */
+}
+.app-theme-ramadan-nights .apex-theme-iris .t-TreeNav .a-TreeView-node > .a-TreeView-row.is-hover + .a-TreeView-content,
+.app-theme-ramadan-nights .apex-theme-iris .t-TreeNav .a-TreeView-node > .a-TreeView-row.is-hover + .a-TreeView-toggle,
+.app-theme-ramadan-nights .apex-theme-iris .t-TreeNav .a-TreeView-node > .a-TreeView-row.is-hover + .a-TreeView-toggle + .a-TreeView-content {
+    color: var(--app-text-emphasized);
+}
+.app-theme-ramadan-nights .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel:has(> ul:hover) > .a-TreeView-row:is(.is-selected, .is-current--top) {
+    background-color: var(--app-surface-selected) !important; /* Iris: .is-current--top.is-hover */
+}
+.app-theme-ramadan-nights .apex-theme-iris .t-TreeNav .a-TreeView-row {
+    transition: background-color var(--app-motion-duration) ease, color var(--app-motion-duration) ease;
+}
+.app-theme-ramadan-nights .apex-theme-iris .t-Header-nav .a-MenuBar-item.a-Menu--current .a-MenuBar-label {
+    color: var(--ut-header-menubar-item-current-text-color, var(--app-text-emphasized));
+}
+/* @adapter-end dark/shell#3 */
+
+/* @adapter dark-chrome/shell#3 prefix=rn - generated from theme-templates/adapters/dark-chrome/shell.css.tmpl; edit there, then run scripts/theme.sh adapters */
+/* Style B (template option on the Side Navigation Menu list) gives the pill geometry; Iris fills the current
+   pill teal + white — keep the pill, use the selection surface and light text. */
+.app-theme-ramadan-nights .apex-theme-iris .t-TreeNav--styleB .a-TreeView-node--topLevel .a-TreeView-row {
+    border-radius: var(--app-radius-sm);
+}
+.app-theme-ramadan-nights .apex-theme-iris .t-TreeNav--styleB .a-TreeView-node--topLevel .a-TreeView-row.is-current--top,
+.app-theme-ramadan-nights .apex-theme-iris .t-TreeNav--styleB .a-TreeView-node--topLevel .a-TreeView-row.is-current--top.is-selected {
+    background-color: var(--app-surface-selected);
+}
+.app-theme-ramadan-nights .apex-theme-iris .t-TreeNav--styleB .a-TreeView-node--topLevel .a-TreeView-content.is-current--top,
+.app-theme-ramadan-nights .apex-theme-iris .t-TreeNav--styleB .a-TreeView-node--topLevel .a-TreeView-row.is-current--top.is-selected + .a-TreeView-toggle {
+    color: var(--app-text-emphasized);
+}
+.app-theme-ramadan-nights .apex-theme-iris .t-TreeNav--styleB .a-TreeView-node--topLevel .a-TreeView-content.is-current--top.is-hover {
+    color: var(--app-text-emphasized) !important;      /* Iris: `color:#fff!important` */
+}
+.app-theme-ramadan-nights .apex-theme-iris .t-TreeNav--styleB .a-TreeView-node--topLevel .a-TreeView-row.is-current--top.is-hover {
+    background-color: var(--app-surface-selected) !important;   /* Iris: `#006c91!important` */
+}
+/* Style A fallback */
+.app-theme-ramadan-nights .apex-theme-iris .t-TreeNav--styleA .a-TreeView-node--topLevel {
+    border-bottom-color: var(--ut-component-inner-border-color);
+}
+.app-theme-ramadan-nights .apex-theme-iris .t-TreeNav--styleA .a-TreeView-node--topLevel.is-collapsible {
+    color: inherit;
+}
+
+/* ---- Title bar: canvas surface, hairline, light title ------------------------------------- */
+.app-theme-ramadan-nights .apex-theme-iris .t-Body-title {
+    --ut-body-title-background-color: var(--app-surface-page);
+    --ut-body-title-box-shadow: none;
+    --ut-body-title-border-width: 1px;
+    --ut-body-title-border-color: var(--app-border-color);
+    --ut-body-title-text-color: var(--app-text-emphasized);
+}
+.app-theme-ramadan-nights .apex-theme-iris .t-HeroRegion-title {
+    color: var(--app-text-emphasized);
+}
+/* @adapter-end dark-chrome/shell#3 */
+
+/* @adapter dark/shell#4 prefix=rn - generated from theme-templates/adapters/dark/shell.css.tmpl; edit there, then run scripts/theme.sh adapters */
+.app-theme-ramadan-nights .apex-theme-iris .t-HeroRegion-icon {
+    color: var(--rn-cyan);                             /* graphic: ≥ 3:1 on cards */
+}
+/* @adapter-end dark/shell#4 */
+
+/* @adapter dark-chrome/shell#4 prefix=rn - generated from theme-templates/adapters/dark-chrome/shell.css.tmpl; edit there, then run scripts/theme.sh adapters */
+/* ---- Footer: hairline separator, muted text ------------------------------------------------ */
+.app-theme-ramadan-nights .apex-theme-iris .t-Footer {
+    border-top-color: var(--app-border-color);
+    color: var(--app-text-secondary);
+}
+/* @adapter-end dark-chrome/shell#4 */
+
+/* Ramadan Nights background artwork: hanging pierced-brass lanterns, crescent moon,
+   star garlands, and distant mosque silhouettes framed under a midnight-indigo scrim.
+   Respects ApexThemePatterns (data-app-patterns="off"), preserves crisp card readability,
+   and skips pages that already display the artwork in a Hero region (avoids duplicate lanterns). */
+html.app-theme-ramadan-nights:not([data-app-patterns="off"]) body.apex-theme-iris:not(:has(.t-HeroRegion.app-theme-artwork)) .t-Body {
+    background-image:
+        linear-gradient(
+            90deg,
+            var(--rn-backdrop-scrim-side) 0%,
+            var(--rn-backdrop-scrim-top) 48%,
+            var(--rn-backdrop-scrim-clear) 100%
+        ),
+        linear-gradient(
+            180deg,
+            var(--rn-backdrop-scrim-clear) 0%,
+            var(--rn-backdrop-scrim-bottom) 100%
+        ),
+        url("./artwork/hero.jpg");
+    background-position: center top, center top, right top;
+    background-size: 100% 100%, 100% 100%, min(100%, 1500px) auto;
+    background-repeat: no-repeat, no-repeat, no-repeat;
+    background-attachment: fixed, fixed, fixed;
+}
+
+html.app-theme-ramadan-nights:not([data-app-patterns="off"]) body.apex-theme-iris:not(:has(.t-HeroRegion.app-theme-artwork)):dir(rtl) .t-Body {
+    background-image:
+        linear-gradient(
+            270deg,
+            var(--rn-backdrop-scrim-side) 0%,
+            var(--rn-backdrop-scrim-top) 48%,
+            var(--rn-backdrop-scrim-clear) 100%
+        ),
+        linear-gradient(
+            180deg,
+            var(--rn-backdrop-scrim-clear) 0%,
+            var(--rn-backdrop-scrim-bottom) 100%
+        ),
+        url("./artwork/hero.jpg");
+    background-position: center top, center top, left top;
+}
+
+@media (max-width: 640px) {
+    html.app-theme-ramadan-nights:not([data-app-patterns="off"]) body.apex-theme-iris:not(:has(.t-HeroRegion.app-theme-artwork)) .t-Body {
+        background-image:
+            linear-gradient(
+                180deg,
+                var(--rn-backdrop-scrim-top) 0%,
+                var(--rn-backdrop-scrim-bottom) 100%
+            ),
+            url("./artwork/hero.jpg");
+        background-position: center top, right top;
+        background-size: 100% 100%, 640px auto;
+        background-attachment: scroll, scroll;
+    }
+}
+
+/* Override the neutral stub's unguarded border/color on header/nav chrome */
+html.app-theme-ramadan-nights body.apex-theme-iris .t-Body-main,
+html.app-theme-ramadan-nights body.apex-theme-iris .t-Body-content {
+    background-color: transparent;
+}
+
+/* Make the subtle hero artwork slot shine warmly on Getting Started */
+.app-theme-ramadan-nights .apex-theme-iris .t-HeroRegion.app-theme-artwork::after {
+    opacity: 0.9;
+}
+
+/* @adapter shared/shell#1 prefix= - generated from theme-templates/adapters/shared/shell.css.tmpl; edit there, then run scripts/theme.sh adapters */
+/* TreeView can mark an ancestor as hovered while the pointer crosses its descendants.
+   Only the parent's own row, label area or disclosure control should light up its header. */
+.app-theme-ramadan-nights .apex-theme-iris .t-TreeNav
+.a-TreeView-node--topLevel.is-collapsible:not(:has(> :is(.a-TreeView-content, .a-TreeView-toggle, .a-TreeView-row):hover))
+> .a-TreeView-row:not(.is-current--top, .is-selected, .is-focused) {
+    transition: none;
+}
+
+.app-theme-ramadan-nights .apex-theme-iris .t-TreeNav
+.a-TreeView-node--topLevel.is-collapsible:not(:has(> :is(.a-TreeView-content, .a-TreeView-toggle, .a-TreeView-row):hover))
+> .a-TreeView-row:not(.is-current--top, .is-selected, .is-focused) ~ :is(.a-TreeView-content, .a-TreeView-toggle) {
+    color: inherit;
+}
+
+.app-theme-ramadan-nights .apex-theme-iris .t-TreeNav
+.a-TreeView-node--topLevel.is-collapsible > .a-TreeView-toggle {
+    transition-property: opacity, visibility;
+}
+
+/* Nested branches (for example Design > Mobile Patterns) receive the same ancestor hover class while the
+   pointer crosses their children. Keep the branch at its resting fill; its own row or label still highlights. */
+.app-theme-ramadan-nights .apex-theme-iris .t-TreeNav .a-TreeView-node:has(> ul:hover)
+> .a-TreeView-row:not(.is-current--top, .is-selected) {
+    background-color: transparent !important; /* Iris: .a-TreeView-row.is-hover{…!important} */
+    transition: none;
+}
+
+.app-theme-ramadan-nights .apex-theme-iris .t-TreeNav .a-TreeView-node:has(> ul:hover)
+> .a-TreeView-row.is-hover:not(.is-current--top, .is-selected, .is-focused) ~ :is(.a-TreeView-content, .a-TreeView-toggle) {
+    color: inherit;
+    transition: none;
+}
+/* @adapter-end shared/shell#1 */

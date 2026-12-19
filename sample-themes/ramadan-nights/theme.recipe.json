@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 2,
+  "identity": {
+    "name": "ramadan-nights",
+    "title": "Ramadan Nights",
+    "tagline": "Deep midnight indigo with warm lantern gold accents and serene crescent emerald highlights.",
+    "direction": "Deep midnight indigo with warm lantern gold accents and serene crescent emerald highlights.",
+    "mode": "dark",
+    "keywords": [
+      "nocturnal",
+      "lantern",
+      "serene"
+    ]
+  },
+  "palette": {
+    "page": "#0B1024",
+    "card": "#151D38",
+    "chrome": "#0F162E",
+    "textPrimary": "#F5EFE4",
+    "textSecondary": "#A6B2CC",
+    "accent": "#F2B84B",
+    "accentAlt": "#3CD0A0",
+    "onAccent": "#0D1224",
+    "danger": "#FF7B89"
+  },
+  "typography": {
+    "bodyFamily": "IBMPlexSansArabic",
+    "headingFamily": "body",
+    "fallback": [
+      "system-ui",
+      "sans-serif"
+    ],
+    "weights": [
+      400,
+      500,
+      600,
+      700
+    ]
+  },
+  "geometry": {
+    "radiusSmall": "6px",
+    "radiusMedium": "12px",
+    "radiusLarge": "18px",
+    "controlHeight": "2.5rem",
+    "borderStyle": "hairline",
+    "shadowStyle": "layered"
+  },
+  "focus": {
+    "color": "#3CD0A0",
+    "width": "2px",
+    "offset": "2px"
+  },
+  "components": {
+    "navigation": "editorial",
+    "cards": "layered",
+    "buttons": "pill",
+    "forms": "comfortable",
+    "reports": "ruled",
+    "dialogs": "layered"
+  },
+  "rhythm": {
+    "density": "balanced",
+    "spacing": "editorial",
+    "typeScale": "editorial"
+  },
+  "interaction": {
+    "hover": "glow",
+    "selected": "fill",
+    "motion": "smooth"
+  },
+  "responsive": {
+    "strategy": "reflow",
+    "compactControlsAt": 768
+  },
+  "sharedAdapters": [
+    "dark-chrome"
+  ]
+}
+

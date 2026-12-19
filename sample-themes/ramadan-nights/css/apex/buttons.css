@@ -1,0 +1,161 @@
+/* Buttons — crisp midnight-indigo default buttons, warm lantern-gold hot pills, crescent-emerald primary pills.
+   All rules scoped to .app-theme-ramadan-nights. */
+
+/* @adapter dark/buttons#1 prefix=rn - generated from theme-templates/adapters/dark/buttons.css.tmpl; edit there, then run scripts/theme.sh adapters */
+.app-theme-ramadan-nights .apex-theme-iris {
+    /* geometry: 36px control, 13px/500, 4px radius */
+    --a-button-font-size: var(--app-text-sm);
+    --a-button-line-height: 1.125rem;
+    --a-button-padding-y: .5625rem;
+    --a-button-padding-x: .875rem;
+    --a-button-font-weight: var(--app-font-weight-medium);
+    --a-button-border-radius: var(--app-radius-sm);
+    --a-button-icon-size: 1rem;
+
+    /* default button: card surface; the border identifies it on a same-coloured region (WCAG 1.4.11) */
+    --a-button-background-color: var(--app-surface-card);
+    --a-button-text-color: var(--app-text-primary);
+    --a-button-border-color: var(--app-border-strong);
+    --a-button-hover-background-color: var(--app-surface-hover);
+    --a-button-hover-border-color: var(--app-border-strong);
+    --a-button-hover-text-color: var(--app-text-emphasized);
+    --a-button-active-background-color: var(--app-surface-selected);
+    --a-button-focus-background-color: var(--app-surface-hover);
+    --a-button-focus-border-color: var(--rn-cyan);
+    --a-button-shadow: none;
+    --a-button-hover-shadow: none;
+    --a-button-active-shadow: none;
+}
+
+/* Hot = the cyan action (card actions and checked button-group segments share it; Iris lists them together) */
+.app-theme-ramadan-nights .apex-theme-iris .t-Button--hot:not(.t-Button--simple):not(.t-Button--noUI):not(.t-Button--link):not(.t-Button--danger):not(.t-Button--success):not(.t-Button--warning):not(.t-Button--primary),
+.app-theme-ramadan-nights .apex-theme-iris .a-CardView-button--hot,
+.app-theme-ramadan-nights .apex-theme-iris .apex-button-group input:checked + label,
+.app-theme-ramadan-nights .apex-theme-iris .t-Form-fieldContainer--radioButtonGroup .apex-item-group--rc input:checked + label {
+    --a-button-background-color: var(--rn-cyan);
+    --a-button-text-color: var(--app-text-on-accent);
+    --a-button-border-color: transparent;
+    --a-button-hover-background-color: var(--rn-cyan-bright);
+    --a-button-hover-border-color: transparent;
+    --a-button-hover-text-color: var(--app-text-on-accent);
+    --a-button-active-background-color: var(--rn-cyan);
+    --a-button-active-text-color: var(--app-text-on-accent);
+    --a-button-focus-background-color: var(--rn-cyan-bright);
+    --a-button-focus-text-color: var(--app-text-on-accent);
+    --a-button-font-weight: var(--app-font-weight-semibold);
+}
+
+/* Primary palette button: white text on the raw accent fails AA, so use the text-safe tint with dark text */
+.app-theme-ramadan-nights .apex-theme-iris .t-Button--primary {
+    --a-button-background-color: var(--app-color-primary);
+    --a-button-text-color: var(--app-text-on-accent);
+    --a-button-border-color: transparent;
+    --a-button-hover-background-color: var(--rn-blue-bright);
+    --a-button-hover-border-color: transparent;
+    --a-button-hover-text-color: var(--app-text-on-accent);
+}
+
+/* Visible keyboard focus on every button, consistent with fields */
+.app-theme-ramadan-nights .apex-theme-iris .t-Button:focus-visible {
+    box-shadow: var(--app-focus-ring);
+    outline: 2px solid transparent; /* Preserve focus when forced colors suppress shadows. */
+}
+
+/* Button groups and segmented controls: preserve square inner joints */
+.app-theme-ramadan-nights .apex-theme-iris .t-ButtonGroup .t-Button:not(:first-child):not(:last-child),
+.app-theme-ramadan-nights .apex-theme-iris .apex-button-group label:not(:first-of-type):not(:last-of-type) {
+    border-radius: 0;
+}
+.app-theme-ramadan-nights .apex-theme-iris .t-ButtonGroup .t-Button:first-child:not(:only-child),
+.app-theme-ramadan-nights .apex-theme-iris .apex-button-group label:first-of-type:not(:last-of-type) {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+}
+.app-theme-ramadan-nights .apex-theme-iris .t-ButtonGroup .t-Button:last-child:not(:only-child),
+.app-theme-ramadan-nights .apex-theme-iris .apex-button-group label:last-of-type:not(:first-of-type) {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+}
+/* @adapter-end dark/buttons#1 */
+
+/* Ramadan Nights button identity: hot action gets glowing lantern-gold pill fill */
+.app-theme-ramadan-nights .apex-theme-iris .t-Button--hot:not(.t-Button--simple):not(.t-Button--noUI):not(.t-Button--link):not(.t-Button--danger):not(.t-Button--success):not(.t-Button--warning):not(.t-Button--primary),
+.app-theme-ramadan-nights .apex-theme-iris .a-CardView-button--hot {
+    --a-button-background-color: var(--rn-gold);
+    --a-button-text-color: var(--app-text-on-accent);
+    --a-button-border-color: transparent;
+    --a-button-hover-background-color: var(--rn-gold-bright);
+    --a-button-hover-text-color: var(--app-text-on-accent);
+    --a-button-active-background-color: var(--rn-gold);
+    --a-button-focus-background-color: var(--rn-gold-bright);
+    --a-button-border-radius: var(--app-control-h);
+    --a-button-font-weight: var(--app-font-weight-semibold);
+}
+
+.app-theme-ramadan-nights .apex-theme-iris .t-Button--primary:not(.t-Button--simple):not(.t-Button--noUI):not(.t-Button--link) {
+    --a-button-border-radius: var(--app-control-h);
+}
+
+/* Smooth focus/hover glow without shifting layout or distorting disclosure/header buttons */
+.app-theme-ramadan-nights .apex-theme-iris .t-Button:not(.t-Button--noUI):not(.t-Button--link):not(.t-Button--hideShow):not(.t-Button--header):not(.t-Button--navBar) {
+    transition: background-color var(--app-motion-duration) ease,
+                border-color var(--app-motion-duration) ease,
+                color var(--app-motion-duration) ease,
+                box-shadow var(--app-motion-duration) ease;
+}
+
+.app-theme-ramadan-nights .apex-theme-iris .t-Button--hot:not(.t-Button--simple):not(.t-Button--noUI):not(.t-Button--link):hover {
+    box-shadow: var(--app-hover-shadow);
+}
+
+/* Ensure secondary / outline button variants stay legible on dark indigo cards */
+.app-theme-ramadan-nights .apex-theme-iris .t-Button--simple {
+    --a-button-background-color: transparent;
+    --a-button-text-color: var(--app-text-primary);
+    --a-button-border-color: var(--app-border-strong);
+    --a-button-hover-background-color: var(--app-surface-hover);
+    --a-button-hover-text-color: var(--app-text-emphasized);
+}
+
+.app-theme-ramadan-nights .apex-theme-iris .t-Button--noUI {
+    --a-button-background-color: transparent;
+    --a-button-border-color: transparent;
+    --a-button-text-color: var(--app-text-primary);
+    --a-button-hover-background-color: var(--app-surface-hover);
+    --a-button-hover-text-color: var(--app-text-emphasized);
+}
+
+.app-theme-ramadan-nights .apex-theme-iris .t-Button--link {
+    --a-button-background-color: transparent;
+    --a-button-border-color: transparent;
+    --a-button-text-color: var(--rn-gold);
+    --a-button-hover-text-color: var(--rn-gold-bright);
+}
+
+.app-theme-ramadan-nights .apex-theme-iris .t-Button--header,
+.app-theme-ramadan-nights .apex-theme-iris .t-Button--navBar {
+    border-radius: var(--app-radius-sm);
+}
+
+/* Danger, success, warning buttons keep crisp dark ink on bright nocturnal fills */
+.app-theme-ramadan-nights .apex-theme-iris .t-Button--danger:not(.t-Button--simple):not(.t-Button--noUI):not(.t-Button--link) {
+    --a-button-background-color: var(--rn-coral);
+    --a-button-text-color: var(--app-text-on-accent);
+    --a-button-border-color: transparent;
+    --a-button-hover-background-color: var(--rn-coral-text);
+    --a-button-hover-text-color: var(--app-text-on-accent);
+}
+.app-theme-ramadan-nights .apex-theme-iris .t-Button--success:not(.t-Button--simple):not(.t-Button--noUI):not(.t-Button--link) {
+    --a-button-background-color: var(--rn-emerald);
+    --a-button-text-color: var(--app-text-on-accent);
+    --a-button-border-color: transparent;
+    --a-button-hover-background-color: var(--rn-emerald-bright);
+    --a-button-hover-text-color: var(--app-text-on-accent);
+}
+.app-theme-ramadan-nights .apex-theme-iris .t-Button--warning:not(.t-Button--simple):not(.t-Button--noUI):not(.t-Button--link) {
+    --a-button-background-color: var(--rn-gold);
+    --a-button-text-color: var(--app-text-on-accent);
+    --a-button-border-color: transparent;
+    --a-button-hover-background-color: var(--rn-gold-bright);
+    --a-button-hover-text-color: var(--app-text-on-accent);
+}

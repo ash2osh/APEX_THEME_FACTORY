@@ -231,6 +231,21 @@ class SqlclTests(unittest.TestCase):
         # Ensure string representation doesn't expose sensitive info if any
         self.assertEqual(str(client), "SqlclClient(connection='secret_conn')")
 
+    def test_preflight_parses_style_counts_and_lock_theme_style_to_iris(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            log = Path(tmp) / "calls.log"
+            with patch.dict(os.environ, {"FAKE_SQL_LOG": str(log), "FAKE_SQL_MODE": "success"}):
+                client = SqlclClient("demo")
+                meta = client.preflight("DEMO", 314)
+                client.lock_theme_style_to_iris("DEMO", 314)
+            self.assertEqual(meta.non_iris_user_styles, 0)
+            self.assertEqual(meta.public_non_iris_styles, 0)
+            call = log.read_text(encoding="utf-8")
+            self.assertIn("nonIrisUserStyles", call)
+            self.assertIn("publicNonIrisStyles", call)
+            self.assertIn("apex_theme.disable_user_style(p_application_id => 314, p_theme_number => 42);", call)
+            self.assertIn("apex_theme.clear_all_users_style(p_application_id => 314, p_theme_number => 42);", call)
+
 
 class SqlclPathTests(unittest.TestCase):
     def test_paths_that_could_break_out_of_a_quoted_argument_are_refused(self):

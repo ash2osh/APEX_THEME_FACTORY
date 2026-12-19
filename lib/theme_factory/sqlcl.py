@@ -36,6 +36,8 @@ class TargetMetadata:
     workspace: str
     apex_version: str
     translation_rows: int = 0
+    non_iris_user_styles: int = 0
+    public_non_iris_styles: int = 0
 
 
 @dataclass(frozen=True)
@@ -167,7 +169,18 @@ class SqlclClient:
             "           'workspace' value a.workspace,",
             "           'apexVersion' value r.version_no,",
             "           'translationRows' value (select count(*) from apex_application_trans_repos t",
-            "                                    where t.application_id = a.application_id)",
+            "                                    where t.application_id = a.application_id),",
+            "           'nonIrisUserStyles' value (select count(*) from apex_workspace_preferences p",
+            "                                      where upper(p.workspace_name) = upper(a.workspace)",
+            "                                        and p.preference_name = 'APEX_THEME_STYLE_A' || a.application_id || 'T42'",
+            "                                        and p.preference_value not in (",
+            "                                              select to_char(s.theme_style_id) from apex_application_theme_styles s",
+            "                                               where s.application_id = a.application_id and s.theme_number = 42",
+            "                                                 and upper(s.name) = 'IRIS'",
+            "                                            )),",
+            "           'publicNonIrisStyles' value (select count(*) from apex_application_theme_styles s",
+            "                                        where s.application_id = a.application_id and s.theme_number = 42",
+            "                                          and upper(s.name) <> 'IRIS' and s.is_public = 'Yes')",
             "         returning varchar2)",
             "  from apex_applications a",
             " cross join apex_release r",
@@ -203,6 +216,8 @@ class SqlclClient:
                 workspace=str(data["workspace"]),
                 apex_version=str(data["apexVersion"]),
                 translation_rows=int(data.get("translationRows") or 0),
+                non_iris_user_styles=int(data.get("nonIrisUserStyles") or 0),
+                public_non_iris_styles=int(data.get("publicNonIrisStyles") or 0),
             )
         except Exception as exc:
             raise PackageError(f"Failed to parse preflight target JSON: {raw_json}") from exc
@@ -339,6 +354,31 @@ class SqlclClient:
     def publish_translations(self, workspace: str, app_id: int) -> None:
         """An import leaves translated applications unpublished."""
         self._for_each_language(workspace, app_id, "apex_lang.publish_application", "THEME_FACTORY_PUBLISHED")
+
+    def lock_theme_style_to_iris(self, workspace: str, app_id: int) -> None:
+        """Disable end-user theme style selection and clear saved user theme style preferences for theme 42."""
+        validate_workspace(workspace)
+        validate_app_id(app_id)
+        script = "\n".join([
+            "set serveroutput on feedback off",
+            "whenever sqlerror exit failure",
+            "declare",
+            "  l_workspace_id number;",
+            "begin",
+            f"  select workspace_id into l_workspace_id from apex_workspaces where upper(workspace) = upper('{workspace}');",
+            "  apex_util.set_security_group_id(l_workspace_id);",
+            f"  apex_theme.disable_user_style(p_application_id => {app_id}, p_theme_number => 42);",
+            f"  apex_theme.clear_all_users_style(p_application_id => {app_id}, p_theme_number => 42);",
+            "  commit;",
+            "  dbms_output.put_line('THEME_FACTORY_STYLE_LOCKED');",
+            "end;",
+            "/",
+            "exit",
+        ]) + "\n"
+        result = self._run_script(script)
+        if result.returncode != 0 or "THEME_FACTORY_STYLE_LOCKED" not in result.stdout:
+            err = result.stderr.strip() or result.stdout.strip()
+            raise PackageError(f"Locking theme style to Iris failed: {err}")
 
     def write_translations(self, workspace: str, updates: list[tuple[str, str, str]]) -> None:
         """Set the translated text of (row id, language, text) in one transaction."""

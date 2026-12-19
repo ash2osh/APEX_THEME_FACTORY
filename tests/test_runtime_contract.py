@@ -38,6 +38,10 @@ class RuntimeContractTests(unittest.TestCase):
     def test_supports_app_theme_switcher_selector(self):
         self.assertIn(".app-theme-switcher [data-menu]", self.source)
 
+    def test_warns_when_body_is_not_iris(self):
+        self.assertIn('classList.contains("apex-theme-iris")', self.source)
+        self.assertIn("window.console.warn", self.source)
+
     def test_manual_and_generated_bootstrap_match(self):
         from lib.theme_factory.apexlang_runtime import build_bootstrap_html
         manual = self.bootstrap_tmpl.splitlines()[1:-1]

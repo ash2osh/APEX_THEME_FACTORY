@@ -119,6 +119,13 @@
     apex.jQuery(window)
       .off("theme42ready.apexThemeFactory")
       .on("theme42ready.apexThemeFactory", function () {
+        if (document.body && !document.body.classList.contains("apex-theme-iris")
+            && window.console && window.console.warn) {
+          window.console.warn(
+            "APEX Theme Factory: current Universal Theme style is not Iris (body is missing .apex-theme-iris). " +
+            "Theme Factory CSS overrides will not apply until the user/app theme style is reset to Iris."
+          );
+        }
         var $ = apex.jQuery;
         var button = $(".t-NavigationBar-item.theme-factory-managed-switcher [data-menu], .t-NavigationBar-item.app-theme-switcher [data-menu]").first();
         var menuId = button.length ? button.attr("data-menu") : "";

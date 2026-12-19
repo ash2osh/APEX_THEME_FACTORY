@@ -75,6 +75,9 @@ def main() -> None:
         if "THEME_FACTORY_TARGET=" in input_data:
             sys.stdout.write('THEME_FACTORY_TARGET={"appId":314,"alias":"FIXTURE_APP","name":"Fixture App","workspace":"DEMO","apexVersion":"26.1.0"}\n')
 
+        if "THEME_FACTORY_STYLE_LOCKED" in input_data:
+            sys.stdout.write("THEME_FACTORY_STYLE_LOCKED\n")
+
         m_val = re.search(r'apex\s+validate\s+-input\s+"([^"]+)"', input_data) or re.search(r'apex\s+validate\s+-input\s+(\S+)', input_data)
         if m_val:
             val_dir = m_val.group(1)

@@ -320,6 +320,16 @@ def _run_install(options: InstallOptions, staging: list, state: dict) -> Operati
     target_meta = sqlcl.preflight(options.workspace, options.app_id)
     require_supported_apex_version(target_meta.apex_version)
     plan_translations(sqlcl, target_meta, options.discard_translations)
+    if target_meta.non_iris_user_styles:
+        print(
+            f"WARNING: {target_meta.non_iris_user_styles} user(s) have a non-Iris saved theme style preference "
+            f"(APEX_THEME_STYLE_A{options.app_id}T42). --apply clears these preferences."
+        )
+    if target_meta.public_non_iris_styles:
+        print(
+            f"WARNING: {target_meta.public_non_iris_styles} non-Iris Universal Theme style(s) are marked public. "
+            "--apply disables end-user theme style switching so visitors stay on Iris."
+        )
 
     # 4. Fresh export into staging
     staging_temp = make_staging_dir("apex-theme-factory-stage-")
@@ -454,6 +464,9 @@ def _run_install(options: InstallOptions, staging: list, state: dict) -> Operati
         raise PackageError(f"APEX import failed: {exc}", exit_code=5) from exc
     state["imported"] = True
     restore_translations(sqlcl, target_meta, options.workspace, saved_translations)
+    if target_meta.non_iris_user_styles or target_meta.public_non_iris_styles:
+        sqlcl.lock_theme_style_to_iris(options.workspace, options.app_id)
+        print("Theme style: disabled end-user style switching and cleared saved user style preferences.")
 
     # Post-check. The post-operation digest is recorded before any comparison, so restore's
     # "later changes" guard works even when the check below fails.

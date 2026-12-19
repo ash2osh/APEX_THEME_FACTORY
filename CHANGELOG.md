@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.4.1 (2026-12-19)
+
+### Installer
+
+- Preflight checks `apex_workspace_preferences` for non-Iris saved user theme style preferences
+  (`APEX_THEME_STYLE_A<app_id>T42`) and counts public non-Iris Universal Theme styles; warns during preflight/dry-run.
+- On `--apply`, calls `APEX_THEME.DISABLE_USER_STYLE` and `APEX_THEME.CLEAR_ALL_USERS_STYLE` for theme 42 when non-Iris
+  user preferences or public non-Iris styles are present, keeping users on Iris without unsubscribing Universal Theme.
+
+### Runtime
+
+- `theme-factory-runtime.js` logs a console warning on `theme42ready` if `document.body` is missing `.apex-theme-iris`
+  so it is immediately obvious why Theme Factory CSS overrides are not applying.
+
 ## 1.4.0 (2026-12-16)
 
 ### Installer

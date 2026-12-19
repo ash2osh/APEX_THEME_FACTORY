@@ -11,7 +11,7 @@ own app, read [GET_STARTED.md](GET_STARTED.md) instead.
 
 | Constraint | Value | Verified |
 |---|---|---|
-| APEX version | **26.1.4** (`apex.env.APEX_VERSION`) | runtime, 2026-09-13 |
+| APEX version | **26.2.0** (local Docker, verified 2026-12-19; reference app baseline originally exported from **26.1.4**) | runtime, 2026-12-19 |
 | Theme | Universal Theme (theme 42), `baseTheme: ut-26.1` | `applications/ut/shared-components/themes/universal-theme/theme.apx` |
 | Theme style | **Iris** — *mandatory*. Nothing in this project may depend on Vita, Redwood Light, or any other style. The reference app's theme-style switcher (nav bar, page 405, `APPLY_THEME_STYLE`, `P0_THEME_STYLE_ID`, Vita/Redwood previews) was removed 2026-09-14; the other styles remain as inert rows under Shared Components → Themes: the theme is *subscribed* to the standard Universal Theme, so its styles are read-only in the Builder (no Delete) and not expressible in APEXLang; removing them would mean unsubscribing the theme | `apex_application_theme_styles` (Iris `IS_CURRENT = Yes`) |
 | Colour scheme | Iris ships **light only** (`--ut-color-scheme: light`; no `prefers-color-scheme` block in `Iris.min.css`) | `Iris.min.css` |
@@ -67,7 +67,7 @@ APEX_THEME_FACTORY/
 | Contrast audit (`evaluate_script` snippet) | AA text-contrast sweep of a page (the release smoke runs it automatically) | [CHROME_DEVTOOLS_MCP.md](CHROME_DEVTOOLS_MCP.md) |
 | Pitfalls record | every trap met in this project, by layer, with the fix | [`.agents/knowledge/pitfalls.md`](../.agents/knowledge/pitfalls.md) |
 
-CI runs `tests/run-offline.sh` on every push and pull request. Live checks need the local database and the
+CI (`.github/workflows/verify.yml`) runs `ruff check`, `shellcheck`, and `tests/run-offline.sh` (including `node --check` on non-vendor JS) on Linux (Python 3.10 and 3.12), plus platform script/build jobs on Windows and macOS on every push and pull request. Live checks need the local database and the
 approved Firefox session (or the Chrome session when `THEME_FACTORY_BROWSER=chrome`), so they run locally through `scripts/theme.sh release NAME`.
 
 ## Gallery and background patterns

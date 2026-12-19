@@ -14,6 +14,8 @@ from pathlib import Path
 import re
 import sys
 
+from lib.theme_factory.apexlang_parser import _fence_ranges, _find_matching_brace, _iter_blocks
+
 DIALOG_MODES = {"modalDialog", "nonModalDialog", "drawer"}
 # Button slots of the Buttons Container region template that belong in the dialog's button bar. The same slot
 # names are header button positions of the Standard region template, so only Buttons Container regions are checked.
@@ -23,10 +25,9 @@ FOOTER_BUTTON_SLOTS = {"create", "next", "previous", "close", "change", "delete"
 FOOTER_REGION_SLOTS = {"dialogFooter", "wizardButtons"}
 
 _PAGE_MODE = re.compile(r"^\s*pageMode:\s*(\w+)", re.MULTILINE)
-_BLOCK_START = re.compile(r"^    (\w+)(?: (\S+))? \($")
 _SLOT = re.compile(r"^\s*slot:\s*(\S+)", re.MULTILINE)
-_REGION = re.compile(r"^\s*region:\s*@(\S+)", re.MULTILINE)
-_PARENT = re.compile(r"^\s*parentRegion:\s*@(\S+)", re.MULTILINE)
+_REGION = re.compile(r'^\s*region:\s*@("[^"\n]+"|\S+)', re.MULTILINE)
+_PARENT = re.compile(r'^\s*parentRegion:\s*@("[^"\n]+"|\S+)', re.MULTILINE)
 _TEMPLATE = re.compile(r"^\s*template:\s*@/(\S+)", re.MULTILINE)
 
 
@@ -44,34 +45,54 @@ class SlotIssue:
                 f"({' or '.join(sorted(FOOTER_REGION_SLOTS))}); it renders inside the content")
 
 
-def _blocks(text: str):
-    kind = name = None
-    lines: list[str] = []
-    for line in text.splitlines():
-        start = _BLOCK_START.match(line)
-        if kind is None and start:
-            kind, name, lines = start.group(1), start.group(2), []
-        elif kind is not None and line == "    )":
-            yield kind, name, "\n".join(lines)
-            kind = None
-        elif kind is not None:
-            lines.append(line)
+def _subblock_body(text: str, subblock_name: str) -> str:
+    """Return the body of the first top-level `<subblock_name> { ... }` outside fenced blocks."""
+    pattern = re.compile(rf"^\s*{subblock_name}\s*\{{", re.MULTILINE)
+    fences = _fence_ranges(text)
+    pos = 0
+    while True:
+        match = pattern.search(text, pos)
+        if not match:
+            return ""
+        fence_hit = next((end for start, end in fences if start <= match.start() < end), None)
+        if fence_hit is not None:
+            pos = fence_hit
+            continue
+        close = _find_matching_brace(text, match.end() - 1)
+        if close == -1:
+            return ""
+        return text[match.end():close]
 
 
 def page_issues(text: str, page_file: str = "") -> list[SlotIssue]:
-    mode = _PAGE_MODE.search(text)
+    fences = _fence_ranges(text)
+    mode = None
+    pos = 0
+    while True:
+        candidate = _PAGE_MODE.search(text, pos)
+        if not candidate:
+            break
+        fence_hit = next((end for start, end in fences if start <= candidate.start() < end), None)
+        if fence_hit is not None:
+            pos = fence_hit
+            continue
+        mode = candidate
+        break
     if not mode or mode.group(1) not in DIALOG_MODES:
         return []
-    blocks = list(_blocks(text))
     regions: dict[str, tuple[str, str]] = {}
     templates: dict[str, str] = {}
-    for kind, name, body in blocks:
-        if kind == "region" and name:
-            slot = _SLOT.search(body)
-            parent = _PARENT.search(body)
-            template = _TEMPLATE.search(body)
-            regions[name] = (slot.group(1) if slot else "", parent.group(1) if parent else "")
-            templates[name] = template.group(1) if template else ""
+    for _start, _end, name, body in _iter_blocks(text, "region"):
+        layout = _subblock_body(body, "layout")
+        appearance = _subblock_body(body, "appearance")
+        slot = _SLOT.search(layout)
+        parent = _PARENT.search(layout)
+        template = _TEMPLATE.search(appearance)
+        regions[name] = (
+            slot.group(1) if slot else "",
+            parent.group(1).strip('"') if parent else "",
+        )
+        templates[name] = template.group(1) if template else ""
 
     def page_slot(region: str) -> str:
         """The page position a region renders in: a sub-region renders where its top-level ancestor does."""
@@ -82,17 +103,17 @@ def page_issues(text: str, page_file: str = "") -> list[SlotIssue]:
         return regions.get(region, ("", ""))[0]
 
     issues = []
-    for kind, name, body in blocks:
-        if kind != "button" or not name:
-            continue
-        slot, region = _SLOT.search(body), _REGION.search(body)
+    for _start, _end, name, body in _iter_blocks(text, "button"):
+        layout = _subblock_body(body, "layout")
+        slot, region = _SLOT.search(layout), _REGION.search(layout)
         if not slot or not region or slot.group(1) not in FOOTER_BUTTON_SLOTS:
             continue
-        if templates.get(region.group(1)) not in BUTTONS_CONTAINER_TEMPLATES:
+        region_name = region.group(1).strip('"')
+        if templates.get(region_name) not in BUTTONS_CONTAINER_TEMPLATES:
             continue   # a Standard region's own header button positions share these names
-        where = page_slot(region.group(1))
+        where = page_slot(region_name)
         if where and where not in FOOTER_REGION_SLOTS:
-            issues.append(SlotIssue(page_file, name, slot.group(1), region.group(1), where))
+            issues.append(SlotIssue(page_file, name, slot.group(1), region_name, where))
     return issues
 
 

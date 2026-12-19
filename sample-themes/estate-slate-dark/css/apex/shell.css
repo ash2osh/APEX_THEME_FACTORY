@@ -74,13 +74,13 @@
 }
 /* @adapter-end dark-chrome/shell#2 */
 
-.app-theme-estate-slate-dark .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel .a-TreeView-row.is-hover {
+.app-theme-estate-slate-dark .apex-theme-iris .t-TreeNav .a-TreeView-node > .a-TreeView-row.is-hover {
     background-color: var(--app-surface-hover) !important; /* Iris: .a-TreeView-row.is-hover{...!important} */
 }
 
-.app-theme-estate-slate-dark .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel .a-TreeView-row.is-hover + .a-TreeView-content,
-.app-theme-estate-slate-dark .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel .a-TreeView-row.is-hover + .a-TreeView-toggle,
-.app-theme-estate-slate-dark .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel .a-TreeView-row.is-hover + .a-TreeView-toggle + .a-TreeView-content {
+.app-theme-estate-slate-dark .apex-theme-iris .t-TreeNav .a-TreeView-node > .a-TreeView-row.is-hover + .a-TreeView-content,
+.app-theme-estate-slate-dark .apex-theme-iris .t-TreeNav .a-TreeView-node > .a-TreeView-row.is-hover + .a-TreeView-toggle,
+.app-theme-estate-slate-dark .apex-theme-iris .t-TreeNav .a-TreeView-node > .a-TreeView-row.is-hover + .a-TreeView-toggle + .a-TreeView-content {
     color: var(--app-text-emphasized);
 }
 
@@ -106,7 +106,7 @@
 }
 /* Style A fallback */
 .app-theme-estate-slate-dark .apex-theme-iris .t-TreeNav--styleA .a-TreeView-node--topLevel {
-    border-bottom-color: var(--ut-component-inner-border-color);
+    border-block-end-color: var(--ut-component-inner-border-color);
 }
 .app-theme-estate-slate-dark .apex-theme-iris .t-TreeNav--styleA .a-TreeView-node--topLevel.is-collapsible {
     color: inherit;
@@ -132,7 +132,7 @@
 /* @adapter dark-chrome/shell#4 prefix=est - generated from theme-templates/adapters/dark-chrome/shell.css.tmpl; edit there, then run scripts/theme.sh adapters */
 /* ---- Footer: hairline separator, muted text ------------------------------------------------ */
 .app-theme-estate-slate-dark .apex-theme-iris .t-Footer {
-    border-top-color: var(--app-border-color);
+    border-block-start-color: var(--app-border-color);
     color: var(--app-text-secondary);
 }
 /* @adapter-end dark-chrome/shell#4 */

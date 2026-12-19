@@ -7,7 +7,8 @@ from pathlib import Path
 
 from tools.browser_check import _contrast_function
 from tools.page_audit import (
-    dialog_click_js, dialog_open_js, dialog_routes, dialog_run_js, frame_load_js, frame_run_js, frame_width_js,
+    DIALOG_CLOSE_JS, dialog_click_js, dialog_link_pattern, dialog_open_js, dialog_routes, dialog_run_js,
+    frame_load_js, frame_run_js, frame_width_js,
     NAV_OPEN_JS, NAV_RESTORE_JS, contrast_with_nav_open, main, measure_contrast, page_sources, parse_dialogs, path_changed, requested_page, with_session,
 )
 
@@ -139,6 +140,25 @@ f().then(r => console.log(JSON.stringify(r)));
 """
         self.assertEqual(self.run_node(script), {"ran": "inside"})
 
+    def test_double_quoted_redirect_and_js_escapes_and_stray_percent(self):
+        opener = (
+            'apex.navigation.redirect("#action$a-dialog-open?note=100%25\\x26raw=100%\\u0026'
+            'url=\\u00252Fords\\u00252Fr\\u00252Fdemo\\u00252Fut\\u00252Fmodal\\u0026pageId=1912");'
+        )
+        out = self.run_node(self.fake_page_script(opener, 1912, "modal"))
+        self.assertEqual(out["r"]["opened"], 1912)
+        self.assertIn("note=100%25&raw=100%&url=", out["redirected"][0])
+        self.assertIn("&pageId=1912", out["redirected"][0])
+
+    def test_unescape_handles_single_and_double_quotes_and_backslash(self):
+        opener = (
+            "apex.navigation.redirect('#action$a-dialog-open?label=it\\'s\\\\ok\\x26"
+            "title=\"hi\"\\u0026pageId=1912');"
+        )
+        out = self.run_node(self.fake_page_script(opener, 1912, "modal"))
+        self.assertEqual(out["r"]["opened"], 1912)
+        self.assertIn("label=it's\\ok&title=\"hi\"&pageId=1912", out["redirected"][0])
+
 
 class AttachModeTests(unittest.TestCase):
     """--attach: a consumer app on another server, audited in the tab where the user is signed in."""
@@ -258,6 +278,171 @@ f().then(r => console.log(JSON.stringify({{ r, clicked: clicked.length }})));
             with self.assertRaisesRegex(RuntimeError, "landed on page 9999, not 21"):
                 audit.audit_page_attached(None, 1, "https://h/ords/r/w/app/21?session=1", "h", ["linen"], [], [375])
 
+    def test_dialog_link_pattern_clear_does_not_match_other_target_page(self):
+        pat = dialog_link_pattern(21)
+        script = f"""
+const re = new RegExp({json.dumps(pat)});
+const cases = {{
+  good_legacy: re.test('f?p=100:21:777::NO::P21_ID:5'),
+  good_clear: re.test('/ords/r/w/app/edit-order?p21_id=5&clear=21&session=1'),
+  good_clear_rp: re.test('/ords/r/w/app/edit?clear=RP,21&session=1&dialogCs=x'),
+  bad_page_id: re.test('/ords/r/w/app/other?pageId=99&clear=21'),
+  bad_p_page_id: re.test('/ords/r/w/app/other?p_page_id=99&clear=21'),
+  bad_fp: re.test('f?p=100:99:777::NO:21'),
+  bad_num_path: re.test('/ords/r/w/app/99?clear=21&session=1'),
+}};
+console.log(JSON.stringify(cases));
+"""
+        out = DialogScriptTests.run_node(self, script)
+        self.assertTrue(out["good_legacy"])
+        self.assertTrue(out["good_clear"])
+        self.assertTrue(out["good_clear_rp"])
+        self.assertFalse(out["bad_page_id"])
+        self.assertFalse(out["bad_p_page_id"])
+        self.assertFalse(out["bad_fp"])
+        self.assertFalse(out["bad_num_path"])
+
+    def test_dialog_click_supports_css_selector_trgel_and_skips_disabled(self):
+        opener = (
+            "apex.navigation.redirect('#action$a-dialog-open?pageId=21"
+            "&trgEl=%23R1%20.js-open');"
+        )
+        script = f"""
+const clicked = [];
+let opened = false;
+const dialogWin = {{ apex: {{ env: {{ APP_PAGE_ID: '21' }} }}, document: {{ readyState: 'complete' }} }};
+const enabledBtn = {{ disabled: false, getBoundingClientRect: () => ({{ width: 80, height: 30 }}),
+                      click: () => {{ clicked.push('enabled'); opened = true; }} }};
+const disabledBtn = {{ disabled: true, getBoundingClientRect: () => ({{ width: 80, height: 30 }}),
+                       click: () => {{ clicked.push('disabled'); }} }};
+const mkDoc = btn => ({{
+  querySelectorAll: () => [],
+  querySelector: sel => sel === '#R1 .js-open' ? btn : null,
+  getElementById: () => null,
+  scripts: [{{ textContent: {json.dumps(opener)} }}],
+}});
+async function runCase(btn) {{
+  clicked.length = 0; opened = false;
+  const frameWin = {{ apex: {{ env: {{ APP_PAGE_ID: '20' }}, navigation: {{ redirect: () => {{ opened = true; }} }} }},
+                      document: mkDoc(btn) }};
+  global.window = {{}};
+  global.document = {{
+    getElementById: () => ({{ contentWindow: frameWin }}),
+    querySelectorAll: sel => (sel.includes('ui-dialog') && opened) ? [{{ offsetParent: {{}}, contentWindow: dialogWin }}] : []
+  }};
+  global.setTimeout = fn => fn();
+  const f = {dialog_click_js(21, "", wait_ms=2000)};
+  return {{ r: await f(), clicked: [...clicked] }};
+}}
+(async () => {{
+  const a = await runCase(enabledBtn);
+  const b = await runCase(disabledBtn);
+  console.log(JSON.stringify([a, b]));
+}})();
+"""
+        ok, disabled = DialogScriptTests.run_node(self, script)
+        self.assertEqual(ok, {"r": {"opened": 21, "from": "20", "by": "click"}, "clicked": ["enabled"]})
+        self.assertEqual(disabled, {"r": {"opened": 21, "from": "20", "by": "opener"}, "clicked": []})
+
+    def test_frame_load_hardening(self):
+        script = f"""
+const runFetch = async (html, ok = true, status = 200, url = 'https://h/ords/r/w/app/10?a=1&b=2') => {{
+  const el = {{ id: 'tf-audit-frame', style: {{}}, setAttribute: () => {{}}, onload: null, srcdoc: '',
+                contentWindow: {{ apex: {{ env: {{ APP_PAGE_ID: '10' }} }}, document: {{ readyState: 'complete' }} }} }};
+  Object.defineProperty(el, 'srcdoc', {{
+    get() {{ return this._src; }},
+    set(v) {{ this._src = v; if (this.onload) this.onload(); }}
+  }});
+  global.fetch = async () => ({{ ok, status, url, redirected: false, text: async () => html }});
+  global.document = {{ getElementById: () => el, createElement: () => el, body: {{ appendChild: () => {{}} }} }};
+  global.setTimeout = (fn) => {{ fn(); return 0; }};
+  global.clearTimeout = () => {{}};
+  const f = {frame_load_js('https://h/ords/r/w/app/10', wait_ms=100)};
+  return {{ res: await f(), srcdoc: el._src || '' }};
+}};
+(async () => {{
+  const err = await runFetch('nope', false, 403);
+  const unquoted = await runFetch('<html><head><base href=/ords/></head><body></body></html>');
+  const commented = await runFetch(
+    '<!-- <base href=/evil/> <head> -->' +
+    '<script>var x = "<head><base href=/evil2/>";</script>' +
+    '<header>h</header><head data-x=1><title>t</title></head>',
+    true, 200, 'https://h/ords/r/w/app/10?a=1&b="2"<x>'
+  );
+  console.log(JSON.stringify({{ err, unquoted, commented }}));
+}})();
+"""
+        out = DialogScriptTests.run_node(self, script)
+        self.assertIn("HTTP 403", out["err"]["res"]["error"])
+        self.assertIn('<base href="https://h/ords/">', out["unquoted"]["srcdoc"])
+        commented_html = out["commented"]["srcdoc"]
+        self.assertIn('<head data-x=1><base href="https://h/ords/r/w/app/10?a=1&amp;b=&quot;2&quot;&lt;x&gt;">',
+                      commented_html)
+        self.assertNotIn('<header><base', commented_html)
+
+    def test_dialog_close_js_handles_missing_close_button(self):
+        script = f"""
+let closedViaApi = 0, escaped = 0, clicked = 0;
+global.KeyboardEvent = function(type, init) {{ this.type = type; Object.assign(this, init); }};
+global.apex = {{ jQuery: () => ({{ dialog: cmd => {{ if (cmd === 'close') closedViaApi++; }} }}) }};
+const d1 = {{ querySelector: sel => sel === '.ui-dialog-titlebar-close' ? {{ click: () => clicked++ }} : null }};
+const d2 = {{ querySelector: sel => sel === '.ui-dialog-content' ? {{}} : null }};
+const d3 = {{ querySelector: () => null, dispatchEvent: () => escaped++ }};
+global.document = {{ querySelectorAll: () => [d1, d2, d3] }};
+({DIALOG_CLOSE_JS})();
+console.log(JSON.stringify({{ clicked, closedViaApi, escaped }}));
+"""
+        out = DialogScriptTests.run_node(self, script)
+        self.assertEqual(out, {"clicked": 1, "closedViaApi": 1, "escaped": 1})
+
+    def test_attached_validates_overflow_and_records_dialog_by_theme(self):
+        from unittest import mock
+        import tools.page_audit as audit
+
+        class Browser:
+            host = row_started_ms = None
+            def __init__(self, *_):
+                self.swapped = None
+            def console_errors(self):
+                return []
+            def failed_requests(self, app_only=False):
+                return []
+            def call(self, name, **arguments):
+                fn = arguments.get("function", "")
+                if "app-theme-linen" in fn:
+                    self.swapped = ["app-theme-linen"]
+                elif "tfOrig" in fn:
+                    self.swapped = []
+            def evaluate(self, function, timeout=None):
+                if "fetch(" in function:
+                    return {"status": 200, "finalUrl": "https://h/a/20", "redirected": False, "page": "20"}
+                if "f.style.width" in function:
+                    return {"width": 375}
+                if "overflow:" in function:
+                    return {"width": 999, "scrollWidth": 999, "overflow": False, "wide": [], "themes": ["app-theme-linen"]}
+                if "tfDialogFrame" in function and "APP_PAGE_ID" in function:
+                    return {"opened": 21}
+                return {"failures": 0, "scanned": 10}
+
+        with mock.patch.object(audit, "LiveBrowserMatrix", Browser):
+            with self.assertRaisesRegex(ValueError, "Expected linen at 375px"):
+                audit.audit_page_attached(None, 1, "https://h/a/20?session=1", "h", ["linen"], [], [375])
+
+        class DialogBrowser(Browser):
+            def evaluate(self, function, timeout=None):
+                if "fetch(" in function:
+                    return {"status": 200, "finalUrl": "https://h/a/20", "redirected": False, "page": "20"}
+                if "dialog page" in function:
+                    return {"opened": 21}
+                if "overflow:" in function:
+                    return {"width": 600, "scrollWidth": 600, "overflow": False, "wide": [], "themes": ["app-theme-linen"]}
+                return {"failures": 0, "scanned": 5}
+
+        with mock.patch.object(audit, "LiveBrowserMatrix", DialogBrowser):
+            rec = audit.audit_page_attached(None, 1, "https://h/a/20?session=1", "h", ["linen"], [], [375],
+                                            route=[{"page": 21, "alias": "edit"}])
+        self.assertIn("linen", rec["overflow_dialog"]["byTheme"])
+
 
 class RedirectRemeasureTests(unittest.TestCase):
     class Browser:
@@ -284,6 +469,14 @@ class RedirectRemeasureTests(unittest.TestCase):
         measure_contrast(browser, ["linen"], record=record, settle_s=0)
         self.assertEqual(browser.contrast_calls, 1)
         self.assertNotIn("redirect", record)
+
+    def test_theme_swap_error_reply_raises(self):
+        class ErrBrowser(self.Browser):
+            def call(self, name, **arguments):
+                return {"isError": True, "content": [{"type": "text", "text": "swap boom"}]}
+
+        with self.assertRaisesRegex(RuntimeError, "swap boom"):
+            measure_contrast(ErrBrowser(), ["linen"], settle_s=0)
 
 
 class ContrastBackgroundTests(unittest.TestCase):
@@ -312,7 +505,38 @@ f().then(r => console.log(JSON.stringify(r)));
 """.replace("SNIPPET", snippet)
         out = DialogScriptTests.run_node(self, script)
         self.assertEqual(out["failures"], 1)
+        self.assertEqual(out["scanned"], 1)
+        self.assertEqual(out["textNodesScanned"], 1)
+        self.assertEqual(out["svgTextScanned"], 0)
         self.assertEqual(out["sample"][0]["bg"], "rgb(6, 66, 65)")   # the sibling row, not the nav behind it
+
+    def test_multiline_inline_uses_first_client_rect_midpoint(self):
+        snippet = _contrast_function()
+        script = """
+let sampled = null;
+const el = { name: 'span', parentElement: null, className: 'inline', tagName: 'SPAN',
+  closest: () => null,
+  getBoundingClientRect: () => ({ left: 0, top: 0, width: 200, height: 100 }),
+  getClientRects: () => ([{ left: 10, top: 20, width: 40, height: 10 }, { left: 0, top: 40, width: 200, height: 10 }]) };
+const html = { name: 'html' }; const body = { name: 'body', parentElement: html, className: 'body', tagName: 'BODY', closest: () => null };
+el.parentElement = body;
+global.innerWidth = 1000; global.innerHeight = 800;
+global.apex = { env: { APP_PAGE_ID: 1 } };
+global.NodeFilter = { SHOW_TEXT: 4 };
+const text = { textContent: 'Hello world', parentElement: el };
+global.document = { documentElement: html, body,
+  createTreeWalker: () => { let done = false; return { nextNode: () => done ? null : (done = true, text) }; },
+  querySelectorAll: () => [],
+  elementsFromPoint: (x, y) => { sampled = { x, y }; return [el, body, html]; } };
+global.getComputedStyle = e => ({ backgroundColor: e === body ? 'rgb(255, 255, 255)' : 'rgba(0, 0, 0, 0)',
+  color: 'rgb(0, 0, 0)', display: 'inline', visibility: 'visible', opacity: '1', fontSize: '14px', fontWeight: '400' });
+global.setTimeout = fn => fn();
+const f = SNIPPET;
+f().then(r => console.log(JSON.stringify({ r, sampled })));
+""".replace("SNIPPET", snippet)
+        out = DialogScriptTests.run_node(self, script)
+        self.assertEqual(out["sampled"], {"x": 30, "y": 25})
+        self.assertEqual(out["r"]["scanned"], 1)
 
 
 class CollapsedNavTests(unittest.TestCase):
@@ -355,6 +579,43 @@ open().then(o => { const during = body.className; const ariaDuring = navAttrs['a
         out = self.run_nav("t-PageBody js-navExpanded")
         self.assertEqual(out["o"], {"opened": False, "collapsed": False})
         self.assertEqual(out["r"], {"restored": False})
+
+    def test_collapsed_nav_clears_all_aria_hidden_ancestors(self):
+        script = """
+const classes = new Set(['t-PageBody', 'js-navCollapsed']);
+const body = { dataset: {}, classList: { contains: c => classes.has(c), remove: (...c) => c.forEach(x => classes.delete(x)),
+               add: c => classes.add(c) } };
+Object.defineProperty(body, 'className', { get: () => [...classes].join(' '),
+  set: v => { classes.clear(); v.split(' ').forEach(c => classes.add(c)); } });
+const attrs = { style: 'visibility: hidden;' };
+const nav = { dataset: {}, style: {}, getAttribute: n => attrs[n] ?? null, setAttribute: (n, v) => { attrs[n] = v; },
+              removeAttribute: n => { delete attrs[n]; }, getBoundingClientRect: () => ({ width: 240 }) };
+const mkNode = (name, parent) => {
+  const a = { 'aria-hidden': 'true' };
+  const node = { name, a, parentElement: parent,
+    setAttribute: (k, v) => { a[k] = v; },
+    removeAttribute: k => { delete a[k]; },
+    closest: () => a['aria-hidden'] === 'true' ? node : (parent ? parent.closest('[aria-hidden="true"]') : null) };
+  return node;
+};
+const outer = mkNode('outer', null);
+const inner = mkNode('inner', outer);
+const label = { closest: () => inner.closest('[aria-hidden="true"]') };
+global.document = { body, querySelector: sel => sel.includes('a-TreeView-label') ? label : nav,
+  querySelectorAll: sel => sel === '[data-tf-nav-hidden]' ? [inner, outer].filter(n => 'data-tf-nav-hidden' in n.a)
+                                                         : [{ getBoundingClientRect: () => ({ width: 120 }) }] };
+global.setTimeout = fn => fn();
+const open = OPEN, restore = RESTORE;
+open().then(() => {
+  const during = [inner.a['aria-hidden'], outer.a['aria-hidden']];
+  restore();
+  const after = [inner.a['aria-hidden'], outer.a['aria-hidden']];
+  console.log(JSON.stringify({ during, after }));
+});
+""".replace("OPEN", NAV_OPEN_JS).replace("RESTORE", NAV_RESTORE_JS)
+        out = DialogScriptTests.run_node(self, script)
+        self.assertEqual(out["during"], ["false", "false"])
+        self.assertEqual(out["after"], ["true", "true"])
 
     class Browser:
         def __init__(self):

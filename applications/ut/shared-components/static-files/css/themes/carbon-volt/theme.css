@@ -40,7 +40,7 @@ html.app-theme-carbon-volt {
     --app-text-emphasized:  var(--cv-base3);
     --app-text-primary:     var(--cv-base2);
     /* side bar, as css/apex/shell.css paints it (read by the app-facing --tf-sidebar-* API) */
-    --app-text-chrome:          var(--app-text-secondary);
+    --app-text-chrome:          var(--app-text-primary);
     --app-text-chrome-muted:    var(--app-text-secondary);
     --app-text-chrome-selected: var(--app-text-emphasized);
     --app-text-secondary:   var(--cv-base1);
@@ -120,7 +120,7 @@ html.app-theme-carbon-volt {
     --ut-palette-success: var(--cv-green);
     --ut-palette-success-contrast: var(--app-text-on-accent);
     --ut-palette-success-shade: rgba(116, 227, 154, .16);
-    --ut-palette-warning: var(--cv-yellow);
+    --ut-palette-warning: var(--cv-orange);
     --ut-palette-warning-contrast: var(--app-text-on-accent);
     --ut-palette-warning-shade: rgba(255, 184, 77, .16);
     --ut-palette-danger: var(--cv-red-text);            /* also colours validation messages → tinted */
@@ -139,7 +139,7 @@ html.app-theme-carbon-volt {
     --ut-palette-success-text: var(--cv-green-text);
     --ut-palette-warning-text: var(--cv-yellow);
     --ut-palette-danger-text: var(--cv-red-text);
-    --ut-palette-info-text: var(--cv-cyan);
+    --ut-palette-info-text: var(--cv-cyan-text);
 
     /* Core.min.css declares the whole --a-palette-* atom family as var(--ut-palette-*) *on :root*, so it
        freezes to Iris' light literals (#00688c / #e4f1f7 / #fff) before the overrides above reach it
@@ -210,6 +210,8 @@ html.app-theme-carbon-volt {
     --ut-treeview-badge-text-color: var(--app-text-on-accent);
 /* @adapter-end dark/tokens#2 */
 
+    --ut-palette-warning-text: var(--cv-orange-text); /* 11.38:1 on cards; matches --app-color-warning */
+
     /* component atoms Iris declares with literal light colours on :root (checkbox/radio, chips, date picker,
        grid states, keyboard hints, popup LOV chips, report controls, search results, star rating, chat) */
     --a-checkbox-background-color: var(--app-surface-input);
@@ -278,7 +280,7 @@ html.app-theme-carbon-volt {
                                                                         (dark text on it failed AA) */
     --a-chat-user-secondary-text-color: var(--app-text-primary);
     --a-chat-user-secondary-icon-background-color: var(--cv-red);
-    --a-chat-user-secondary-icon-text-color: #ffffff;
+    --a-chat-user-secondary-icon-text-color: var(--app-badge-danger-text);
     --a-chat-view-more-button-background-color: var(--app-surface-page);
     --ut-component-badge-text-color: var(--app-text-primary);
     --ut-component-icon-background-color: var(--cv-cyan);         /* paired with the dark icon text below */
@@ -355,6 +357,10 @@ html.app-theme-carbon-volt {
     }
 }
 /* @adapter-end dark/tokens#5 */
+
+html.app-theme-carbon-volt:dir(rtl) {
+    --app-hover-transform: translateX(-2px);
+}
 /* identity: segmented rail navigation and hard module chrome */
 .app-theme-carbon-volt .apex-theme-iris .t-TreeNav .a-TreeView-row.is-current--top { border-inline-start: 3px solid var(--app-color-primary); background: var(--app-surface-selected); }
 .app-theme-carbon-volt .apex-theme-iris .t-Body-nav { border-inline-end: none; --ut-body-nav-border-width: 2px; --ut-body-nav-border-color: var(--app-color-info); }
@@ -468,7 +474,7 @@ html.app-theme-carbon-volt {
 }
 /* Style A fallback */
 .app-theme-carbon-volt .apex-theme-iris .t-TreeNav--styleA .a-TreeView-node--topLevel {
-    border-bottom-color: var(--ut-component-inner-border-color);
+    border-block-end-color: var(--ut-component-inner-border-color);
 }
 .app-theme-carbon-volt .apex-theme-iris .t-TreeNav--styleA .a-TreeView-node--topLevel.is-collapsible {
     color: inherit;
@@ -494,7 +500,7 @@ html.app-theme-carbon-volt {
 /* @adapter dark-chrome/shell#4 prefix=cv - generated from theme-templates/adapters/dark-chrome/shell.css.tmpl; edit there, then run scripts/theme.sh adapters */
 /* ---- Footer: hairline separator, muted text ------------------------------------------------ */
 .app-theme-carbon-volt .apex-theme-iris .t-Footer {
-    border-top-color: var(--app-border-color);
+    border-block-start-color: var(--app-border-color);
     color: var(--app-text-secondary);
 }
 /* @adapter-end dark-chrome/shell#4 */
@@ -620,10 +626,10 @@ html.app-theme-carbon-volt:not([data-app-patterns="off"]) body.apex-theme-iris .
     background-color: var(--app-surface-chrome);
 }
 .app-theme-carbon-volt .apex-theme-iris .t-Wizard-header {
-    border-bottom: 1px solid var(--app-border-color);
+    border-block-end: 1px solid var(--app-border-color);
 }
 .app-theme-carbon-volt .apex-theme-iris .t-Wizard-footer {
-    border-top: 1px solid var(--app-border-color);
+    border-block-start: 1px solid var(--app-border-color);
 }
 .app-theme-carbon-volt .apex-theme-iris .t-Wizard-title {
     font-weight: var(--app-font-weight-semibold);
@@ -1035,7 +1041,9 @@ html.app-theme-carbon-volt:not([data-app-patterns="off"]) body.apex-theme-iris .
 /* IRR toolbar and search field sit on the card surface */
 .app-theme-carbon-volt .apex-theme-iris .a-IRR-toolbar {
     background-color: var(--app-surface-card);
-    border-bottom: 1px solid var(--app-border-color);
+    border-block-end: 1px solid var(--app-border-color);
+    border-start-start-radius: max(0px, calc(var(--a-gv-border-radius, 0px) - var(--ut-component-border-width, 1px)));
+    border-start-end-radius: max(0px, calc(var(--a-gv-border-radius, 0px) - var(--ut-component-border-width, 1px)));
 }
 .app-theme-carbon-volt .apex-theme-iris .a-IRR-search-field {
     background-color: var(--app-surface-input);
@@ -1089,6 +1097,20 @@ html.app-theme-carbon-volt:not([data-app-patterns="off"]) body.apex-theme-iris .
 .app-theme-carbon-volt .apex-theme-iris .t-Report-colHead:dir(ltr) {
     letter-spacing: .035em;
 }
+
+/* Prevent wide Noto Kufi Arabic search input from overflowing the IRR toolbar on 375px viewports. */
+@media (max-width: 767px) {
+    .app-theme-carbon-volt .apex-theme-iris .a-IRR-search,
+    .app-theme-carbon-volt .apex-theme-iris .a-IRR-searchFieldContainer,
+    .app-theme-carbon-volt .apex-theme-iris .a-IRR-search-field {
+        min-inline-size: 0;
+        flex-shrink: 1;
+    }
+    .app-theme-carbon-volt .apex-theme-iris .a-IRR-search,
+    .app-theme-carbon-volt .apex-theme-iris .a-IRR-search-field {
+        max-inline-size: 100%;
+    }
+}
 /* identity: offset detail dialogs for telemetry drill-down */
 .app-theme-carbon-volt .apex-theme-iris .ui-dialog { box-shadow: var(--app-shadow-dialog); border-radius: 0; }
 /* Modal dialogs (jQuery UI dialog chrome in the parent page), wizard dialog pages and popup menus.
@@ -1141,14 +1163,14 @@ html.app-theme-carbon-volt:not([data-app-patterns="off"]) body.apex-theme-iris .
 /* Wizard Modal Dialog pages (the page inside the iframe): canvas body, chrome header and footer */
 .app-theme-carbon-volt .t-Dialog-page--wizard .t-Dialog-header {
     background-color: var(--app-surface-chrome);
-    border-bottom: 1px solid var(--app-border-color);
+    border-block-end: 1px solid var(--app-border-color);
 }
 .app-theme-carbon-volt .t-Dialog-page--wizard .t-Dialog-body {
     background-color: var(--app-surface-page);
 }
 .app-theme-carbon-volt .t-Dialog-page--wizard .t-Dialog-footer {
     background-color: var(--app-surface-chrome);
-    border-top: 1px solid var(--app-border-color);
+    border-block-start: 1px solid var(--app-border-color);
 }
 /* @adapter-end dark/dialogs#1 */
 /* identity: acid-lime state outlines and cyan telemetry chips */
@@ -1242,6 +1264,11 @@ html.app-theme-carbon-volt:not([data-app-patterns="off"]) body.apex-theme-iris .
     border-inline-start: 4px solid var(--ut-alert-icon-text-color, var(--cv-cyan));
 }
 /* @adapter-end dark/misc#1 */
+
+/* Match warning badge fills to --app-color-warning (orange) instead of acid-lime primary. */
+.app-theme-carbon-volt .apex-theme-iris {
+    --ut-badge-warning-background-color: var(--cv-orange);
+}
 
 /* Code samples (Prism.js, loaded app-wide by application.apx): Prism's light token colours are 2.4–2.5:1 on
    the card. Carbon Volt reserves code for the canvas surface, where raw accents pass 4.5:1,

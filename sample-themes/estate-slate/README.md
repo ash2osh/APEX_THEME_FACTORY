@@ -89,3 +89,10 @@ Live in browser: set URL hash `#theme=estate-slate` or execute `App.theme.use('e
 Estate Slate is the formal property-operations light system: champagne section markers, metric-strip regions,
 outlined form borders, ruled data rows, rail selection, and layered decision dialogs. It shares only the Iris
 adapter contract with Linen; its composition and interaction profile are independent.
+
+## Verified
+
+- **APEX:** 26.2.0 / 26.1.4 (Universal Theme 42, Iris)
+- **Viewports:** desktop + 375px
+- **Date:** 2026-12-19
+- **Live Firefox audit:** PASS (`--app-border-strong` darkened to 3.67:1 on `#ffffff`, warning hue separated from primary amber, RTL hover mirror, `.a-IRR-toolbar` corner radius consolidated, logical properties updated)

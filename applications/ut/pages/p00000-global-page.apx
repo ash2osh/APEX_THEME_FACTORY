@@ -193,19 +193,22 @@ page 0 (
             htmlCode:
                 ```html
                 <script>
-                const toggleRtl = ( ) => {
-                    if ( $('html').hasClass('u-RTL') ) {
-                        sessionStorage.removeItem('dir');
-                        $('html').removeClass('u-RTL').attr('dir', 'ltr');
+                const toggleRtl = () => {
+                    const $html = apex.jQuery('html');
+                    if ($html.hasClass('u-RTL')) {
+                        try { sessionStorage.removeItem('dir'); } catch (e) {}
+                        $html.removeClass('u-RTL').attr('dir', 'ltr');
                     } else {
-                        sessionStorage.setItem('dir', 'rtl');
-                        $('html').addClass('u-RTL').attr('dir', 'rtl');
+                        try { sessionStorage.setItem('dir', 'rtl'); } catch (e) {}
+                        $html.addClass('u-RTL').attr('dir', 'rtl');
                     }
                 };
                 
                 window.addEventListener('load', () => {
-                    if ( sessionStorage.getItem('dir') ) {
-                        toggleRtl();
+                    let stored = null;
+                    try { stored = sessionStorage.getItem('dir'); } catch (e) {}
+                    if (stored === 'rtl') {
+                        apex.jQuery('html').addClass('u-RTL').attr('dir', 'rtl');
                     }
                 });
                 </script>

@@ -38,7 +38,7 @@ html.app-theme-velvet-signal {
     --app-text-emphasized: var(--vs-base3);
     --app-text-primary: var(--vs-base2);
     /* side bar, as css/apex/shell.css paints it (read by the app-facing --tf-sidebar-* API) */
-    --app-text-chrome:          var(--app-text-secondary);
+    --app-text-chrome:          var(--app-text-primary);
     --app-text-chrome-muted:    var(--app-text-secondary);
     --app-text-chrome-selected: var(--app-text-emphasized);
     --app-text-secondary: var(--vs-base1);
@@ -137,7 +137,7 @@ html.app-theme-velvet-signal {
     --ut-palette-success-text: var(--vs-green-text);
     --ut-palette-warning-text: var(--vs-yellow);
     --ut-palette-danger-text: var(--vs-red-text);
-    --ut-palette-info-text: var(--vs-cyan);
+    --ut-palette-info-text: var(--vs-cyan-text);
 
     /* Core.min.css declares the whole --a-palette-* atom family as var(--ut-palette-*) *on :root*, so it
        freezes to Iris' light literals (#00688c / #e4f1f7 / #fff) before the overrides above reach it
@@ -276,7 +276,7 @@ html.app-theme-velvet-signal {
                                                                         (dark text on it failed AA) */
     --a-chat-user-secondary-text-color: var(--app-text-primary);
     --a-chat-user-secondary-icon-background-color: var(--vs-red);
-    --a-chat-user-secondary-icon-text-color: #ffffff;
+    --a-chat-user-secondary-icon-text-color: var(--app-badge-danger-text);
     --a-chat-view-more-button-background-color: var(--app-surface-page);
     --ut-component-badge-text-color: var(--app-text-primary);
     --ut-component-icon-background-color: var(--vs-cyan);         /* paired with the dark icon text below */

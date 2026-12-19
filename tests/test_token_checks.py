@@ -109,6 +109,53 @@ class ThemePairContrastTests(unittest.TestCase):
         issues = self.issues(tokens)
         self.assertEqual([(i.severity, i.code) for i in issues], [("info", "THEME_PAIRS_UNRESOLVED")])
         self.assertIn("--tf-on-primary on --tf-primary", issues[0].message)
+        self.assertNotIn("alias Iris", issues[0].message)
+
+    def test_translucent_backgrounds_are_unresolved(self):
+        from lib.theme_factory.checks import theme_pair_contrast
+        tokens = (
+            "html.app-theme-demo {\n"
+            "    --app-surface-page: rgba(255, 255, 255, 0.5);\n"
+            "    --app-surface-chrome: #073B3A80;\n"
+            "    --app-text-primary: #111111;\n"
+            "}\n"
+        )
+        root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, root)
+        (root / "css/apex").mkdir(parents=True)
+        (root / "css/tokens.css").write_text(tokens, encoding="utf-8")
+        (root / "css/apex/shell.css").write_text(SHELL, encoding="utf-8")
+        _measured, unresolved = theme_pair_contrast(root, REPO_ROOT)
+        self.assertIn(("--tf-text", "--tf-surface-page"), unresolved)
+        self.assertIn(("--a-treeview-node-selected-text-color",
+                       "--a-treeview-node-selected-background-color over --app-surface-chrome"), unresolved)
+
+    def test_rgba_handles_4_digit_hex_and_malformed_alpha(self):
+        from lib.theme_factory.checks import _rgba
+        self.assertEqual(_rgba("#ffff", {}), (1.0, 1.0, 1.0, 1.0))
+        translucent = _rgba("#0008", {})
+        self.assertIsNotNone(translucent)
+        self.assertAlmostEqual(translucent[3], 0x88 / 255, places=4)
+        self.assertIsNone(_rgba("rgb(255 255 255 / abc)", {}))
+        self.assertIsNone(_rgba("rgba(255, 255, 255, notanumber)", {}))
+
+    def test_optional_semicolon_and_shell_treenav_scoping(self):
+        tokens = (
+            "html.app-theme-demo {\n"
+            "    --app-surface-chrome: #073B3A;\n"
+            "    --app-color-primary: #007F78\n"
+            "}\n"
+        )
+        shell = (
+            ".app-theme-demo .apex-theme-iris .t-Body-nav .t-TreeNav {\n"
+            "    --a-treeview-node-selected-background-color: rgba(0, 127, 120, .11);\n"
+            "    --a-treeview-node-selected-text-color: var(--app-color-primary)\n"
+            "}\n"
+            ".unrelated-widget {\n"
+            "    --a-treeview-node-selected-text-color: #ffffff;\n"
+            "}\n"
+        )
+        self.assertIn("--a-treeview-node-selected-text-color", self.errors(tokens, shell))
 
     def test_a_theme_that_aliases_iris_throughout_stays_quiet(self):
         self.assertEqual(self.issues("html.app-theme-demo {\n    --ut-palette-primary-contrast: #fff;\n}\n"), [])

@@ -11,15 +11,16 @@
   };
 
   var key = "apex.themeFactory." + config.appId;
-  var allowed = ["iris"].concat(config.themes.map(function (t) { return t.name; }));
+  var themes = Array.isArray(config.themes) ? config.themes : [];
+  var allowed = ["iris"].concat(themes.map(function (t) { return t.name; }));
 
   /* User-visible text comes from APEX Text Messages marked "Used in JavaScript" (see docs/GET_STARTED.md,
      "Translating the switcher"). Without a message the English fallback is used. */
-  function msg(key, fallback) {
+  function msg(messageKey, fallback) {
     try {
       if (apex && apex.lang && apex.lang.getMessage) {
-        var text = apex.lang.getMessage(key);
-        if (text && text !== key) { return text; }
+        var text = apex.lang.getMessage(messageKey);
+        if (text && text !== messageKey) { return text; }
       }
     } catch (e) {}
     return fallback;
@@ -40,6 +41,27 @@
       { pageItems: [config.serverItem] }, { dataType: "text" });
   }
 
+  function clearThemeHash() {
+    if (/(?:^#|&)theme=/.test(window.location.hash)) {
+      try {
+        var rest = window.location.hash.slice(1).split("&").filter(function (part) {
+          return part && part.indexOf("theme=") !== 0;
+        });
+        var nextHash = rest.length ? "#" + rest.join("&") : "";
+        window.history.replaceState(null, "", window.location.pathname + window.location.search + nextHash);
+      } catch (e) {}
+    }
+  }
+
+  function notifyNotSaved() {
+    var message = msg("THEME_FACTORY.APPLIED_NOT_SAVED", "Theme applied to this page. Your browser could not save the choice.");
+    if (apex && apex.message && apex.message.alert) {
+      apex.message.alert(message);
+    } else {
+      window.alert(message);
+    }
+  }
+
   function reloadPage() {
     window.location.reload();
   }
@@ -49,7 +71,7 @@
       return document.documentElement.dataset.appThemeCurrent || config.defaultTheme;
     },
     choices: function () {
-      var list = config.themes.map(function (theme) {
+      var list = themes.map(function (theme) {
         return { label: theme.title, value: theme.name };
       });
       return list.concat([{ label: msg("THEME_FACTORY.IRIS", "Iris"), value: "iris" }]);
@@ -58,7 +80,7 @@
       if (!config.switcherEnabled) {
         return false;
       }
-      var selected = name === "default" ? config.defaultTheme : name;
+      var selected = name === "default" ? config.defaultTheme : (name === "none" ? "iris" : name);
       if (allowed.indexOf(selected) === -1) {
         return false;
       }
@@ -74,24 +96,16 @@
         if (selected !== "iris") { root.classList.add("app-theme-" + selected); }
         root.dataset.appThemeCurrent = selected;
         document.dispatchEvent(new CustomEvent("apexthemechange"));
-        savePreference(selected);
-        var message = msg("THEME_FACTORY.APPLIED_NOT_SAVED", "Theme applied to this page. Your browser could not save the choice.");
-        if (apex && apex.message && apex.message.alert) {
-          apex.message.alert(message);
+        clearThemeHash();
+        var savedOnServer = savePreference(selected);
+        if (savedOnServer && typeof savedOnServer.then === "function") {
+          savedOnServer.then(function () {}, notifyNotSaved);
         } else {
-          window.alert(message);
+          notifyNotSaved();
         }
         return true;
       }
-      if (/(?:^#|&)theme=/.test(window.location.hash)) {
-        try {
-          var rest = window.location.hash.slice(1).split("&").filter(function (part) {
-            return part && part.indexOf("theme=") !== 0;
-          });
-          var nextHash = rest.length ? "#" + rest.join("&") : "";
-          window.history.replaceState(null, "", window.location.pathname + window.location.search + nextHash);
-        } catch (e) {}
-      }
+      clearThemeHash();
       if (apex && apex.page && apex.page.isChanged && apex.page.isChanged()) {
         var rootEl = document.documentElement;
         allowed.forEach(function (theme) { rootEl.classList.remove("app-theme-" + theme); });
@@ -112,7 +126,10 @@
 
   /* A #theme= link chose a theme in the page 0 bootstrap: save it for the signed-in user too, without a reload */
   if (config.serverPreference === true && config.hashTheme) {
-    savePreference(config.hashTheme === "default" ? config.defaultTheme : config.hashTheme);
+    var autoSave = savePreference(config.hashTheme === "default" ? config.defaultTheme : config.hashTheme);
+    if (autoSave && typeof autoSave.then === "function") {
+      autoSave.then(function () {}, function () {});
+    }
   }
 
   if (apex && apex.jQuery) {

@@ -7,8 +7,9 @@ body.apex-theme-iris {
     font-family: var(--app-font-family-body);
 }
 .sample-content { padding: .75rem; }
-.t-Report-report { inline-size: 100%; }
-.t-Report-colHead, .t-Report-cell { text-align: start; }
+body.apex-theme-iris .t-Report-report { inline-size: 100%; }
+body.apex-theme-iris .t-Report-colHead,
+body.apex-theme-iris .t-Report-cell { text-align: start; }
 .sample-controls {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;

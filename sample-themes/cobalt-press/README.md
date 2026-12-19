@@ -21,3 +21,10 @@ not the inherited slate shell used by the original factory samples.
 ## Use this theme
 
 To install this theme in your own app, follow [Get started](../../docs/GET_STARTED.md).
+
+## Verified
+
+- **APEX:** 26.2.0 / 26.1.4 (Universal Theme 42, Iris)
+- **Viewports:** desktop + 375px
+- **Date:** 2026-12-19
+- **Live Firefox audit:** PASS (warning ochre separated from danger ruby, RTL hover mirror, `.a-IRR-toolbar` corner radius consolidated, logical properties updated)

@@ -10,8 +10,8 @@ html.page-405 .app-theme-card.is-current {
 }
 html.page-405 .app-gallery-specimen {
     display: block;
-    width: 100%;
-    height: 9rem;
+    inline-size: 100%;
+    block-size: 9rem;
     margin-block-start: .75rem;
     border: 0;
     outline: var(--app-border-hairline);

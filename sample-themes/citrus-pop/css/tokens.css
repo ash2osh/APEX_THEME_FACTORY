@@ -47,7 +47,7 @@ html.app-theme-citrus-pop {
     --app-text-chrome:       var(--cit-slate-50);
     --app-text-chrome-muted: var(--cit-slate-400);
     --app-text-chrome-selected: #5FD4C9; /* selected/current side-menu label on the accent shade over the side bar: 6.3:1 */
-    --app-calendar-warning-text: #000000; /* black on tangerine is 4.97:1 */
+    --app-calendar-warning-text: #000000; /* black on tangerine is 7.4:1 */
     --app-border-chrome:     var(--cit-slate-800);
 
     /* Colours */
@@ -61,7 +61,7 @@ html.app-theme-citrus-pop {
     /* Borders */
     --app-border-color:    var(--cit-slate-200);
     --app-border-hairline: 1px solid var(--cit-slate-200);
-    --app-border-strong:   var(--cit-slate-400);
+    --app-border-strong:   #688e8a; /* 3.61:1 on #ffffff (WCAG 1.4.11); preserves --cit-slate-400 for dark chrome */
 
     --app-radius-sm: 8px;
     --app-radius-md: 16px;
@@ -87,7 +87,7 @@ html.app-theme-citrus-pop {
 
 /* @adapter light/tokens#1 prefix=cit - generated from theme-templates/adapters/light/tokens.css.tmpl; edit there, then run scripts/theme.sh adapters */
     /* Focus ring */
-    --app-focus-ring: 0 0 0 2px #ffffff, 0 0 0 4px var(--cit-amber);
+    --app-focus-ring: 0 0 0 2px var(--app-surface-card, #ffffff), 0 0 0 4px var(--cit-amber);
 
     /* Type */
     --app-font-family-body:    "ThemeFactory-citrus-pop-body", system-ui, BlinkMacSystemFont, "Segoe UI", sans-serif;

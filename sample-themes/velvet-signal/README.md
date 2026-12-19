@@ -21,3 +21,10 @@ hard edges and compact cockpit density while retaining its own bilingual Alexand
 ## Use this theme
 
 To install this theme in your own app, follow [Get started](../../docs/GET_STARTED.md).
+
+## Verified
+
+- **APEX:** 26.2.0 / 26.1.4 (Universal Theme 42, Iris)
+- **Viewports:** desktop + 375px
+- **Date:** 2026-12-19
+- **Live Firefox audit:** PASS (chat secondary icon text uses `--app-badge-danger-text`, `--ut-palette-info-text` uses `--vs-cyan-text`, chrome text hierarchy separated, logical properties and `.a-IRR-toolbar` corner radius consolidated)

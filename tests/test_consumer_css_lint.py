@@ -87,6 +87,37 @@ class ConsumerCssLintTests(unittest.TestCase):
         finding = lint_text("\n\n.x {\n  color: #123456;\n}")[0]
         self.assertEqual(finding.line, 4)
 
+    def test_workstream_1_consumer_lint_fixes(self):
+        cases = {
+            # fixed_tint suppresses only color/background*, not border-color, outline-color, or custom properties
+            ".status { background: #fde2e1; color: #7a1712; border-color: #e0b0af; outline-color: #e0b0af; --tint: #fde2e1; }":
+                ["LITERAL_COLOR", "LITERAL_COLOR", "LITERAL_COLOR"],
+            # relative color syntax derived from var() is allowed; from literal is flagged
+            ".x { background: rgb(from var(--tf-primary) r g b / 0.2); }": [],
+            ".x { background: rgb(from #0b5cad r g b / 0.2); }": ["LITERAL_COLOR"],
+            # semicolon inside unquoted url(data:...) does not split declarations
+            ".x { background: url(data:image/svg+xml;utf8,<svg/>) no-repeat; color: #123456; }": ["LITERAL_COLOR"],
+            # native CSS nesting keeps outer and inner scopes separate
+            ".status { background: #fde2e1; color: #7a1712; & .icon { color: #ff0000; } }": ["LITERAL_COLOR"],
+            "html.app-theme-demo { color: #000; } .outer { & .inner { color: #123; } }": ["LITERAL_COLOR"],
+            # WHITE_ON_FILL supports hsl(0, 0%, 100%) and background-image: linear-gradient(var(...))
+            ".p { background-image: linear-gradient(var(--tf-primary), var(--tf-primary-hover)); color: hsl(0, 0%, 100%); }":
+                ["LITERAL_COLOR", "WHITE_ON_FILL"],
+            # tightened THEME_SCOPE rejects bare html.app-theme-
+            "html.app-theme- .x { color: #123456; }": ["LITERAL_COLOR"],
+            # --tf-* literal redefinitions outside brand/theme-only scopes are warned
+            ":root { --tf-primary: #123456; }": ["LITERAL_COLOR"],
+            # .a-CardView-item inside :is() / :where()
+            ".c :is(li.a-CardView-item, .other) { border: 1px solid var(--tf-border); }": ["CARD_OUTER_LEVEL"],
+            ".c :where(.a-CardView-badgeValue) { background: var(--tf-success); }": ["CARD_OUTER_LEVEL"],
+            # unquoted font-name custom properties avoid named-color false positives
+            ":root { --font-body: Linen Sans, Crimson Text, serif; }": [],
+            ":root { --font-color: red; }": ["LITERAL_COLOR"],
+        }
+        for css, expected in cases.items():
+            with self.subTest(css=css):
+                self.assertEqual(sorted(self.codes(css)), sorted(expected))
+
     def test_cli_exit_codes_and_json(self):
         with tempfile.TemporaryDirectory() as folder:
             good, bad = Path(folder, "good.css"), Path(folder, "bad.css")

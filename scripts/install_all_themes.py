@@ -4,11 +4,13 @@
 A thin front end over lib.theme_factory.install.run_install: the same preflight, backup, drift
 guard, validation and post-check as `scripts/theme.sh install`. Themes named with --themes are
 built fresh from sample-themes/ (dist/ may hold stale builds — pitfalls §5.5); --packages takes
-exact archives, as the release batch does. The last package listed becomes the default theme.
+exact archives, as the release batch does. The last package listed becomes the default theme unless
+--default-theme is given.
 A navigation bar that is not a static list is refused, never rewritten (see MANUAL-INSTALL.md).
 """
 
 import argparse
+import os
 from pathlib import Path
 import shutil
 import sys
@@ -30,9 +32,11 @@ def parse_args(argv=None):
     parser = argparse.ArgumentParser(
         description="Install Theme Factory packages into an APEX application with switcher support."
     )
+    default_conn = os.environ.get("APEX_CONN") or "docker-demo"
+    default_workspace = (os.environ.get("APEX_WORKSPACE") or "DEMO").strip().upper()
     parser.add_argument("--app-id", type=int, required=True, help="Target APEX application ID (required)")
-    parser.add_argument("--connection", default="docker-demo", help="SQLcl saved connection name (default: docker-demo)")
-    parser.add_argument("--workspace", default="DEMO", type=lambda value: value.strip().upper(), help="Target APEX workspace name (default: DEMO)")
+    parser.add_argument("--connection", default=default_conn, help=f"SQLcl saved connection name (default: {default_conn}; env: APEX_CONN)")
+    parser.add_argument("--workspace", default=default_workspace, type=lambda value: value.strip().upper(), help=f"Target APEX workspace name (default: {default_workspace}; env: APEX_WORKSPACE)")
     parser.add_argument(
         "--themes",
         default=",".join(default_themes),

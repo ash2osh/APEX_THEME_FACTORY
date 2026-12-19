@@ -105,3 +105,10 @@ Live, per browser: navigation-bar **Theme** menu or page 405 *Themes*; `#theme=s
 Solarized Dark is a flat terminal/documentation workspace: minimal command navigation, low-radius panes, dense
 terminal rules, underline actions, and flat dialogs. The full dark Iris/frozen-palette/JET coverage described
 above is retained; this identity is not a recolored Estate or Carbon cockpit.
+
+## Verified
+
+- **APEX:** 26.2.0 / 26.1.4 (Universal Theme 42, Iris)
+- **Viewports:** desktop + 375px
+- **Date:** 2026-12-19
+- **Live Firefox audit:** PASS (`--sol-yellow-text` at 5.84:1 and `--sol-cyan-text` at 6.09:1 on `#073642`, chrome text hierarchy separated, logical properties and `.a-IRR-toolbar` corner radius consolidated)

@@ -43,6 +43,7 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+from lib.theme_factory.apexlang_parser import _fence_ranges, _find_matching_brace, _iter_blocks  # noqa: E402
 from tools.browser_check import LiveBrowserMatrix, _contrast_function, _json_result, _text  # noqa: E402
 from tools.browser_client import BrowserClient  # noqa: E402
 from tools.phone_frame import DESKTOP_MIN_WIDTH, PHONE_CLOSE_JS, phone_open_js, phone_run_js  # noqa: E402
@@ -95,9 +96,8 @@ def page_ids(pages_dir: Path) -> List[int]:
 DIALOG_MODE_RE = re.compile(r"^\s*pageMode:\s*(modalDialog|nonModalDialog|drawer)\b", re.MULTILINE)
 ALIAS_RE = re.compile(r"^\s*alias:\s*(\S+)", re.MULTILINE)
 TARGET_PAGE_RE = re.compile(r"^\s*page:\s*(\d+)\s*$", re.MULTILINE)
-BLOCK_START_RE = re.compile(r"^    (\w+)(?: (\S+))? \($")
 BUTTON_NAME_RE = re.compile(r"^\s*buttonName:\s*(\S+)", re.MULTILINE)
-WHEN_BUTTON_RE = re.compile(r"^\s*whenButtonPressed:\s*@(\S+)", re.MULTILINE)
+WHEN_BUTTON_RE = re.compile(r'^\s*whenButtonPressed:\s*@("[^"\n]+"|\S+)', re.MULTILINE)
 AUDIT_TAB_NAME = "theme-factory-audit"
 AUDIT_FRAME_ID = "tf-audit-frame"
 REDIRECT_SETTLE_S = 2.5
@@ -112,10 +112,14 @@ NAV_OPEN_JS = r"""async () => {
   body.classList.remove('js-navCollapsed', 'js-navCollapsed--hidden', 'js-navCollapsed--icons');
   body.classList.add('js-navExpanded');
   nav.style.visibility = 'inherit'; nav.style.overflow = 'inherit';
-  // Collapsing also sets aria-hidden="true" on the nav container, and the scan skips hidden content.
+  // Collapsing also sets aria-hidden="true" on the nav container(s), and the scan skips hidden content.
   const label = document.querySelector('.t-TreeNav .a-TreeView-label');
-  const hidden = label && label.closest('[aria-hidden="true"]');
-  if (hidden) { hidden.setAttribute('data-tf-nav-hidden', ''); hidden.setAttribute('aria-hidden', 'false'); }
+  let hidden = label && label.closest('[aria-hidden="true"]');
+  while (hidden) {
+    hidden.setAttribute('data-tf-nav-hidden', '');
+    hidden.setAttribute('aria-hidden', 'false');
+    hidden = hidden.parentElement ? hidden.parentElement.closest('[aria-hidden="true"]') : null;
+  }
   await new Promise(r => setTimeout(r, 800));
   const labels = Array.from(document.querySelectorAll('.t-TreeNav .a-TreeView-label'))
     .filter(e => e.getBoundingClientRect().width > 1).length;
@@ -132,34 +136,39 @@ NAV_RESTORE_JS = r"""() => {
 }"""
 
 
-def _blocks(text: str):
-    """The page's top-level components as (kind, static id, text), e.g. ("button", "next", "...")."""
-    kind = name = None
-    lines: List[str] = []
-    for line in text.splitlines():
-        start = BLOCK_START_RE.match(line)
-        if kind is None and start:
-            kind, name, lines = start.group(1), start.group(2), []
-        elif kind is not None and line == "    )":
-            yield kind, name, "\n".join(lines)
-            kind = None
-        elif kind is not None:
-            lines.append(line)
+def _iter_branch_blocks(text: str):
+    """Yield bodies of top-level `branch ( ... )` (or `branch <id> ( ... )`) blocks, skipping fences."""
+    pattern = re.compile(r'^[ \t]*branch(?:[ \t]+(?:"[^"\n]+"|[^\s(]+))?[ \t]*\(', re.MULTILINE)
+    fences = _fence_ranges(text)
+    position = 0
+    while True:
+        match = pattern.search(text, position)
+        if not match:
+            return
+        fence_hit = next((end for start, end in fences if start <= match.start() < end), None)
+        if fence_hit is not None:
+            position = fence_hit
+            continue
+        close = _find_matching_brace(text, match.end() - 1)
+        if close == -1:
+            return
+        yield text[match.start():close + 1]
+        position = close + 1
 
 
 def _submit_targets(text: str) -> Dict[int, str]:
     """Pages a branch goes to after a button submits this page, with that button's request name."""
     buttons, submits = {}, {}
-    blocks = list(_blocks(text))
-    for kind, name, body in blocks:
-        if kind == "button" and name:
-            found = BUTTON_NAME_RE.search(body)
-            buttons[name] = found.group(1) if found else name.upper()
-    for kind, _name, body in blocks:
+    for _start, _end, name, body in _iter_blocks(text, "button"):
+        found = BUTTON_NAME_RE.search(body)
+        buttons[name] = found.group(1) if found else name.upper()
+    for body in _iter_branch_blocks(text):
         when = WHEN_BUTTON_RE.search(body)
-        if kind == "branch" and when and when.group(1) in buttons:
-            for target in TARGET_PAGE_RE.findall(body):
-                submits.setdefault(int(target), buttons[when.group(1)])
+        if when:
+            button_id = when.group(1).strip('"')
+            if button_id in buttons:
+                for target in TARGET_PAGE_RE.findall(body):
+                    submits.setdefault(int(target), buttons[button_id])
     return submits
 
 
@@ -216,6 +225,14 @@ def dialog_routes(pages: Dict[int, Dict]) -> Dict[int, List[int]]:
 DIALOG_FRAME_JS = ("const tfDialogFrame = () => { const frames = Array.from(document.querySelectorAll('.ui-dialog iframe'))"
                    ".filter(f => f.offsetParent !== null); return frames.length ? frames[frames.length - 1] : null; };")
 
+JS_UNESCAPE_HELPER = (
+    r"const unescapeJs = s => s.replace(/\\(u[0-9a-fA-F]{4}|u\{[0-9a-fA-F]+\}|x[0-9a-fA-F]{2}|['\"\\bfnrtv0])/g, (_, e) => {"
+    r" if (e[0] === 'u') return String.fromCodePoint(parseInt(e[1] === '{' ? e.slice(2, -1) : e.slice(1), 16));"
+    r" if (e[0] === 'x') return String.fromCharCode(parseInt(e.slice(1), 16));"
+    r" return { b: '\b', f: '\f', n: '\n', r: '\r', t: '\t', v: '\v', '0': '\0' }[e] ?? e; });"
+    r" const decodeOnce = s => s.replace(/(?:%[0-9a-fA-F]{2})+/g, seq => { try { return decodeURIComponent(seq); } catch (e) { return seq; } });"
+)
+
 
 def dialog_open_js(number: int, alias: str, wait_ms: int = 8000, submit: str = "") -> str:
     """From the current context (the open dialog, else the page), open page `number` the way its link does.
@@ -227,17 +244,19 @@ def dialog_open_js(number: int, alias: str, wait_ms: int = 8000, submit: str = "
     """
     return f"""async () => {{
   {DIALOG_FRAME_JS}
+  {JS_UNESCAPE_HELPER}
   const frame = tfDialogFrame(); const ctx = frame ? frame.contentWindow : window; const doc = ctx.document;
   const found = [];
+  const redirectRe = /apex\\.navigation\\.redirect\\(\\s*(?:'((?:[^'\\\\]|\\\\.)*)'|"((?:[^"\\\\]|\\\\.)*)")/g;
   for (const s of doc.scripts) {{
-    for (const m of s.textContent.matchAll(/apex\\.navigation\\.redirect\\(\\s*'((?:[^'\\\\]|\\\\.)*)'/g)) {{
-      try {{ found.push(JSON.parse('"' + m[1].replace(/"/g, '\\\\"') + '"')); }} catch (e) {{}}
+    for (const m of s.textContent.matchAll(redirectRe)) {{
+      found.push(unescapeJs(m[1] !== undefined ? m[1] : m[2]));
     }}
   }}
   for (const e of doc.querySelectorAll('[href]')) found.push(e.getAttribute('href'));
   const byId = new RegExp('[?&]pageId={number}(&|$)');
-  const byAlias = new RegExp('/' + {json.dumps(alias)} + '([?#]|$)', 'i');
-  const decode = v => {{ try {{ return decodeURIComponent(decodeURIComponent(v)); }} catch (e) {{ return v; }} }};
+  const byAlias = new RegExp('/' + {json.dumps(re.escape(alias))} + '([?#]|$)', 'i');
+  const decode = v => decodeOnce(decodeOnce(String(v || '')));
   const hit = found.find(v => byId.test(v)) || found.find(v => v && byAlias.test(decode(v)));
   const submit = {json.dumps(submit)};
   if (!hit && !submit) return {{ error: 'no link to page {number} on page ' + (ctx.apex && ctx.apex.env ? ctx.apex.env.APP_PAGE_ID : '?') }};
@@ -315,14 +334,34 @@ FRAME_JS = (f"const tfAuditFrame = () => document.getElementById({json.dumps(AUD
 FRAME_LOAD_TEMPLATE = r"""async () => {
   __FRAME_JS__
   const res = await fetch(__URL__, { credentials: 'same-origin', redirect: 'follow' });
+  if (!res.ok) {
+    return { error: 'HTTP ' + res.status + ' loading page', status: res.status, finalUrl: res.url,
+             redirected: res.redirected, page: null };
+  }
   let html = await res.text();
+  const escAttr = v => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const decodeEntities = v => String(v)
+    .replace(/&#x([0-9a-fA-F]+);/g, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(parseInt(d, 10)))
+    .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  // Mask HTML comments and <script> blocks with equal-length spaces so offsets match the original HTML.
+  const masked = html.replace(/<!--[\s\S]*?-->|<script\b[^>]*>[\s\S]*?<\/script>/gi, m => ' '.repeat(m.length));
   // APEX pages carry <base href="/ords/">, relative to the page: make it absolute (srcdoc has no URL of its own).
   // A page without one gets the fetched URL as its base.
-  const baseRe = /(<base\b[^>]*\bhref\s*=\s*["'])([^"']*)(["'])/i;
-  if (baseRe.test(html)) html = html.replace(baseRe, (m, a, h, b) => a + new URL(h, res.url).href + b);
-  else {
-    const base = '<base href="' + res.url.replace(/"/g, '&quot;') + '">';
-    html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, m => m + base) : base + html;
+  const baseRe = /<base\b[^>]*?\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/i;
+  const bm = baseRe.exec(masked);
+  if (bm) {
+    const rawHref = bm[1] !== undefined ? bm[1] : (bm[2] !== undefined ? bm[2] : bm[3]);
+    let absHref = res.url;
+    try { absHref = new URL(decodeEntities(rawHref), res.url).href; } catch (e) {}
+    const origTag = html.slice(bm.index, bm.index + bm[0].length);
+    const attrRe = /(\bhref\s*=\s*)(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+)/i;
+    const newTag = origTag.replace(attrRe, (_, prefix) => prefix + '"' + escAttr(absHref) + '"');
+    html = html.slice(0, bm.index) + newTag + html.slice(bm.index + bm[0].length);
+  } else {
+    const base = '<base href="' + escAttr(res.url) + '">';
+    const hm = /<head(?:\s[^>]*)?>/i.exec(masked);
+    html = hm ? html.slice(0, hm.index + hm[0].length) + base + html.slice(hm.index + hm[0].length) : base + html;
   }
   let f = tfAuditFrame();
   if (!f) {
@@ -331,15 +370,31 @@ FRAME_LOAD_TEMPLATE = r"""async () => {
     document.body.appendChild(f);
   }
   f.style.width = '100vw';
-  await new Promise(r => { f.onload = r; f.srcdoc = html; });
+  await new Promise(r => {
+    let done = false, timer;
+    const finish = () => { if (!done) { done = true; if (timer !== undefined) clearTimeout(timer); f.onload = null; r(); } };
+    timer = setTimeout(finish, __WAIT__);
+    f.onload = finish;
+    f.srcdoc = html;
+  });
   const until = Date.now() + __WAIT__;
-  let w = f.contentWindow;
-  while (Date.now() < until && !(w.apex && w.apex.env && w.document.readyState === 'complete')) {
-    await new Promise(r => setTimeout(r, 250)); w = f.contentWindow;
+  let page = null;
+  while (Date.now() < until) {
+    try {
+      const w = f.contentWindow;
+      if (w && w.apex && w.apex.env && w.document.readyState === 'complete') {
+        page = w.apex.env.APP_PAGE_ID;
+        break;
+      }
+    } catch (e) {}
+    await new Promise(r => setTimeout(r, 250));
   }
   await new Promise(r => setTimeout(r, 1500));
-  return { status: res.status, finalUrl: res.url, redirected: res.redirected,
-           page: w.apex && w.apex.env ? w.apex.env.APP_PAGE_ID : null };
+  try {
+    const w = f.contentWindow;
+    if (w && w.apex && w.apex.env) page = w.apex.env.APP_PAGE_ID;
+  } catch (e) {}
+  return { status: res.status, finalUrl: res.url, redirected: res.redirected, page };
 }"""
 
 
@@ -377,32 +432,59 @@ def frame_close_js() -> str:
 
 
 def dialog_link_pattern(number: int) -> str:
-    """A JS RegExp source that finds page `number` in a decoded link: pageId=N, p_page_id=N, clear=N (friendly
-    URLs) clear=RP,N, or f?p=APP:N (legacy URLs), with no digit after N."""
-    return (rf"(?:[?&](?:pageId|p_page_id)=|[?&]clear=(?:[\w$]*,)*|f\?p=[^:&'\"]+:){int(number)}(?!\d)")
+    """A JS RegExp source that finds page `number` in a decoded link: pageId=N, p_page_id=N, f?p=APP:N (legacy URLs),
+    or clear=N / clear=RP,N (friendly URLs) only when the link does not explicitly target a different page number."""
+    n = int(number)
+    explicit = rf"(?:[?&](?:pageId|p_page_id)=|f\?p=[^:&'\"]+:){n}(?!\d)"
+    other_target = rf"(?:[?&](?:pageId|p_page_id)=(?!{n}(?!\d))\d+|f\?p=[^:&'\"]+:(?!{n}(?!\d))\d+)"
+    other_path = rf"/(?!{n}(?=[?&#]|$))\d+(?=[?&#])"
+    clear_match = rf"[?&]clear=(?:[\w$]*,)*{n}(?!\d)"
+    return rf"{explicit}|^(?![\s\S]*(?:{other_target}|{other_path}))[\s\S]*{clear_match}"
 
 
 DIALOG_CLICK_TEMPLATE = r"""async () => {
-  __DIALOG_FRAME_JS__ __FRAME_JS__
+  __DIALOG_FRAME_JS__ __FRAME_JS__ __JS_UNESCAPE_HELPER__
   const open = tfDialogFrame(), frame = tfAuditFrame();
   const ctx = open ? open.contentWindow : (frame ? frame.contentWindow : window); const doc = ctx.document;
-  const decode = v => { v = v.split('\\u002F').join('/').split('\\u0026').join('&').replace(/&amp;/g, '&');
-    try { return decodeURIComponent(decodeURIComponent(v)); } catch (e) { return v; } };
+  const decode = v => decodeOnce(decodeOnce(String(v || '').split('\\u002F').join('/').split('\\u0026').join('&').replace(/&amp;/g, '&')));
   const byId = new RegExp(__BY_ID__);
   const byAlias = new RegExp('/' + __ALIAS_RE__ + '([?#\x27"]|$)', 'i');
   const hits = text => byId.test(text) || (__HAS_ALIAS__ && byAlias.test(text));
+  const isUsable = el => {
+    if (!el || el.disabled) return false;
+    if (typeof el.getAttribute === 'function' && el.getAttribute('aria-disabled') === 'true') return false;
+    if (typeof el.getBoundingClientRect === 'function') {
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height) return false;
+    } else if (el.offsetParent === null) {
+      return false;
+    }
+    return true;
+  };
   let target = Array.from(doc.querySelectorAll('a[href], button, [onclick], [data-link]')).find(e =>
     hits(decode([e.getAttribute('href'), e.getAttribute('onclick'), e.getAttribute('data-link')].filter(Boolean).join(' '))));
   let opener = null;
   if (!target) {
     // A button or dynamic action opens it from a script: apex.navigation.redirect('#action$a-dialog-open?...').
     // That call carries the dialog checksum; its trgEl names the element the visitor clicks.
+    const redirectRe = /apex\.navigation\.redirect\(\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")/g;
     for (const s of doc.scripts) {
-      for (const m of s.textContent.matchAll(/apex\.navigation\.redirect\(\s*'((?:[^'\\]|\\.)*)'/g)) {
-        let raw; try { raw = JSON.parse('"' + m[1].replace(/"/g, '\\"') + '"'); } catch (e) { continue; }
-        if (!hits(decode(raw))) continue;
-        const trg = /[?&]trgEl=#?([^&]+)/.exec(decode(raw));
-        target = trg ? doc.getElementById(trg[1]) : null;
+      for (const m of s.textContent.matchAll(redirectRe)) {
+        const raw = unescapeJs(m[1] !== undefined ? m[1] : m[2]);
+        const decoded = decode(raw);
+        if (!hits(decoded)) continue;
+        const trg = /[?&]trgEl=([^&]+)/.exec(decoded);
+        let cand = null;
+        if (trg) {
+          const sel = trg[1];
+          if (typeof doc.querySelector === 'function') {
+            try { cand = doc.querySelector(sel); } catch (e) {}
+          }
+          if (!cand && typeof doc.getElementById === 'function') {
+            cand = doc.getElementById(sel.replace(/^#/, ''));
+          }
+        }
+        target = isUsable(cand) ? cand : null;
         opener = raw;
         break;
       }
@@ -434,13 +516,21 @@ def dialog_click_js(number: int, alias: str, wait_ms: int = 8000) -> str:
     dialogCs checksum only APEX adds. APEX opens the dialog in the top window (the tab), so that is where the wait looks.
     """
     return (DIALOG_CLICK_TEMPLATE.replace("__DIALOG_FRAME_JS__", DIALOG_FRAME_JS).replace("__FRAME_JS__", FRAME_JS)
+            .replace("__JS_UNESCAPE_HELPER__", JS_UNESCAPE_HELPER)
             .replace("__BY_ID__", json.dumps(dialog_link_pattern(number)))
             .replace("__ALIAS_RE__", json.dumps(re.escape(alias))).replace("__HAS_ALIAS__", json.dumps(bool(alias)))
             .replace("__NUMBER__", str(int(number))).replace("__WAIT__", str(int(wait_ms))))
 
 
-DIALOG_CLOSE_JS = ("() => { for (const b of Array.from(document.querySelectorAll('.ui-dialog .ui-dialog-titlebar-close')).reverse())"
-                   " { try { b.click(); } catch (e) {} } return true; }")
+DIALOG_CLOSE_JS = (
+    "() => { for (const d of Array.from(document.querySelectorAll('.ui-dialog')).reverse()) {"
+    " const b = d.querySelector('.ui-dialog-titlebar-close');"
+    " if (b) { try { b.click(); continue; } catch (e) {} }"
+    " const c = d.querySelector('.ui-dialog-content');"
+    " try { if (c && typeof apex !== 'undefined' && apex.jQuery) { apex.jQuery(c).dialog('close'); continue; } } catch (e) {}"
+    " try { d.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true })); } catch (e) {}"
+    " } return true; }"
+)
 
 
 def mark_audit_tab(client: BrowserClient, page_id: int) -> None:
@@ -532,7 +622,8 @@ def chart_contrast(client: BrowserClient, page_id: int, url: str, themes: List[s
             info = _json_result(client.call_tool("evaluate_script", {"pageId": page_id, "function": PAGE_INFO_JS}))
             audit = browser.evaluate(_contrast_function(), timeout=30000)
             result[theme] = {"failures": audit.get("failures"), "text": audit.get("textNodesScanned"),
-                             "svg": audit.get("svgTextScanned"), "sample": audit.get("sample", [])[:4],
+                             "svg": audit.get("svgTextScanned"), "scanned": audit.get("scanned"),
+                             "sample": audit.get("sample", [])[:4],
                              "themeAfterReload": info.get("themeClasses")}
     finally:
         client.call_tool("evaluate_script", {"pageId": page_id, "function": restore_choice_js(stored)})
@@ -549,7 +640,9 @@ def measure_contrast(browser, themes: List[str], wrap=_same, redirected_to: str 
         result = {}
         try:
             for theme in themes:
-                browser.call("evaluate_script", function=wrap(theme_swap_js(theme)))
+                swapped = browser.call("evaluate_script", function=wrap(theme_swap_js(theme)))
+                if isinstance(swapped, dict) and swapped.get("isError"):
+                    raise RuntimeError(f"Failed to swap theme to {theme!r}: {_text(swapped)}")
                 result[theme] = browser.evaluate(wrap(_contrast_function()), timeout=30000)
         finally:
             browser.call("evaluate_script", function=wrap(theme_restore_js()))
@@ -720,15 +813,36 @@ def audit_page_attached(client: BrowserClient, page_id: int, url: str, host: str
                                        and path_changed(url, loaded.get("finalUrl", "")) else "")
         record["contrast"] = contrast_with_nav_open(browser, themes, wrap, record, bool(route), redirected_to=redirected)
         if route:
-            record["overflow_dialog"] = browser.evaluate(wrap(OVERFLOW_JS))
+            layouts = {}
+            try:
+                for theme in themes:
+                    swapped = browser.call("evaluate_script", function=wrap(theme_swap_js(theme)))
+                    if isinstance(swapped, dict) and swapped.get("isError"):
+                        raise RuntimeError(f"Failed to swap theme to {theme!r}: {_text(swapped)}")
+                    layout = browser.evaluate(wrap(OVERFLOW_JS))
+                    expected = [] if theme == BARE else [f"app-theme-{theme}"]
+                    if layout.get("themes") != expected:
+                        raise ValueError(f"Expected {theme} in dialog, measured {layout}")
+                    layouts[theme] = layout
+            finally:
+                browser.call("evaluate_script", function=wrap(theme_restore_js()))
+            dialog_overflow = dict(browser.evaluate(wrap(OVERFLOW_JS)) or {})
+            dialog_overflow["byTheme"] = layouts
+            record["overflow_dialog"] = dialog_overflow
         else:
             for width in widths:
                 applied = browser.evaluate(frame_width_js(width))
                 layouts = {}
                 try:
                     for theme in themes:
-                        browser.call("evaluate_script", function=wrap(theme_swap_js(theme)))
-                        layouts[theme] = browser.evaluate(wrap(OVERFLOW_JS))
+                        swapped = browser.call("evaluate_script", function=wrap(theme_swap_js(theme)))
+                        if isinstance(swapped, dict) and swapped.get("isError"):
+                            raise RuntimeError(f"Failed to swap theme to {theme!r}: {_text(swapped)}")
+                        layout = browser.evaluate(wrap(OVERFLOW_JS))
+                        expected = [] if theme == BARE else [f"app-theme-{theme}"]
+                        if layout.get("width") != width or layout.get("themes") != expected:
+                            raise ValueError(f"Expected {theme} at {width}px, measured {layout}")
+                        layouts[theme] = layout
                 finally:
                     browser.call("evaluate_script", function=wrap(theme_restore_js()))
                 record[f"overflow_{width}"] = {"width": (applied or {}).get("width"), "byTheme": layouts}

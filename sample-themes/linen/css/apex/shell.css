@@ -57,12 +57,12 @@
 }
 /* Iris declares the hover tint with !important (Iris.min.css: `.is-hover{…!important}`); a
    translucent-white tint is invisible on a white panel, so the override must be !important too. */
-.app-theme-linen .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel .a-TreeView-row.is-hover {
+.app-theme-linen .apex-theme-iris .t-TreeNav .a-TreeView-node > .a-TreeView-row.is-hover {
     background-color: var(--ut-component-highlight-background-color) !important; /* Iris: `.is-hover{…!important}` */
 }
-.app-theme-linen .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel .a-TreeView-row.is-hover + .a-TreeView-content,
-.app-theme-linen .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel .a-TreeView-row.is-hover + .a-TreeView-toggle,
-.app-theme-linen .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel .a-TreeView-row.is-hover + .a-TreeView-toggle + .a-TreeView-content {
+.app-theme-linen .apex-theme-iris .t-TreeNav .a-TreeView-node > .a-TreeView-row.is-hover + .a-TreeView-content,
+.app-theme-linen .apex-theme-iris .t-TreeNav .a-TreeView-node > .a-TreeView-row.is-hover + .a-TreeView-toggle,
+.app-theme-linen .apex-theme-iris .t-TreeNav .a-TreeView-node > .a-TreeView-row.is-hover + .a-TreeView-toggle + .a-TreeView-content {
     color: var(--app-text-primary);
 }
 /* Style B (template option "Style B" on the Side Navigation Menu list template) gives the pill
@@ -86,7 +86,7 @@
 }
 /* Style A fallback (still the export default until the template option is imported) */
 .app-theme-linen .apex-theme-iris .t-TreeNav--styleA .a-TreeView-node--topLevel {
-    border-bottom-color: var(--ut-component-inner-border-color);
+    border-block-end-color: var(--ut-component-inner-border-color);
 }
 .app-theme-linen .apex-theme-iris .t-TreeNav--styleA .a-TreeView-node--topLevel.is-collapsible {
     color: inherit;
@@ -110,8 +110,8 @@
 }
 .app-theme-linen .apex-theme-iris .t-HeroRegion-icon {
     border-radius: var(--app-radius-md);
-    width: 3rem;                 /* 48px: balances the 24px title (Core: 64px) */
-    height: 3rem;
+    inline-size: 3rem;                 /* 48px: balances the 24px title (Core: 64px) */
+    block-size: 3rem;
     line-height: 3rem;
     font-size: 1.5rem;
 }
@@ -125,7 +125,6 @@
     letter-spacing: .04em;
 }
 .app-theme-linen .apex-theme-iris .t-TreeNav .a-TreeView-row.is-current--top {
-    background: transparent;
     border-block-end: 2px solid var(--app-color-primary);
 }
 

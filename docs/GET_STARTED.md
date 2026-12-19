@@ -1,7 +1,7 @@
 # Get started
 
 This guide takes you from nothing to a working theme in your APEX app. It takes about 15 minutes once your tools are
-set up.
+set up. Looking for a quick list of every CLI flag? See the [Command & switch reference](CLI_REFERENCE.md).
 
 ## What you need
 
@@ -151,7 +151,7 @@ Expand-Archive .\dist\linen\linen-<version>.zip -DestinationPath $HOME\theme
 cd $HOME\theme\linen-<version>
 ```
 
-Replace `<version>` with the version in the file name, for example `1.2.0`.
+Replace `<version>` with the version in the file name, for example `1.4.2`.
 
 ## Step 2: Preview the install
 
@@ -274,7 +274,7 @@ In Windows PowerShell, the script is `.\scripts\install-all-themes.ps1`.
 
 | Option | What it does |
 |---|---|
-| `--themes <list>` | Installs only these themes, comma-separated, built from `sample-themes/`. The last one becomes the default. |
+| `--themes <list>` | Installs only these themes, comma-separated, built from `sample-themes/`. The last one becomes the default unless `--default-theme` is given. |
 | `--packages <zip,...>` | Installs these exact ZIP files instead. |
 | `--with-switcher` / `--without-switcher` | Adds the **Theme** menu or leaves it out. The default adds it, and a navigation bar that isn't a static list is refused. |
 | `--default-theme <name>` | The theme people see until they pick one: one of the listed or installed themes, or `iris` for the app's own style (stock Iris or a custom style built on Iris). The default is the last theme listed. `install.sh` takes it too. |

@@ -389,6 +389,8 @@ class BrowserMcpDaemon:
         self.lock_fd: int | None = None
         self.lock_path: Path | None = None
         self.job: Any = None                    # Windows job object holding the MCP child's tree
+        self._proc_is_group_leader = False      # POSIX: child spawned with start_new_session=True
+        self._last_signal: int | None = None
         self.auth_token: str | None = None      # TCP only: loopback is reachable by every local account
         self.token_file: Path | None = None
         self.stopping = threading.Event()
@@ -661,10 +663,25 @@ class BrowserMcpDaemon:
                 endpoint = self._bind_unix_socket()
 
             self._log(f"Starting persistent {self.backend.process_name} process...")
-            self.proc = subprocess.Popen(
-                _resolve_command(self.command[0]) + list(self.command[1:]), stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE, text=True, bufsize=1, encoding="utf-8", errors="replace",
-            )
+            popen_kwargs: dict[str, Any] = {
+                "stdin": subprocess.PIPE,
+                "stdout": subprocess.PIPE,
+                "stderr": subprocess.PIPE,
+                "text": True,
+                "bufsize": 1,
+                "encoding": "utf-8",
+                "errors": "replace",
+            }
+            if os.name != "nt":
+                popen_kwargs["start_new_session"] = True
+            try:
+                self.proc = subprocess.Popen(
+                    _resolve_command(self.command[0]) + list(self.command[1:]),
+                    **popen_kwargs,
+                )
+            except OSError as exc:
+                raise RuntimeError(f"Failed to start {self.backend.process_name}: {exc}") from exc
+            self._proc_is_group_leader = os.name != "nt"
             self.job = _create_kill_on_close_job(self.proc)
             self.stderr_thread = threading.Thread(target=self._drain_stderr, name="mcp-stderr")
             self.stderr_thread.start()
@@ -731,6 +748,8 @@ class BrowserMcpDaemon:
                     break  # socket closed by shutdown()
                 connection.settimeout(None)
                 threading.Thread(target=self.handle_client, args=(connection,), daemon=True).start()
+            if self._last_signal is not None:
+                print(f"Received signal {self._last_signal}; shutting down", flush=True)
         finally:
             self.close()
 
@@ -745,8 +764,8 @@ class BrowserMcpDaemon:
             return
 
         def _stop(signum, _frame):
-            self._log(f"Received signal {signum}; shutting down")
-            self.shutdown()
+            self._last_signal = signum
+            self.stopping.set()
 
         # SIGBREAK is Ctrl-Break, the console event a Windows supervisor can send a process group.
         for name in ("SIGTERM", "SIGINT", "SIGHUP", "SIGBREAK"):
@@ -754,16 +773,30 @@ class BrowserMcpDaemon:
             if signum is not None:
                 signal.signal(signum, _stop)
 
-    def _stop_child(self, process: subprocess.Popen) -> None:
-        """Ask the MCP child to end; on Windows end its whole tree (npm's cmd.exe wrapper
-        would otherwise leave node.exe running and holding the pipes open)."""
+    def _stop_child(self, process: subprocess.Popen, force: bool = False) -> None:
+        """Ask the MCP child to end; end its whole process group/tree so grandchildren
+        (e.g. node under npx or cmd.exe) are never orphaned holding pipes or ports."""
         if os.name == "nt":
             if self.job is not None:
                 _terminate_job(self.job)
             else:
                 subprocess.run(["taskkill", "/PID", str(process.pid), "/T", "/F"], capture_output=True, check=False)
+            try:
+                process.kill() if force else process.terminate()
+            except OSError:
+                pass
+            return
+        sig = signal.SIGKILL if force else signal.SIGTERM
+        if self._proc_is_group_leader:
+            try:
+                os.killpg(process.pid, sig)
+                return
+            except ProcessLookupError:
+                return
+            except OSError:
+                pass
         try:
-            process.terminate()
+            process.kill() if force else process.terminate()
         except OSError:
             pass
 
@@ -812,41 +845,76 @@ class BrowserMcpDaemon:
                     pass
 
     def close(self) -> None:
-        self.stopping.set()
+        startup_failed = not self.initialize_complete.is_set() and not self.stopping.is_set()
         process = self.proc
         if self.server_sock:
             try:
                 self.server_sock.close()
             except OSError:
                 pass
-            self.server_sock = None
+            finally:
+                self.server_sock = None
         if process:
-            if process.poll() is None:
-                self._stop_child(process)
             try:
-                process.wait(timeout=5)
-            except subprocess.TimeoutExpired:
-                process.kill()
-                process.wait(timeout=5)
+                if process.returncode is None or process.poll() is None:
+                    self._stop_child(process)
+                try:
+                    process.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    self._stop_child(process, force=True)
+                    try:
+                        process.wait(timeout=5)
+                    except (subprocess.TimeoutExpired, OSError):
+                        pass
+            except (OSError, subprocess.SubprocessError):
+                pass
+            finally:
+                self._proc_is_group_leader = False
+        if startup_failed and self.stderr_thread is not None and self.stderr_thread.is_alive():
+            # Let startup stderr lines drain briefly before setting stopping suppresses _log().
+            try:
+                self.stderr_thread.join(timeout=0.5)
+            except Exception:
+                pass
+        self.stopping.set()
         for thread in (self.reader_thread, self.stderr_thread):
             if thread is not None and thread.is_alive():
-                thread.join(timeout=2)
+                try:
+                    thread.join(timeout=2)
+                except Exception:
+                    pass
         if process:
-            for stream in (process.stdin, process.stdout, process.stderr):
-                if stream:
-                    stream.close()
+            reader_alive = self.reader_thread is not None and self.reader_thread.is_alive()
+            stderr_alive = self.stderr_thread is not None and self.stderr_thread.is_alive()
+            if not reader_alive:
+                for stream in (process.stdin, process.stdout):
+                    if stream:
+                        try:
+                            stream.close()
+                        except (OSError, ValueError):
+                            pass
+            if not stderr_alive and process.stderr:
+                try:
+                    process.stderr.close()
+                except (OSError, ValueError):
+                    pass
         self.proc = None
         if self.job is not None:
-            _close_job(self.job)
-            self.job = None
+            try:
+                _close_job(self.job)
+            except Exception:
+                pass
+            finally:
+                self.job = None
         if self.token_file is not None:
-            # Remove the token only while it is still ours (a later daemon may own the port by now).
-            if read_token(self.token_file) == self.auth_token:
-                try:
+            try:
+                # Remove the token only while it is still ours (a later daemon may own the port by now).
+                if read_token(self.token_file) == self.auth_token:
                     self.token_file.unlink()
-                except OSError:
-                    pass
-            self.token_file = None
+            except OSError:
+                pass
+            finally:
+                self.token_file = None
         if self.socket_identity is not None:
             socket_path = Path(self.socket_path)
             try:
@@ -858,15 +926,17 @@ class BrowserMcpDaemon:
                     and stat.S_ISSOCK(info.st_mode)
                 ):
                     socket_path.unlink()
-            except FileNotFoundError:
+            except OSError:
                 pass
-        self.socket_identity = None
+            finally:
+                self.socket_identity = None
         if self.lock_fd is not None:
             try:
                 os.close(self.lock_fd)
             except OSError:
                 pass
-            self.lock_fd = None
+            finally:
+                self.lock_fd = None
 
 
 def main(argv: list[str] | None = None) -> int:

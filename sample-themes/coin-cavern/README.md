@@ -60,6 +60,13 @@ Switch live in the browser via the navigation bar **Theme** menu, page 405 *Them
 ApexThemeFactory.use('coin-cavern')
 ```
 
+## Verified
+
+- **APEX:** 26.2.0 / 26.1.4 (Universal Theme 42, Iris)
+- **Viewports:** desktop + 375px
+- **Date:** 2026-12-19
+- **Live Firefox audit:** PASS (danger badge & chat icon ink updated to `#080C12` at 7.16:1, chrome text hierarchy separated, RTL hover mirror, logical properties and `.a-IRR-toolbar` corner radius consolidated)
+
 <!-- theme-factory-font-provenance:start -->
 ## Typography and provenance
 

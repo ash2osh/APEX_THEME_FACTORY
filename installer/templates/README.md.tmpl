@@ -11,7 +11,7 @@ Class: `__THEME_CLASS__`
 - Target APEX: Oracle APEX 26.1.x or 26.2.x
 - Target Theme: Universal Theme (theme 42)
 - Target Base Theme: `ut-26.1` (APEX 26.1) or `ut-26.2` (APEX 26.2)
-- Theme Style: **Iris** (light) only
+- Theme Style: **Iris** (light), or a custom Theme Roller style built on `Iris.less`
 - Fonts: declared package WOFF2 fonts, otherwise the Universal Theme system font stack
 
 ---
@@ -110,6 +110,12 @@ Reloading the page applies the persisted theme class immediately via the Page 0 
 ### Server-side preference
 Add `--server-preference` (with `--with-switcher`) to also store each signed-in user's theme choice in a persistent Page 0 item (`P0_THEME_FACTORY_THEME`) so their preference follows them across browsers. Pass `--no-server-preference` to remove it again; omitting the flag preserves the existing setting.
 
+## Additional options
+- `--default-theme <name>`: Choose which theme visitors see before picking one (an installed theme name, or `iris` to keep stock Iris or your custom `Iris.less` style).
+- `--backup-dir <dir>`: Store immutable backups outside the default `./theme-factory-backups/` directory.
+
+If your application has custom CSS of its own, see `docs/CONSUMER_CSS.md` in the APEX Theme Factory repository for the `--tf-*` token API and `tools/consumer_css_lint.py`.
+
 ---
 
 ## Uninstall and restore
@@ -133,7 +139,7 @@ Ownership is stored in data APEX keeps: the Page 0 regions carry Static IDs `the
 ## Exit codes and recovery artifacts
 - `0`: Success (or clean dry-run preview)
 - `2`: Package integrity failure or argument error
-- `3`: Target application unsupported (not Universal Theme 42 / ut-26.1 or ut-26.2 / Iris, or its Application-Based translations can't be carried through)
+- `3`: Target application unsupported (not Universal Theme 42 / ut-26.1 or ut-26.2 / Iris or an `Iris.less`-based custom style, or its Application-Based translations can't be carried through)
 - `4`: Database drift detected during staging or while the confirmation prompt was open; nothing imported
 - `5`: APEXLang validation or SQLcl import failure (no automatic rollback: if the import itself failed, check the app and restore from the backup)
 - `6`: Post-import verification check failed (the import happened; inspect the printed differences, then uninstall or restore)

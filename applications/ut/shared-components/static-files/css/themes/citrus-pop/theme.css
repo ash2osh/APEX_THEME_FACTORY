@@ -50,7 +50,7 @@ html.app-theme-citrus-pop {
     --app-text-chrome:       var(--cit-slate-50);
     --app-text-chrome-muted: var(--cit-slate-400);
     --app-text-chrome-selected: #5FD4C9; /* selected/current side-menu label on the accent shade over the side bar: 6.3:1 */
-    --app-calendar-warning-text: #000000; /* black on tangerine is 4.97:1 */
+    --app-calendar-warning-text: #000000; /* black on tangerine is 7.4:1 */
     --app-border-chrome:     var(--cit-slate-800);
 
     /* Colours */
@@ -64,7 +64,7 @@ html.app-theme-citrus-pop {
     /* Borders */
     --app-border-color:    var(--cit-slate-200);
     --app-border-hairline: 1px solid var(--cit-slate-200);
-    --app-border-strong:   var(--cit-slate-400);
+    --app-border-strong:   #688e8a; /* 3.61:1 on #ffffff (WCAG 1.4.11); preserves --cit-slate-400 for dark chrome */
 
     --app-radius-sm: 8px;
     --app-radius-md: 16px;
@@ -90,7 +90,7 @@ html.app-theme-citrus-pop {
 
 /* @adapter light/tokens#1 prefix=cit - generated from theme-templates/adapters/light/tokens.css.tmpl; edit there, then run scripts/theme.sh adapters */
     /* Focus ring */
-    --app-focus-ring: 0 0 0 2px #ffffff, 0 0 0 4px var(--cit-amber);
+    --app-focus-ring: 0 0 0 2px var(--app-surface-card, #ffffff), 0 0 0 4px var(--cit-amber);
 
     /* Type */
     --app-font-family-body:    "ThemeFactory-citrus-pop-body", system-ui, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -308,8 +308,8 @@ html.app-theme-citrus-pop {
 
 .app-theme-citrus-pop .apex-theme-iris .t-HeroRegion-icon {
     border-radius: var(--app-radius-md);
-    width: 3rem;
-    height: 3rem;
+    inline-size: 3rem;
+    block-size: 3rem;
     line-height: 3rem;
     font-size: 1.5rem;
 }
@@ -660,6 +660,12 @@ html.app-theme-citrus-pop:not([data-app-patterns="off"]) body.apex-theme-iris .t
     color: var(--app-text-primary);
 }
 
+/* Follow the report container's inner radius so the toolbar corners do not clip the border on APEX 26.2 */
+.app-theme-citrus-pop .apex-theme-iris .a-IRR-toolbar {
+    border-start-start-radius: max(0px, calc(var(--a-gv-border-radius, 0px) - var(--ut-component-border-width, 1px)));
+    border-start-end-radius: max(0px, calc(var(--a-gv-border-radius, 0px) - var(--ut-component-border-width, 1px)));
+}
+
 /* Tabular numeric alignment */
 .app-theme-citrus-pop .apex-theme-iris .a-IRR-table td,
 .app-theme-citrus-pop .apex-theme-iris .a-GV-cell,
@@ -676,11 +682,6 @@ html.app-theme-citrus-pop:not([data-app-patterns="off"]) body.apex-theme-iris .t
 
 .app-theme-citrus-pop .apex-theme-iris .a-IRR-toolbar {
     background-color: var(--app-surface-subtle);
-}
-/* The toolbar's square corners cover the report's rounded border on 26.2: follow the report's inner radius */
-.app-theme-citrus-pop .apex-theme-iris .a-IRR-toolbar {
-    border-start-start-radius: calc(var(--a-gv-border-radius) - 1px);
-    border-start-end-radius: calc(var(--a-gv-border-radius) - 1px);
 }
 /* identity: layered dialogs with buoyant rounded surfaces */
 .app-theme-citrus-pop .apex-theme-iris .ui-dialog { box-shadow: var(--app-shadow-dialog); border-radius: var(--app-radius-lg); }

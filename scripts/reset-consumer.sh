@@ -45,9 +45,20 @@ exit
 SQL
 )
 grep -qi "validation.*successful" <<<"$out" || { echo "$out" >&2; echo "reset-consumer: validation failed - nothing imported" >&2; exit 1; }
-sql -S -name "$conn" <<SQL
+import_out=$(sql -S -name "$conn" 2>&1 <<SQL
+set define off
 whenever sqlerror exit failure
 apex import -input "$SRC" -workspace "$workspace" -id $app_id -alias $alias -name "Theme Factory Minimal Consumer"
 exit
 SQL
+) || { printf '%s\n' "$import_out" >&2; echo "reset-consumer: import failed" >&2; exit 1; }
+# SQLcl exits 0 and prints "APEXlang Import Errors:" when a PL/SQL step fails (pitfalls §3.10).
+if grep -Eq '^[[:space:]]*ERROR' <<<"$import_out" \
+   || { grep -Eq '^[[:space:]]*WARNING' <<<"$import_out" && grep -E '^[[:space:]]*WARNING' <<<"$import_out" | grep -qi 'validation'; } \
+   || grep -qi 'import errors' <<<"$import_out" \
+   || ! grep -qi 'import successful' <<<"$import_out"; then
+  printf '%s\n' "$import_out" >&2
+  echo "reset-consumer: import did not confirm success" >&2
+  exit 1
+fi
 echo "CONSUMER app=$app_id alias=$alias status=RESET"

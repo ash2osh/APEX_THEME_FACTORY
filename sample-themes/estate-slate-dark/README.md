@@ -106,3 +106,10 @@ Live in browser: set URL hash `#theme=estate-slate-dark` or execute `App.theme.u
 Estate Slate Dark is a compact geospatial intelligence cockpit: a dense vertical rail, layered monitor panels,
 inset map frames, luminous state rails, square controls, and offset detail dialogs. Its complete dark Iris token
 coverage remains intact while its geometry is independent from both light Estate Slate and the terminal package.
+
+## Verified
+
+- **APEX:** 26.2.0 / 26.1.4 (Universal Theme 42, Iris)
+- **Viewports:** desktop + 375px
+- **Date:** 2026-12-19
+- **Live Firefox audit:** PASS (warning hue separated from primary amber, chat secondary icon text uses `--app-badge-danger-text`, chrome text hierarchy separated, nested TreeView hover fixed, logical properties and `.a-IRR-toolbar` corner radius updated)

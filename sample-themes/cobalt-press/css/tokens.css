@@ -24,6 +24,8 @@ html.app-theme-cobalt-press {
     --cp-cyan-shade: rgba(36, 87, 255, .11);
     --cp-ruby: #C53618;
     --cp-ruby-shade: rgba(197, 54, 24, .11);
+    --cp-ochre: #9E5800; /* 5.45:1 on #ffffff, 5.15:1 on page; distinct from danger ruby */
+    --cp-ochre-shade: rgba(158, 88, 0, .12);
 
     /* Surfaces */
     --app-surface-page:     var(--cp-slate-50);
@@ -48,7 +50,7 @@ html.app-theme-cobalt-press {
     /* Colours */
     --app-color-primary: var(--cp-amber);
     --app-color-success: var(--cp-emerald);
-    --app-color-warning: var(--cp-ruby);
+    --app-color-warning: var(--cp-ochre);
     --app-color-danger:  var(--cp-ruby);
     --app-color-info:    var(--cp-cyan);
     --app-accent-shade:  var(--cp-amber-shade);
@@ -82,7 +84,7 @@ html.app-theme-cobalt-press {
 
 /* @adapter light/tokens#1 prefix=cp - generated from theme-templates/adapters/light/tokens.css.tmpl; edit there, then run scripts/theme.sh adapters */
     /* Focus ring */
-    --app-focus-ring: 0 0 0 2px #ffffff, 0 0 0 4px var(--cp-amber);
+    --app-focus-ring: 0 0 0 2px var(--app-surface-card, #ffffff), 0 0 0 4px var(--cp-amber);
 
     /* Type */
     --app-font-family-body:    "ThemeFactory-cobalt-press-body", system-ui, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -133,7 +135,7 @@ html.app-theme-cobalt-press {
 
     --ut-palette-warning: var(--app-color-warning);
     --ut-palette-warning-contrast: var(--app-text-on-accent);
-    --ut-palette-warning-shade: var(--cp-ruby-shade);
+    --ut-palette-warning-shade: var(--cp-ochre-shade);
 
 /* @adapter light/tokens#2 prefix=cp - generated from theme-templates/adapters/light/tokens.css.tmpl; edit there, then run scripts/theme.sh adapters */
     --ut-palette-danger: var(--app-color-danger);
@@ -159,3 +161,7 @@ html.app-theme-cobalt-press {
     --u-color-39-contrast: #000;
 }
 /* @adapter-end light/tokens#2 */
+
+html.app-theme-cobalt-press:dir(rtl) {
+    --app-hover-transform: translateX(-2px);
+}

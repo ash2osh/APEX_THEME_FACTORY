@@ -90,6 +90,11 @@
 }
 /* @adapter-end dark/misc#1 */
 
+/* Match warning badge fills to --app-color-warning (orange) instead of acid-lime primary. */
+.app-theme-carbon-volt .apex-theme-iris {
+    --ut-badge-warning-background-color: var(--cv-orange);
+}
+
 /* Code samples (Prism.js, loaded app-wide by application.apx): Prism's light token colours are 2.4–2.5:1 on
    the card. Carbon Volt reserves code for the canvas surface, where raw accents pass 4.5:1,
    and tint the three that do not (magenta, orange, violet); every token colour measures ≥ 6.5:1 there

@@ -54,6 +54,53 @@ class ResolveThemeStyleTests(unittest.TestCase):
         text = "style {\n currentThemeStyle: @missing\n}\nstyle other (\n inputParameterFileUrls: #THEME_FILES#less/theme/Iris.less\n)"
         self.assertEqual(resolve_theme_style(text), ("", "missing"))
 
+    def test_comments_are_stripped_before_matching(self):
+        text = (
+            "// currentThemeStyle: @/iris\n"
+            "style {\n"
+            "    // currentThemeStyle: @/iris\n"
+            "    currentThemeStyle: @brand-vita\n"
+            "}\n"
+            "style brand-vita (\n"
+            "    // inputParameterFileUrls: #THEME_FILES#less/theme/Iris.less\n"
+            "    inputParameterFileUrls: #THEME_FILES#less/theme/Vita.less\n"
+            ")\n"
+        )
+        self.assertEqual(resolve_theme_style(text), ("", "brand-vita"))
+
+    def test_current_theme_style_scoped_to_top_level_style_block(self):
+        text = (
+            "style other (\n"
+            "    currentThemeStyle: @/iris\n"
+            ")\n"
+            "style {\n"
+            "    currentThemeStyle: @/vita\n"
+            "}\n"
+        )
+        self.assertEqual(resolve_theme_style(text), ("vita", None))
+
+    def test_rejects_iris_less_suffix_variants(self):
+        for suffix in (".bak", "-custom"):
+            with self.subTest(suffix=suffix):
+                text = custom_theme(less=f"Iris.less{suffix}").replace(".less.less", ".less")
+                self.assertEqual(resolve_theme_style(text), ("", "brand-iris"))
+
+    def test_quoted_alias_quoted_url_and_multi_entry_input_urls(self):
+        text = (
+            'style {\n'
+            '    currentThemeStyle: @"brand-iris"\n'
+            '}\n'
+            'style "brand-iris" (\n'
+            '    themeRollerAttributes {\n'
+            '        inputParameterFileUrls: [\n'
+            '            "#THEME_FILES#less/theme/extra.less"\n'
+            '            "#THEME_FILES#less/theme/Iris.less"\n'
+            '        ]\n'
+            '    }\n'
+            ')\n'
+        )
+        self.assertEqual(resolve_theme_style(text), ("iris", "brand-iris"))
+
 
 class CustomIrisInstallTests(unittest.TestCase):
     def setUp(self):

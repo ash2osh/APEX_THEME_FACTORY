@@ -31,7 +31,7 @@
     /* borders */
     --app-border-color:    var(--ut-component-border-color);
     --app-border-hairline: var(--ut-component-border-width) solid var(--ut-component-border-color);
-    --app-border-strong:   rgba(0, 0, 0, .2);
+    --app-border-strong:   rgba(0, 0, 0, .45); /* 3.36:1 on #ffffff (WCAG 1.4.11) */
 
     /* radius (Iris scale) */
     --app-radius-sm:       var(--ut-border-radius-sm);   /* .125rem */

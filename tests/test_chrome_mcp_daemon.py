@@ -286,6 +286,113 @@ class ChromeMcpDaemonCrossPlatformTests(unittest.TestCase):
         self.assertIsNone(daemon.proc, "the MCP child must be stopped when initialization fails")
         self.assertFalse(daemon.stderr_thread.is_alive())
 
+    @unittest.skipIf(os.name == "nt", "POSIX process groups")
+    def test_popen_uses_start_new_session_and_stop_child_signals_group(self):
+        import signal
+        import subprocess
+        port = self.free_port()
+        daemon = ChromeMcpDaemon(executable="definitely-missing-mcp-binary-xyz", socket_path=f"127.0.0.1:{port}")
+        with patch("subprocess.Popen", side_effect=FileNotFoundError("no such file")) as mock_popen:
+            with self.assertRaises(RuntimeError) as ctx:
+                daemon.start()
+        self.assertIn("Failed to start", str(ctx.exception))
+        self.assertTrue(mock_popen.call_args.kwargs.get("start_new_session"))
+
+        fake_proc = SimpleNamespace(pid=424242)
+        daemon._proc_is_group_leader = True
+        with patch("os.killpg") as mock_killpg:
+            daemon._stop_child(fake_proc)
+            daemon._stop_child(fake_proc, force=True)
+        self.assertEqual(mock_killpg.call_args_list[0].args, (424242, signal.SIGTERM))
+        self.assertEqual(mock_killpg.call_args_list[1].args, (424242, signal.SIGKILL))
+
+        # ProcessLookupError / OSError are handled without crashing.
+        with patch("os.killpg", side_effect=ProcessLookupError):
+            daemon._stop_child(fake_proc)
+
+        # wait timeout escalates to SIGKILL on process group
+        dead_proc = SimpleNamespace(
+            pid=515151, returncode=None, poll=lambda: None,
+            wait=lambda timeout=5: (_ for _ in ()).throw(subprocess.TimeoutExpired("cmd", timeout)),
+            stdin=None, stdout=None, stderr=None,
+        )
+        daemon.proc = dead_proc
+        daemon._proc_is_group_leader = True
+        with patch("os.killpg") as mock_killpg:
+            daemon.close()
+        self.assertEqual(mock_killpg.call_args_list[0].args, (515151, signal.SIGTERM))
+        self.assertEqual(mock_killpg.call_args_list[1].args, (515151, signal.SIGKILL))
+
+    def test_signal_handler_only_sets_flag(self):
+        import signal
+        daemon = ChromeMcpDaemon(socket_path=Path("/tmp/unused-test.sock"))
+        captured = {}
+        with patch("tools.browser_mcp_daemon.signal.signal", side_effect=lambda sig, fn: captured.__setitem__(sig, fn)):
+            daemon._install_signal_handlers()
+        with patch.object(daemon, "_log") as mock_log, patch("subprocess.run") as mock_run:
+            captured[signal.SIGTERM](signal.SIGTERM, None)
+        self.assertTrue(daemon.stopping.is_set())
+        self.assertEqual(daemon._last_signal, signal.SIGTERM)
+        mock_log.assert_not_called()
+        mock_run.assert_not_called()
+
+    def test_close_releases_all_resources_and_keeps_live_thread_streams_open(self):
+        class FakeStream:
+            def __init__(self):
+                self.closed = False
+            def close(self):
+                self.closed = True
+
+        class AliveThread:
+            def is_alive(self):
+                return True
+            def join(self, timeout=None):
+                pass
+
+        daemon = ChromeMcpDaemon(socket_path=Path("/tmp/unused-test.sock"))
+        stdin, stdout, stderr = FakeStream(), FakeStream(), FakeStream()
+        daemon.proc = SimpleNamespace(
+            pid=999, returncode=0, poll=lambda: 0, wait=lambda timeout=5: 0,
+            stdin=stdin, stdout=stdout, stderr=stderr,
+        )
+        daemon.reader_thread = AliveThread()
+        daemon.stderr_thread = AliveThread()
+        daemon.job = object()
+        daemon.token_file = self.token_dir / "missing.token"
+        daemon.auth_token = "tok"
+        daemon.socket_identity = (1, 2)
+        fd_r, fd_w = os.pipe()
+        os.close(fd_w)
+        daemon.lock_fd = fd_r
+        with patch("tools.browser_mcp_daemon._close_job", side_effect=RuntimeError("job boom")), \
+             patch("tools.browser_mcp_daemon.read_token", side_effect=OSError("tok boom")):
+            daemon.close()
+        self.assertFalse(stdin.closed)
+        self.assertFalse(stdout.closed)
+        self.assertFalse(stderr.closed)
+        self.assertIsNone(daemon.proc)
+        self.assertIsNone(daemon.job)
+        self.assertIsNone(daemon.token_file)
+        self.assertIsNone(daemon.socket_identity)
+        self.assertIsNone(daemon.lock_fd)
+
+    def test_close_joins_stderr_thread_before_suppressing_startup_logs(self):
+        events = []
+
+        class FakeStderrThread:
+            def __init__(self, daemon):
+                self.daemon = daemon
+            def is_alive(self):
+                return True
+            def join(self, timeout=None):
+                events.append(("join", self.daemon.stopping.is_set()))
+
+        daemon = ChromeMcpDaemon(socket_path=Path("/tmp/unused-test.sock"))
+        daemon.stderr_thread = FakeStderrThread(daemon)
+        daemon.close()
+        self.assertEqual(events[0], ("join", False))
+        self.assertTrue(daemon.stopping.is_set())
+
     def test_tcp_address_detection_and_parsing(self):
         self.assertTrue(is_tcp_address("127.0.0.1:9223"))
         self.assertEqual(parse_tcp_address("127.0.0.1:9223"), ("127.0.0.1", 9223))

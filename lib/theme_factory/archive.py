@@ -24,6 +24,11 @@ REQUIRED_PACKAGE_FILES = frozenset({
     "licenses/THIRD_PARTY.md",
     "lib/theme_factory/__init__.py",
 })
+NAV_STYLE_LABELS = {
+    "t-TreeNav--styleA": "Style A",
+    "t-TreeNav--styleB": "Style B",
+    "t-TreeNav--classic": "Classic",
+}
 SOURCE_ONLY_THEME_FILES = frozenset({"theme.recipe.json"})
 # Run from the extracted package, the default backup root lands inside it. It is never read as package content.
 BACKUP_ROOT_NAME = "theme-factory-backups"
@@ -189,7 +194,11 @@ def build_package_from_root(
             "THEME_TAGLINE": manifest.tagline,
             "THEME_CLASS": manifest.class_name,
             "BOOTSTRAP_SNIPPET": bootstrap,
-            "NAV_STYLE_LABEL": manifest.navigation_menu_style or "the application's current value (this theme declares none)",
+            "NAV_STYLE_LABEL": (
+                NAV_STYLE_LABELS.get(manifest.navigation_menu_style, manifest.navigation_menu_style)
+                if manifest.navigation_menu_style
+                else "the application's current value (this theme declares none)"
+            ),
         }
 
         readme_tmpl = repo_root / "installer/templates/README.md.tmpl"

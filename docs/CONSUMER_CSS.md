@@ -30,7 +30,7 @@ They are declared on `body` as well as `:root`, so override one on `body` or a l
 | `--tf-text` / `--tf-text-muted` | body text / labels, subtitles (on either surface) |
 | `--tf-border` / `--tf-radius` | decorative hairline / the theme's medium radius |
 | `--tf-sidebar-background` | side navigation fill |
-| `--tf-sidebar-text` / `-muted` / `-selected` | text on `--tf-sidebar-background`: normal, secondary, and the colour the theme gives the current or selected item |
+| `--tf-sidebar-text` / `--tf-sidebar-text-muted` / `--tf-sidebar-text-selected` | text on `--tf-sidebar-background`: normal, secondary, and the colour the theme gives the current or selected item |
 | `--tf-primary` / `--tf-on-primary` | primary fill / text on it |
 | `--tf-primary-text` | primary as text on `--tf-surface-raised` (links, emphasis) |
 | `--tf-success`, `--tf-warning`, `--tf-danger`, `--tf-info` | status fills |

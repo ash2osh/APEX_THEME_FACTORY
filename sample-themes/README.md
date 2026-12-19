@@ -76,8 +76,7 @@ a dry run, then add `--apply --overwrite`. The capture owns a background tab, us
 the user's active tab and `localStorage`, and rejects console/network failures.
 
 Conventions
-- Roles are `--app-*` (declared with Iris defaults in `static-files/css/foundation/tokens.css` — add a default
-  there before using a new role in a package); a theme-private palette may use a short prefix (`--sol-*`).
+- Roles are `--app-*` (shared defaults live in `static-files/css/foundation/tokens.css`; packages may also declare their own extra `--app-*` tokens in `css/tokens.css`, as described in `docs/DESIGN_SYSTEM.md` — `undeclared-app-token` fails any token declared in neither); a theme-private palette may use a short prefix (`--sol-*`).
 - No literal colours in `css/apex/*.css` — every value is a token from `tokens.css`. `!important` only to mirror an
   Iris `!important`, with the Iris rule quoted in a comment.
 - Dark packages must remap Iris' literal `:root` tokens (see `solarized-dark/README.md`, *Technique*).

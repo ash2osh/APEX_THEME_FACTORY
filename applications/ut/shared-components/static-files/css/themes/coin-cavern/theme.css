@@ -66,7 +66,7 @@ html.app-theme-coin-cavern {
   --app-text-emphasized:  var(--coin-hud-white);
   --app-text-primary:     var(--coin-hud-white);
   /* side bar, as css/apex/shell.css paints it (read by the app-facing --tf-sidebar-* API) */
-  --app-text-chrome:          var(--app-text-secondary);
+  --app-text-chrome:          var(--app-text-primary);
   --app-text-chrome-muted:    var(--app-text-secondary);
   --app-text-chrome-selected: var(--app-text-emphasized);
   --app-text-secondary:   var(--coin-stone-muted);
@@ -111,7 +111,7 @@ html.app-theme-coin-cavern {
   --app-shadow-dialog:    6px 6px 0 var(--coin-shadow-color);
   --app-overlay-background: rgba(8, 12, 18, 0.85);
   --app-card-media-overlay: rgba(8, 12, 18, 0.86);
-  --app-badge-danger-text: var(--coin-hud-white);
+  --app-badge-danger-text: var(--coin-ink-dark); /* 7.16:1 on #FF6E67 (white was 2.58:1) */
 
   /* Focus indicator: coin gold pixel ring */
   --app-focus-color:      var(--coin-coin-gold);
@@ -185,7 +185,7 @@ html.app-theme-coin-cavern {
     --ut-palette-success-text: var(--coin-green-text);
     --ut-palette-warning-text: var(--coin-yellow);
     --ut-palette-danger-text: var(--coin-red-text);
-    --ut-palette-info-text: var(--coin-cyan);
+    --ut-palette-info-text: var(--coin-cyan-text);
 
     /* Core.min.css declares the whole --a-palette-* atom family as var(--ut-palette-*) *on :root*, so it
        freezes to Iris' light literals (#00688c / #e4f1f7 / #fff) before the overrides above reach it
@@ -320,7 +320,7 @@ html.app-theme-coin-cavern {
                                                                         (dark text on it failed AA) */
     --a-chat-user-secondary-text-color: var(--app-text-primary);
     --a-chat-user-secondary-icon-background-color: var(--coin-red);
-    --a-chat-user-secondary-icon-text-color: #ffffff;
+    --a-chat-user-secondary-icon-text-color: var(--app-badge-danger-text);
     --a-chat-view-more-button-background-color: var(--app-surface-page);
     --ut-component-badge-text-color: var(--app-text-primary);
     --ut-component-icon-background-color: var(--coin-cyan);         /* paired with the dark icon text below */
@@ -396,6 +396,10 @@ html.app-theme-coin-cavern {
     }
 }
 /* @adapter-end dark/tokens#5 */
+
+html.app-theme-coin-cavern:dir(rtl) {
+  --app-hover-transform: translateX(-2px);
+}
 /* Coin Cavern — cavern shell, header, and arcade rail navigation */
 
 html.app-theme-coin-cavern .t-Body {
@@ -507,7 +511,7 @@ html.app-theme-coin-cavern .t-Body {
 }
 /* Style A fallback */
 .app-theme-coin-cavern .apex-theme-iris .t-TreeNav--styleA .a-TreeView-node--topLevel {
-    border-bottom-color: var(--ut-component-inner-border-color);
+    border-block-end-color: var(--ut-component-inner-border-color);
 }
 .app-theme-coin-cavern .apex-theme-iris .t-TreeNav--styleA .a-TreeView-node--topLevel.is-collapsible {
     color: inherit;
@@ -533,7 +537,7 @@ html.app-theme-coin-cavern .t-Body {
 /* @adapter dark-chrome/shell#4 prefix=coin - generated from theme-templates/adapters/dark-chrome/shell.css.tmpl; edit there, then run scripts/theme.sh adapters */
 /* ---- Footer: hairline separator, muted text ------------------------------------------------ */
 .app-theme-coin-cavern .apex-theme-iris .t-Footer {
-    border-top-color: var(--app-border-color);
+    border-block-start-color: var(--app-border-color);
     color: var(--app-text-secondary);
 }
 /* @adapter-end dark-chrome/shell#4 */
@@ -693,10 +697,10 @@ html.app-theme-coin-cavern:not([data-app-patterns="off"]) body.apex-theme-iris .
     background-color: var(--app-surface-chrome);
 }
 .app-theme-coin-cavern .apex-theme-iris .t-Wizard-header {
-    border-bottom: 1px solid var(--app-border-color);
+    border-block-end: 1px solid var(--app-border-color);
 }
 .app-theme-coin-cavern .apex-theme-iris .t-Wizard-footer {
-    border-top: 1px solid var(--app-border-color);
+    border-block-start: 1px solid var(--app-border-color);
 }
 .app-theme-coin-cavern .apex-theme-iris .t-Wizard-title {
     font-weight: var(--app-font-weight-semibold);
@@ -846,11 +850,11 @@ html.app-theme-coin-cavern .t-HeroRegion {
 }
 
 .app-theme-coin-cavern .apex-theme-iris .t-Wizard-header {
-  border-bottom: var(--app-border-width) solid var(--app-border-color);
+  border-block-end: var(--app-border-width) solid var(--app-border-color);
 }
 
 .app-theme-coin-cavern .apex-theme-iris .t-Wizard-footer {
-  border-top: var(--app-border-width) solid var(--app-border-color);
+  border-block-start: var(--app-border-width) solid var(--app-border-color);
 }
 
 .app-theme-coin-cavern .apex-theme-iris .t-Wizard-title {
@@ -1237,7 +1241,9 @@ html.app-theme-coin-cavern .apex-item-radio {
 /* IRR toolbar and search field sit on the card surface */
 .app-theme-coin-cavern .apex-theme-iris .a-IRR-toolbar {
     background-color: var(--app-surface-card);
-    border-bottom: 1px solid var(--app-border-color);
+    border-block-end: 1px solid var(--app-border-color);
+    border-start-start-radius: max(0px, calc(var(--a-gv-border-radius, 0px) - var(--ut-component-border-width, 1px)));
+    border-start-end-radius: max(0px, calc(var(--a-gv-border-radius, 0px) - var(--ut-component-border-width, 1px)));
 }
 .app-theme-coin-cavern .apex-theme-iris .a-IRR-search-field {
     background-color: var(--app-surface-input);
@@ -1352,14 +1358,14 @@ html.app-theme-coin-cavern .apex-item-radio {
 /* Wizard Modal Dialog pages (the page inside the iframe): canvas body, chrome header and footer */
 .app-theme-coin-cavern .t-Dialog-page--wizard .t-Dialog-header {
     background-color: var(--app-surface-chrome);
-    border-bottom: 1px solid var(--app-border-color);
+    border-block-end: 1px solid var(--app-border-color);
 }
 .app-theme-coin-cavern .t-Dialog-page--wizard .t-Dialog-body {
     background-color: var(--app-surface-page);
 }
 .app-theme-coin-cavern .t-Dialog-page--wizard .t-Dialog-footer {
     background-color: var(--app-surface-chrome);
-    border-top: 1px solid var(--app-border-color);
+    border-block-start: 1px solid var(--app-border-color);
 }
 /* @adapter-end dark/dialogs#1 */
 

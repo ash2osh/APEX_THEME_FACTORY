@@ -6,22 +6,20 @@ generous pills, buoyant cards, and friendly control proportions.
 ## Identity
 
 Citrus Pop is the playful light system: pale aqua canvas, deep teal structure, pill navigation, buoyant cards,
-soft fields, and tangerine actions with audited dark text. Its Baloo Bhaijaan 2 faces and reduced-motion-safe lift keep the
+soft fields, and tangerine actions with audited dark text. Its Baloo Bhaijaan 2 faces (weights 400/500/700/800,
+runtime family `ThemeFactory-citrus-pop-body`, Font APEX icons isolated) and reduced-motion-safe lift keep the
 playful density independent from Cobalt Press's editorial geometry.
-
-## Typography and provenance
-
-- **Baloo Bhaijaan 2**, its real upstream weights 400/500/700/800, is used for body and headings. The
-  package ships only those four weights and does not relabel or duplicate another weight as semibold.
-- Arabic and Latin glyphs are retained in every static WOFF2 face.
-- Source: `google/fonts` commit `24d91c61e85571200d3cda30136813eef5a1b136`, faces instanced from
-  `ofl/baloobhaijaan2/`.
-- License: SIL Open Font License 1.1 in `licenses/OFL.txt`.
-- Runtime family: `ThemeFactory-citrus-pop-body`; Font APEX icons remain isolated.
 
 ## Use this theme
 
 To install this theme in your own app, follow [Get started](../../docs/GET_STARTED.md).
+
+## Verified
+
+- **APEX:** 26.2.0 / 26.1.4 (Universal Theme 42, Iris)
+- **Viewports:** desktop + 375px
+- **Date:** 2026-12-19
+- **Live Firefox audit:** PASS (`--app-border-strong` darkened to 3.61:1 on `#ffffff`, contrast comment corrected to 7.4:1, `.a-IRR-toolbar` corner radius consolidated, logical properties updated)
 
 <!-- theme-factory-font-provenance:start -->
 ## Typography and provenance

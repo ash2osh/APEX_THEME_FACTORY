@@ -2,7 +2,7 @@
 
 Follow this guide to manually install `__THEME_NAME__` (`__THEME_TITLE__`, version `__THEME_VERSION__`) directly through Oracle APEX Builder without using SQLcl.
 
-Use only APEX 26.1.x or 26.2.x with Universal Theme 42, base theme `ut-26.1` or `ut-26.2`, and the Iris theme style. Stop if the target differs.
+Use only APEX 26.1.x or 26.2.x with Universal Theme 42, base theme `ut-26.1` or `ut-26.2`, and the Iris theme style (or a custom Theme Roller style whose input file is `Iris.less`). Stop if the target differs.
 
 ---
 
@@ -53,7 +53,7 @@ To prevent theme flickering on page load, add the pre-paint bootstrap script to 
    - **Title:** `Theme Factory Bootstrap`
    - **Static ID** (Advanced): `theme_factory_bootstrap`
    - **Template:** Blank with Attributes (no decoration)
-   - **Source** (keep the leading `<!-- APEX_THEME_FACTORY_MANAGED:BEGIN:BOOTSTRAP -->` and closing `<!-- APEX_THEME_FACTORY_MANAGED:END:BOOTSTRAP -->` comments: they are how the automated uninstaller recognises the region as Theme Factory-owned):
+   - **Source** (keep the leading `<!-- APEX_THEME_FACTORY_MANAGED:BOOTSTRAP -->` comment: it is how the automated uninstaller recognises the region as Theme Factory-owned):
      ```html
      __BOOTSTRAP_SNIPPET__
      ```
@@ -81,6 +81,10 @@ If you wish to allow end users to switch themes dynamically:
    - Add child entries with Parent `theme-factory-switcher-parent`, Target URL `#`, Static ID `theme-factory-choice-<name>`: one per installed theme (e.g. `theme-factory-choice-__THEME_NAME__`, Label `__THEME_TITLE__`) and one `theme-factory-choice-iris` (Label `Iris`). The runtime replaces these placeholders with a radio group at page load.
 
 Selections persist per browser/device in `window.localStorage` under `apex.themeFactory.<APP_ID>`.
+
+When using a custom Theme Roller style built on `Iris.less`, the **Iris** entry keeps your custom style; rename it via Text Message `THEME_FACTORY.IRIS` and pass `--default-theme iris` on automated installs if you want it as the default look.
+
+If your application has custom CSS of its own, read `docs/CONSUMER_CSS.md` in the APEX Theme Factory repository for the `--tf-*` token API and check it with `python3 tools/consumer_css_lint.py path/to/app.css`.
 
 ---
 

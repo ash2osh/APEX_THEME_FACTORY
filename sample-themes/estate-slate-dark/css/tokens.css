@@ -35,6 +35,8 @@ html.app-theme-estate-slate-dark {
     --est-dark-cyan-shade:    rgba(6, 182, 212, 0.18);
     --est-dark-ruby:          #f87171; /* 6.21:1 on card */
     --est-dark-ruby-shade:    rgba(239, 68, 68, 0.18);
+    --est-dark-warning:       #facc15; /* 11.22:1 on card, 12.60:1 with dark ink; distinct from amber primary */
+    --est-dark-warning-shade: rgba(250, 204, 21, 0.16);
 
     /* Surfaces */
     --app-surface-page:     var(--est-dark-canvas);
@@ -49,7 +51,7 @@ html.app-theme-estate-slate-dark {
     --app-text-emphasized: var(--est-dark-text-emph);
     --app-text-primary:    var(--est-dark-text-body);
     /* side bar, as css/apex/shell.css paints it (read by the app-facing --tf-sidebar-* API) */
-    --app-text-chrome:          var(--app-text-secondary);
+    --app-text-chrome:          var(--app-text-primary);
     --app-text-chrome-muted:    var(--app-text-secondary);
     --app-text-chrome-selected: var(--app-text-emphasized);
     --app-text-secondary:  var(--est-dark-text-muted);
@@ -58,7 +60,7 @@ html.app-theme-estate-slate-dark {
     /* Colours */
     --app-color-primary: var(--est-dark-amber-text);
     --app-color-success: var(--est-dark-emerald);
-    --app-color-warning: var(--est-dark-amber-text);
+    --app-color-warning: var(--est-dark-warning);
     --app-color-danger:  var(--est-dark-ruby);
     --app-color-info:    var(--est-dark-cyan);
     --app-accent-shade:  var(--est-dark-amber-shade);
@@ -146,8 +148,8 @@ html.app-theme-estate-slate-dark {
 
     --ut-palette-warning: var(--app-color-warning);
     --ut-palette-warning-contrast: var(--app-text-on-accent);
-    --ut-palette-warning-shade: var(--est-dark-amber-shade);
-    --ut-palette-warning-text: var(--est-dark-amber-text);        /* 10.08:1 on the card: outline warning badges */
+    --ut-palette-warning-shade: var(--est-dark-warning-shade);
+    --ut-palette-warning-text: var(--est-dark-warning);           /* 11.22:1 on the card: outline warning badges */
 
     --ut-palette-danger: var(--app-color-danger);
     --ut-palette-danger-text: #fca5a5;  /* 9:1 on the card: text tint for outline badges and form errors */
@@ -282,7 +284,7 @@ html.app-theme-estate-slate-dark {
     --a-chat-user-primary-icon-background-color: var(--est-dark-amber);
     --a-chat-user-secondary-text-color: var(--app-text-primary);
     --a-chat-user-secondary-icon-background-color: var(--app-color-danger);
-    --a-chat-user-secondary-icon-text-color: #ffffff;
+    --a-chat-user-secondary-icon-text-color: var(--app-badge-danger-text);
     --a-chat-view-more-button-background-color: var(--app-surface-page);
     --ut-component-badge-text-color: var(--app-text-primary);
     --ut-component-icon-background-color: var(--est-dark-amber);

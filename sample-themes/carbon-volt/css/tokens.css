@@ -38,7 +38,7 @@ html.app-theme-carbon-volt {
     --app-text-emphasized:  var(--cv-base3);
     --app-text-primary:     var(--cv-base2);
     /* side bar, as css/apex/shell.css paints it (read by the app-facing --tf-sidebar-* API) */
-    --app-text-chrome:          var(--app-text-secondary);
+    --app-text-chrome:          var(--app-text-primary);
     --app-text-chrome-muted:    var(--app-text-secondary);
     --app-text-chrome-selected: var(--app-text-emphasized);
     --app-text-secondary:   var(--cv-base1);
@@ -118,7 +118,7 @@ html.app-theme-carbon-volt {
     --ut-palette-success: var(--cv-green);
     --ut-palette-success-contrast: var(--app-text-on-accent);
     --ut-palette-success-shade: rgba(116, 227, 154, .16);
-    --ut-palette-warning: var(--cv-yellow);
+    --ut-palette-warning: var(--cv-orange);
     --ut-palette-warning-contrast: var(--app-text-on-accent);
     --ut-palette-warning-shade: rgba(255, 184, 77, .16);
     --ut-palette-danger: var(--cv-red-text);            /* also colours validation messages → tinted */
@@ -137,7 +137,7 @@ html.app-theme-carbon-volt {
     --ut-palette-success-text: var(--cv-green-text);
     --ut-palette-warning-text: var(--cv-yellow);
     --ut-palette-danger-text: var(--cv-red-text);
-    --ut-palette-info-text: var(--cv-cyan);
+    --ut-palette-info-text: var(--cv-cyan-text);
 
     /* Core.min.css declares the whole --a-palette-* atom family as var(--ut-palette-*) *on :root*, so it
        freezes to Iris' light literals (#00688c / #e4f1f7 / #fff) before the overrides above reach it
@@ -208,6 +208,8 @@ html.app-theme-carbon-volt {
     --ut-treeview-badge-text-color: var(--app-text-on-accent);
 /* @adapter-end dark/tokens#2 */
 
+    --ut-palette-warning-text: var(--cv-orange-text); /* 11.38:1 on cards; matches --app-color-warning */
+
     /* component atoms Iris declares with literal light colours on :root (checkbox/radio, chips, date picker,
        grid states, keyboard hints, popup LOV chips, report controls, search results, star rating, chat) */
     --a-checkbox-background-color: var(--app-surface-input);
@@ -276,7 +278,7 @@ html.app-theme-carbon-volt {
                                                                         (dark text on it failed AA) */
     --a-chat-user-secondary-text-color: var(--app-text-primary);
     --a-chat-user-secondary-icon-background-color: var(--cv-red);
-    --a-chat-user-secondary-icon-text-color: #ffffff;
+    --a-chat-user-secondary-icon-text-color: var(--app-badge-danger-text);
     --a-chat-view-more-button-background-color: var(--app-surface-page);
     --ut-component-badge-text-color: var(--app-text-primary);
     --ut-component-icon-background-color: var(--cv-cyan);         /* paired with the dark icon text below */
@@ -353,3 +355,7 @@ html.app-theme-carbon-volt {
     }
 }
 /* @adapter-end dark/tokens#5 */
+
+html.app-theme-carbon-volt:dir(rtl) {
+    --app-hover-transform: translateX(-2px);
+}

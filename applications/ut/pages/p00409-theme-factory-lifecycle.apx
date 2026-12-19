@@ -75,6 +75,9 @@ page 409 (
 
     pageItem P409_DISCLOSURE_OPEN (
         type: hidden
+        settings {
+            valueProtected: false
+        }
         layout {
             sequence: 10
             region: @theme-factory-disclosure-region

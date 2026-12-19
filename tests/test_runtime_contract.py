@@ -43,11 +43,15 @@ class RuntimeContractTests(unittest.TestCase):
         self.assertIn("window.console.warn", self.source)
 
     def test_manual_and_generated_bootstrap_match(self):
+        from lib.theme_factory.apexlang_parser import MARKER_HTML
         from lib.theme_factory.apexlang_runtime import build_bootstrap_html
-        manual = self.bootstrap_tmpl.splitlines()[1:-1]
+        lines = self.bootstrap_tmpl.splitlines()
+        self.assertEqual(lines[0], MARKER_HTML)
+        manual = lines[1:]
         html = "\n".join(manual).replace("__DEFAULT_THEME__", "linen").replace("__APP_ID__", "&APP_ID.")
         html = html.replace("__SWITCHER_ENABLED__", "true").replace("__THEMES_JSON__", "[]").replace("__EXTRA_CHECKS__", "")
         generated = build_bootstrap_html("linen", True, "[]")
+        self.assertEqual(lines[0], generated.split("\n", 1)[0])
         self.assertEqual(html, generated.split("\n", 1)[1])
 
     @unittest.skipUnless(NODE_BIN, "node is not installed")
@@ -186,11 +190,20 @@ console.log(JSON.stringify({{ result, storage, reloaded, replaced, notice, class
         # the app default is saved as "default", which clears the browser store on the next page
         default = self._use_in_node("default", {}, apex_js=self.SERVER_STUB, config_extra=self.SERVER_ON, on_page=self.ITEM)
         self.assertEqual(default["itemValues"], [["P0_THEME_FACTORY_THEME", "default"]])
-        # blocked browser storage: the server still gets the choice, and the page is not reloaded
+        # blocked browser storage: the server still gets the choice, the page is not reloaded,
+        # and no misleading "could not save" notice is shown when server save succeeds
         blocked = self._use_in_node("cobalt-press", {}, blocked=True, apex_js=self.SERVER_STUB,
                                     config_extra=self.SERVER_ON, on_page=self.ITEM)
         self.assertEqual(blocked["itemValues"], [["P0_THEME_FACTORY_THEME", "cobalt-press"]])
         self.assertFalse(blocked["reloaded"])
+        self.assertIsNone(blocked["notice"])
+        # blocked browser storage when server save fails: notice IS shown
+        fail_stub = ("{ server: { process: (n, d, o) => { (globalThis.__server = globalThis.__server || []).push([n, d, o]); "
+                     "return { then: (ok, fail) => fail() }; } }, "
+                     "item: (n) => ({ setValue: (v) => (globalThis.__itemValues = globalThis.__itemValues || []).push([n, v]) }) }")
+        blocked_fail = self._use_in_node("cobalt-press", {}, blocked=True, apex_js=fail_stub,
+                                         config_extra=self.SERVER_ON, on_page=self.ITEM)
+        self.assertIn("could not save", blocked_fail["notice"])
 
     @unittest.skipUnless(NODE_BIN, "node is not installed")
     def test_nothing_is_saved_without_the_flag_or_the_item(self):
@@ -214,6 +227,63 @@ console.log(JSON.stringify({{ result, storage, reloaded, replaced, notice, class
         self.assertEqual(reset["itemValues"][0], ["P0_THEME_FACTORY_THEME", "default"])
         plain = self._use_in_node("linen", {}, apex_js=self.SERVER_STUB, config_extra=self.SERVER_ON, on_page=self.ITEM)
         self.assertEqual(len(plain["itemValues"]), 1)  # only the use() call
+
+    @unittest.skipUnless(NODE_BIN, "node is not installed")
+    def test_runtime_handles_blocked_hash_cleanup_is_changed_none_and_rejection(self):
+        import subprocess
+        # 1. Blocked storage still strips #theme= from the hash
+        blocked_hash = self._use_in_node("cobalt-press", {}, hash_str="#theme=linen&foo=1", blocked=True)
+        self.assertTrue(blocked_hash["result"])
+        self.assertEqual(blocked_hash["replaced"], "/p#foo=1")
+        self.assertFalse(blocked_hash["reloaded"])
+
+        # 2. apex.page.isChanged() applies the class immediately without requiring storage failure
+        dirty_stub = "{ page: { isChanged: () => true } }"
+        dirty = self._use_in_node("cobalt-press", {}, apex_js=dirty_stub)
+        self.assertTrue(dirty["result"])
+        self.assertEqual(dirty["current"], "cobalt-press")
+        self.assertIn("app-theme-cobalt-press", dirty["classes"])
+        self.assertTrue(dirty["reloaded"])
+
+        # 3. use("none") normalizes to "iris"
+        none_res = self._use_in_node("none", {}, blocked=True)
+        self.assertTrue(none_res["result"])
+        self.assertEqual(none_res["current"], "iris")
+        self.assertEqual(set(none_res["classes"]), {"page-405"})
+
+        # 4. Rejected background #theme= auto-save Promise does not trigger unhandledRejection,
+        #    and non-array config.themes defaults to []
+        runtime = (Path(__file__).resolve().parent.parent / "installer/theme-factory-runtime.js").read_text(encoding="utf-8")
+        runner = f"""
+let unhandled = 0;
+process.on("unhandledRejection", () => {{ unhandled++; }});
+globalThis.CustomEvent = class {{ constructor(type) {{ this.type = type; }} }};
+globalThis.window = {{
+  APEX_THEME_FACTORY_CONFIG: {{ appId: 102, defaultTheme: "linen", switcherEnabled: true,
+    serverPreference: true, serverItem: "P0_THEME_FACTORY_THEME", hashTheme: "cobalt-press", themes: null }},
+  location: {{ hash: "", pathname: "/p", search: "", reload: () => {{}} }},
+  history: {{ replaceState: () => {{}} }},
+  apex: {{
+    server: {{ process: () => Promise.reject(new Error("boom")) }},
+    item: () => ({{ setValue: () => {{}} }})
+  }},
+  localStorage: {{ getItem: () => null, setItem: () => {{}}, removeItem: () => {{}} }},
+  alert: () => {{}}
+}};
+globalThis.document = {{
+  documentElement: {{ dataset: {{}}, classList: {{ add: () => {{}}, remove: () => {{}} }} }},
+  dispatchEvent: () => true,
+  getElementById: (id) => id === "P0_THEME_FACTORY_THEME" ? {{ id }} : null
+}};
+{runtime}
+setTimeout(() => {{
+  console.log(JSON.stringify({{ unhandled, choices: window.ApexThemeFactory.choices() }}));
+}}, 20);
+"""
+        res = subprocess.run([NODE_BIN, "-e", runner], capture_output=True, text=True, check=True)
+        data = json.loads(res.stdout)
+        self.assertEqual(data["unhandled"], 0)
+        self.assertEqual(data["choices"], [{"label": "Iris", "value": "iris"}])
 
     def test_preference_item_is_per_user_owned_and_signed_in_only(self):
         from lib.theme_factory.apexlang_runtime import build_preference_item

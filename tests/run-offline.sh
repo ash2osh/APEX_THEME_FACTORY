@@ -12,6 +12,13 @@ if command -v shellcheck >/dev/null 2>&1; then
 else
   echo "  SKIPPED shellcheck: not installed (CI runs it)"
 fi
+if command -v node >/dev/null 2>&1; then
+  for js in installer/theme-factory-runtime.js static-files/js/app.js static-files/js/components/*.js; do
+    node --check "$js"
+  done
+else
+  echo "  SKIPPED node --check: node not installed"
+fi
 unit_log="$(mktemp)"
 trap 'rm -f -- "$unit_log"' EXIT
 python3 -m unittest discover -s tests -t . -p 'test_*.py' -v > "$unit_log" 2>&1 || { cat "$unit_log"; exit 1; }

@@ -21,26 +21,103 @@ IRIS_HELP = (
 )
 
 
-IRIS_LESS_RE = re.compile(r"inputParameterFileUrls:\s*\[?\s*#THEME_FILES#less/theme/Iris\.less\b")
+IRIS_LESS_RE = re.compile(r"""#THEME_FILES#less/theme/Iris\.less(?=$|[\s"'\]])""")
+
+
+def _strip_line_comments(text: str) -> str:
+    """Strip `//` line comments outside double-quoted strings and fenced blocks."""
+    out: List[str] = []
+    pos = 0
+    in_str = False
+    in_fence = False
+    while pos < len(text):
+        if in_fence:
+            if text[pos:pos + 3] == "```":
+                in_fence = False
+                out.append("```")
+                pos += 3
+                continue
+            out.append(text[pos])
+            pos += 1
+        elif text[pos:pos + 3] == "```":
+            in_fence = True
+            out.append("```")
+            pos += 3
+        elif in_str:
+            if text[pos] == "\\" and pos + 1 < len(text):
+                out.append(text[pos:pos + 2])
+                pos += 2
+                continue
+            if text[pos] == '"':
+                in_str = False
+            out.append(text[pos])
+            pos += 1
+        elif text[pos] == '"':
+            in_str = True
+            out.append('"')
+            pos += 1
+        elif text[pos:pos + 2] == "//":
+            nl = text.find("\n", pos + 2)
+            if nl == -1:
+                break
+            pos = nl
+        else:
+            out.append(text[pos])
+            pos += 1
+    return "".join(out)
+
+
+def _has_iris_less_input(style_body: str) -> bool:
+    """Return True if `inputParameterFileUrls` in `style_body` includes exact `Iris.less`."""
+    match = re.search(r"\binputParameterFileUrls:\s*", style_body)
+    if not match:
+        return False
+    rest = style_body[match.end():]
+    if rest.startswith("["):
+        close = _find_matching_brace(rest, 0)
+        if close == -1:
+            return False
+        entries = re.split(r"[\n,]+", rest[1:close])
+        return any(
+            entry.strip().strip('"\'') == "#THEME_FILES#less/theme/Iris.less"
+            for entry in entries
+            if entry.strip()
+        )
+    line = rest.split("\n", 1)[0].strip()
+    token = line.split()[0] if line else ""
+    return bool(IRIS_LESS_RE.fullmatch(token.strip('"\'')))
 
 
 def resolve_theme_style(theme_text: str) -> Tuple[str, Optional[str]]:
     """The current style as ("iris", None) for stock Iris, ("iris", alias) for a custom style built on Iris,
     or (name, alias) for anything else. A custom style counts as Iris only when its own block names Iris.less
     as its Theme Roller input."""
-    stock = re.search(r"currentThemeStyle:\s*@/([^\s(){}]+)", theme_text)
+    cleaned = _strip_line_comments(theme_text)
+    style_blocks = list(_iter_blocks(cleaned, "style"))
+    block_spans = [(start, end) for start, end, _ident, _body in style_blocks]
+
+    style_body = ""
+    for match in re.finditer(r"\bstyle\s*\{", cleaned):
+        if any(start <= match.start() < end for start, end in block_spans):
+            continue
+        close = _find_matching_brace(cleaned, match.end() - 1)
+        if close != -1:
+            style_body = cleaned[match.end():close]
+            break
+    if not style_body:
+        return "", None
+
+    stock = re.search(r"""\bcurrentThemeStyle:\s*@/([^\s(){}"']+|"[^"\n]+"|'[^'\n]+')""", style_body)
     if stock:
         return stock.group(1).strip('"\'').lower(), None
-    custom = re.search(r"currentThemeStyle:\s*@([^/\s(){}][^\s(){}]*)", theme_text)
+    custom = re.search(r"""\bcurrentThemeStyle:\s*@("[^"\n]+"|'[^'\n]+'|[^/\s(){}][^\s(){}]*)""", style_body)
     if not custom:
         return "", None
-    alias = custom.group(1)
-    block = re.search(rf"^\s*style\s+{re.escape(alias)}\s*\(", theme_text, re.MULTILINE)
-    if not block:
+    alias = custom.group(1).strip('"\'')
+    body = next((block for _start, _end, ident, block in style_blocks if ident == alias), None)
+    if body is None:
         return "", alias
-    close = _find_matching_brace(theme_text, block.end() - 1)
-    body = theme_text[block.end():close] if close != -1 else ""
-    if IRIS_LESS_RE.search(body):
+    if _has_iris_less_input(body):
         return "iris", alias
     return "", alias
 

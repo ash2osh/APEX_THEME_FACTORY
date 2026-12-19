@@ -71,10 +71,10 @@
     background-color: var(--app-surface-chrome);
 }
 .app-theme-velvet-signal .apex-theme-iris .t-Wizard-header {
-    border-bottom: 1px solid var(--app-border-color);
+    border-block-end: 1px solid var(--app-border-color);
 }
 .app-theme-velvet-signal .apex-theme-iris .t-Wizard-footer {
-    border-top: 1px solid var(--app-border-color);
+    border-block-start: 1px solid var(--app-border-color);
 }
 .app-theme-velvet-signal .apex-theme-iris .t-Wizard-title {
     font-weight: var(--app-font-weight-semibold);

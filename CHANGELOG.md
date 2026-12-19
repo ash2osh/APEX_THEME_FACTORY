@@ -1,5 +1,42 @@
 # Changelog
 
+## 1.5.1 (2026-12-19)
+
+### Themes, contrast & accessibility
+
+- Fixed dark-theme chat secondary icon text (`--a-chat-user-secondary-icon-text-color`) to use `var(--app-badge-danger-text)` across the dark adapter (and `estate-slate-dark`), fixing `2.74–2.84:1` contrast failures (now `4.63–7.16:1`).
+- `coin-cavern`: switched `--app-badge-danger-text` to `var(--coin-ink-dark)` (`2.58:1` → `7.16:1`).
+- `solarized-dark`: added `--sol-yellow-text` (`5.84:1` on cards) for `--ut-palette-warning-text` and routed `--ut-palette-info-text` through `--<prefix>-cyan-text` in the dark adapter.
+- Darkened `--app-border-strong` for WCAG 1.4.11 (`>= 3:1`) in foundation tokens (`3.36:1`), `estate-slate` (`3.67:1`), and `citrus-pop` (`3.61:1`).
+- Fixed `theme-lab.css` stock-Iris `.theme-lab-surface--selected` contrast (`1.15:1` → `15.8:1`) and `carbon-volt` `375px` `.a-IRR-search` overflow on page `406`.
+- Consolidated the APEX 26.2 `.a-IRR-toolbar` corner-radius rule into the light and dark adapters (covering `cobalt-press`, `carbon-volt`, and `ramadan-nights`), separated `--app-text-chrome` from `--app-text-chrome-muted`, aligned warning hues (`carbon-volt`, `cobalt-press`, `estate-slate`, `estate-slate-dark`), added `:dir(rtl)` hover transform flips on Arabic-font themes, fixed nested TreeView hover drift (`linen`, `estate-slate-dark`), moved `linen` `--ut-*` tokens under `.apex-theme-iris`, and switched remaining physical CSS properties to logical equivalents.
+- Added `## Verified` sections to all theme READMEs and fixed duplicate heading / stale font claims in `citrus-pop` and `linen`.
+- Theme versions: `carbon-volt` 1.3.7, `citrus-pop` 1.4.2, `cobalt-press` 1.3.7, `coin-cavern` 1.2.3, `estate-slate` 1.3.6, `estate-slate-dark` 1.3.7, `linen` 1.4.2, `ramadan-nights` 1.0.1, `solarized-dark` 1.5.3, `velvet-signal` 1.3.7.
+
+### Tooling, installer, runtime & daemon
+
+- `uninstall.py`: `choose_fallback()` now preserves `--default-theme iris` when uninstalling a single theme.
+- `browser_mcp_daemon.py`: POSIX process-group cleanup (`start_new_session=True` + `os.killpg`), thread-safe stream close, signal-safe `_stop`, `OSError` → `RuntimeError`, independent cleanup steps.
+- `checks.py`: translucent fills (`alpha < 0.999`) treated as unresolved, `#rgba` hex + malformed alpha handling, `.t-TreeNav`-scoped `shell.css` parsing, optional trailing `;`.
+- `apexlang_state.py` & `dialog_slots.py`: comment-safe `style { ... }` / `Iris.less` parsing and reuse of `apexlang_parser._iter_blocks()` / `_fence_ranges()`.
+- `consumer_css_lint.py`: scoped `fixed_tint`, relative color syntax, paren-aware splitting, native CSS nesting, `hsl()`/`linear-gradient()` `WHITE_ON_FILL`, `:is()`/`:where()` card detection, tighter `THEME_SCOPE`.
+- `page_audit.py` & `docs/CHROME_DEVTOOLS_MCP.md`: JS string-unescape helper, hardened `FRAME_LOAD_TEMPLATE`, tightened `dialog_link_pattern()`, per-token `decode()`, CSS-selector `trgEl`, full ancestor loop in `NAV_OPEN_JS`, `overflow_dialog.byTheme`, `scanned` counts, pinned `chrome-devtools-mcp@1.9.0`.
+- `installer/theme-factory-runtime.js`: `#theme=` cleanup on blocked storage, accurate server-save notice, rejection handler on auto-save, `use("none")` → `"iris"`, default `config.themes = []`.
+- `static-files/js/app.js` & `themeFactoryDisclosure.js`: guarded `apex.jQuery` / `apex.item`, unique gallery iframe titles, theme name validation before `srcdoc`, observer cleanup on reload.
+- `p00000-global-page.apx`: guarded `sessionStorage` and explicit `'rtl'` apply (no inversion).
+- `scripts/apex-import.sh` & `reset-consumer.sh`: verify SQLcl import success markers and drop duplicate `apex validate`; `install_all_themes.py` honors `APEX_CONN` / `APEX_WORKSPACE`; `node --check` added to `tests/run-offline.sh`.
+- Standardized bootstrap marker (`<!-- APEX_THEME_FACTORY_MANAGED:BOOTSTRAP -->`) and mapped nav menu style classes to human labels in `archive.py`.
+
+### Documentation
+
+- Added `docs/CLI_REFERENCE.md` listing all commands, switches, defaults, and environment variables (linked from `README.md` and `docs/GET_STARTED.md`).
+- Updated `docs/PROJECT.md` (APEX 26.2.0 + CI checks), `docs/CONSUMER_CSS.md`, `docs/DESIGN_SYSTEM.md`, `docs/COMPONENTS.md`, `sample-themes/README.md`, and installer templates.
+
+## 1.5.0 (2026-12-19)
+
+- Added `ramadan-nights` dark theme (`1.0.0`) with bundled IBM Plex Sans Arabic WOFF2 and lantern artwork.
+- Removed page `406` from Page 0 woops alert and fixed overlay button clipping on Theme Lab (page `406`).
+
 ## 1.4.1 (2026-12-19)
 
 ### Installer

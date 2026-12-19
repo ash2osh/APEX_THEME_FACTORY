@@ -62,6 +62,68 @@ class DialogSlotTests(unittest.TestCase):
     def test_app_102_dialogs_keep_footer_buttons_in_the_footer(self):
         self.assertEqual([i.message() for i in pages_issues(ROOT / "applications/ut/pages")], [])
 
+    def test_quoted_names_and_fenced_close_paren_parse_accurately(self):
+        text = '''page 60 (
+    pageMode: modalDialog
+
+    region "Dialog Buttons" (
+        source {
+            htmlCode: ```html
+    )
+    region fake (
+        layout { slot: dialogFooter }
+    )
+```
+        }
+        layout {
+            slot: contentBody
+        }
+        appearance {
+            template: @/buttons-container
+        }
+    )
+
+    button "Save Changes" (
+        layout {
+            region: @"Dialog Buttons"
+            slot: create
+        }
+    )
+)
+'''
+        issues = page_issues(text, "p00060-q.apx")
+        self.assertEqual([(i.button, i.region, i.slot, i.region_slot) for i in issues],
+                         [("Save Changes", "Dialog Buttons", "create", "contentBody")])
+
+    def test_extracts_slot_from_layout_and_template_from_appearance_only(self):
+        text = """page 61 (
+    pageMode: modalDialog
+
+    region buttons (
+        layout {
+            slot: contentBody
+        }
+        options {
+            template: @/buttons-container
+        }
+        appearance {
+            template: @/standard
+        }
+    )
+
+    button save (
+        source {
+            slot: create
+        }
+        layout {
+            region: @buttons
+            slot: create
+        }
+    )
+)
+"""
+        self.assertEqual(page_issues(text, "p00061-x.apx"), [])
+
 
 if __name__ == "__main__":
     unittest.main()

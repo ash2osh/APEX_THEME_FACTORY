@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Make sample-themes/<name> the DEFAULT theme: sets the fallback in the page-0 "theme" region and applies
+# Make sample-themes/<name> the DEFAULT theme: records defaultTheme in applications/ut/theme-factory.json and applies
 # the theme's declarative template options (theme.json) to application.apx. All themes stay loaded;
 # a visitor can still switch with #theme=<name> (stored in localStorage) or #theme=default.
 # Follow with scripts/sync-static.sh and scripts/apex-import.sh.
@@ -34,7 +34,8 @@ if nav:
     with open(p, encoding="utf-8") as f:
         s = f.read()
     s2,n=re.subn(r"(\n            )t-TreeNav--(styleA|styleB|classic)\n", lambda m: m.group(1) + nav + "\n", s)
-    assert n==1, "navigationMenu style option not found"
+    if n != 1:
+        sys.exit(f"apply-theme: expected exactly 1 navigationMenu style option in {p}, found {n}")
     with open(p, "w", encoding="utf-8", newline="\n") as f: f.write(s2)
 print(f"apply-theme: default={name} nav={nav}")
 PY

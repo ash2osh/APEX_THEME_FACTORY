@@ -203,6 +203,29 @@ NAV_STATE_PAIRS = (
 _VAR_RE = re.compile(r"^var\(\s*(--[A-Za-z0-9_-]+)\s*(?:,\s*(.+))?\)$", re.DOTALL)
 
 
+_COMMENT_RE = re.compile(r"/\*.*?\*/", re.DOTALL)
+_CUSTOM_DECL_OPT_SEMI_RE = re.compile(r"(--[A-Za-z0-9_-]+)\s*:\s*([^;{}]+?)\s*(?:;|(?=\})|$)")
+_RULE_BLOCK_RE = re.compile(r"([^{}]+)\{([^{}]*)\}")
+
+
+def _custom_declarations(content: str) -> dict[str, str]:
+    """Custom property declarations from CSS text, allowing an optional trailing semicolon."""
+    cleaned = _COMMENT_RE.sub(" ", content)
+    return {name: value.strip() for name, value in _CUSTOM_DECL_OPT_SEMI_RE.findall(cleaned)}
+
+
+def _shell_treenav_declarations(content: str) -> dict[str, str]:
+    """Custom property declarations from `.t-TreeNav` rules in `shell.css` (avoids unrelated selectors masking them)."""
+    cleaned = _COMMENT_RE.sub(" ", content)
+    declarations: dict[str, str] = {}
+    for selector, body in _RULE_BLOCK_RE.findall(cleaned):
+        if ".t-TreeNav" not in selector:
+            continue
+        for name, value in _CUSTOM_DECL_OPT_SEMI_RE.findall(body):
+            declarations[name] = value.strip()
+    return declarations
+
+
 def _rgba(value: str, declarations: dict[str, str], depth: int = 0) -> tuple[float, float, float, float] | None:
     """A CSS value resolved to (r, g, b, alpha) in 0..1, following var() and its fallback; None if not a colour."""
     value = value.strip().removesuffix("!important").strip()
@@ -214,7 +237,19 @@ def _rgba(value: str, declarations: dict[str, str], depth: int = 0) -> tuple[flo
         if name in declarations:
             return _rgba(declarations[name], declarations, depth + 1)
         return _rgba(fallback, declarations, depth + 1) if fallback else None
-    channels = _parse_rgb(value)
+    hex4 = re.fullmatch(r"#([0-9a-fA-F]{4})", value)
+    if hex4:
+        digits = hex4.group(1)
+        return (
+            int(digits[0] * 2, 16) / 255,
+            int(digits[1] * 2, 16) / 255,
+            int(digits[2] * 2, 16) / 255,
+            int(digits[3] * 2, 16) / 255,
+        )
+    try:
+        channels = _parse_rgb(value)
+    except ValueError:
+        return None
     if channels is None:
         return None
     alpha = 1.0
@@ -225,7 +260,10 @@ def _rgba(value: str, declarations: dict[str, str], depth: int = 0) -> tuple[flo
         parts = re.match(r"(?i)(?:rgb|hsl)a?\(([^)]*)\)", value)
         raw = [part for part in re.split(r"[\s,/]+", parts.group(1).strip()) if part] if parts else []
         if len(raw) >= 4:
-            alpha = float(raw[3][:-1]) / 100 if raw[3].endswith("%") else float(raw[3])
+            try:
+                alpha = float(raw[3][:-1]) / 100 if raw[3].endswith("%") else float(raw[3])
+            except ValueError:
+                return None
     return (*channels, max(0.0, min(1.0, alpha)))
 
 
@@ -242,19 +280,19 @@ def _hex(color: tuple[float, float, float, float]) -> str:
 
 def theme_pair_contrast(theme_root: Path, repo_root: Path | None = None) -> tuple[list, list]:
     """(measured, unresolved): measured pairs as (foreground, background, fg hex, bg hex, ratio); unresolved pairs as
-    (foreground, background), left to the live audit (a theme that aliases Iris has no literal to measure here)."""
+    (foreground, background), left to the live audit (e.g. Iris aliases, translucent fills, color-mix())."""
     tokens_path = theme_root / "css/tokens.css"
     if not tokens_path.is_file():
         return [], []
-    theme = _css_declarations(tokens_path.read_text(encoding="utf-8"))
+    theme = _custom_declarations(tokens_path.read_text(encoding="utf-8"))
     foundation_path = (repo_root or theme_root.parent.parent) / FOUNDATION_TOKENS
-    foundation = _css_declarations(foundation_path.read_text(encoding="utf-8")) if foundation_path.is_file() else {}
+    foundation = _custom_declarations(foundation_path.read_text(encoding="utf-8")) if foundation_path.is_file() else {}
     declarations = {**foundation, **theme}
     results, unresolved = [], []
     for foreground, background in THEME_PAIR_CONTRAST:
         fg = _rgba(f"var({foreground})", declarations)
         bg = _rgba(f"var({background})", declarations)
-        if fg is None or bg is None:
+        if fg is None or bg is None or bg[3] < 0.999:
             unresolved.append((foreground, background))
             continue
         under = _hex(bg)
@@ -262,12 +300,14 @@ def theme_pair_contrast(theme_root: Path, repo_root: Path | None = None) -> tupl
     shell = theme_root / "css/apex/shell.css"
     chrome = _rgba("var(--app-surface-chrome)", declarations)
     if shell.is_file():
-        merged = {**declarations, **_css_declarations(shell.read_text(encoding="utf-8"))}
+        shell_text = shell.read_text(encoding="utf-8")
+        treenav_decls = _shell_treenav_declarations(shell_text)
+        merged = {**declarations, **treenav_decls}
         for text_name, fill_name in NAV_STATE_PAIRS:
-            if text_name not in merged:
+            if text_name not in treenav_decls:
                 continue
             fg = _rgba(f"var({text_name})", merged)
-            if fg is None or chrome is None:
+            if fg is None or chrome is None or chrome[3] < 0.999:
                 unresolved.append((text_name, f"{fill_name} over --app-surface-chrome"))
                 continue
             fill = _rgba(f"var({fill_name})", merged)
@@ -291,7 +331,8 @@ def _theme_pair_issues(repo_root: Path, theme_root: Path) -> list[CheckIssue]:
     # live audit; only a partial mix, where some pairs escape the check, is worth a note.
     if unresolved and measured:
         issues.append(CheckIssue("info", "THEME_PAIRS_UNRESOLVED",
-                                 f"{len(unresolved)} pair(s) alias Iris, so not measured here (the live audit does): "
+                                 f"{len(unresolved)} pair(s) could not be resolved statically, so not measured here "
+                                 "(the live audit checks them): "
                                  + ", ".join(f"{fg} on {bg}" for fg, bg in unresolved),
                                  _relative(repo_root, theme_root / "css/tokens.css")))
     return issues

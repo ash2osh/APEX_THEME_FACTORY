@@ -98,7 +98,7 @@ Full list of 167 `--ut-*` values: [`.agents/knowledge/iris-ut-tokens.md`](../.ag
 ### Custom theme fonts (portable packages)
 Theme packages may supply optional self-hosted custom fonts:
 - Roles: `body` (required if fonts declared), optional `heading`, optional `mono`. Missing roles fall back to what Iris actually renders - the system UI stack, and `--a-base-font-family-mono` for mono (not Oracle Sans; see the `--a-base-font-family` row above).
-- Storage: WOFF2 assets in `sample-themes/<name>/fonts/<name>-<weight>-<style>.woff2` and non-empty licenses in `sample-themes/<name>/licenses/`.
+- Storage: WOFF2 assets in `sample-themes/<name>/fonts/<family>-<weight-or-style>.woff2` (e.g. `almarai-400.woff2`, `cairo-regular.woff2`) and non-empty licenses in `sample-themes/<name>/licenses/`.
 - Format: Must be valid WOFF2 binary starting with signature `wOF2`. Lower-kebab-case naming.
 - Prohibition: External font URLs (e.g. Google Fonts), `@import url(...)`, data URLs, TTF, and OTF files are strictly forbidden.
 - Generated identifiers: Family names are package-prefixed (`ThemeFactory-<name>-<role>`) to eliminate cross-theme collisions.

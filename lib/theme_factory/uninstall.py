@@ -76,6 +76,8 @@ class RestoreOptions:
 
 def choose_fallback(current_default: Optional[str], remaining: Tuple[str, ...] | List[str]) -> str:
     rem = sorted(remaining)
+    if current_default == "iris":
+        return "iris"
     if current_default and current_default in rem:
         return current_default
     if rem:

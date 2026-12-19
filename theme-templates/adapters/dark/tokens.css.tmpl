@@ -16,7 +16,7 @@
     --ut-palette-success-text: var(--__PREFIX__-green-text);
     --ut-palette-warning-text: var(--__PREFIX__-yellow);
     --ut-palette-danger-text: var(--__PREFIX__-red-text);
-    --ut-palette-info-text: var(--__PREFIX__-cyan);
+    --ut-palette-info-text: var(--__PREFIX__-cyan-text);
 
     /* Core.min.css declares the whole --a-palette-* atom family as var(--ut-palette-*) *on :root*, so it
        freezes to Iris' light literals (#00688c / #e4f1f7 / #fff) before the overrides above reach it
@@ -125,7 +125,7 @@
                                                                         (dark text on it failed AA) */
     --a-chat-user-secondary-text-color: var(--app-text-primary);
     --a-chat-user-secondary-icon-background-color: var(--__PREFIX__-red);
-    --a-chat-user-secondary-icon-text-color: #ffffff;
+    --a-chat-user-secondary-icon-text-color: var(--app-badge-danger-text);
     --a-chat-view-more-button-background-color: var(--app-surface-page);
     --ut-component-badge-text-color: var(--app-text-primary);
     --ut-component-icon-background-color: var(--__PREFIX__-cyan);         /* paired with the dark icon text below */

@@ -64,16 +64,16 @@ Lifecycle guarantees (verified by `tests/test_chrome_mcp_daemon.py`):
 ## Installation
 
 ```bash
-npm i -g chrome-devtools-mcp@latest
+npm i -g chrome-devtools-mcp@1.9.0
 ```
 
 Add it to your MCP client the way that client expects. For example, in Claude Code:
 
 ```bash
-claude mcp add --scope user chrome-devtools -- npx -y chrome-devtools-mcp@latest --autoConnect
+claude mcp add --scope user chrome-devtools -- npx -y chrome-devtools-mcp@1.9.0 --autoConnect
 ```
 
-## Tool cheat-sheet (v1.9)
+## Tool cheat-sheet (v1.9.0)
 
 All page-scoped tools require `pageId` (from `list_pages`) because `--pageIdRouting` is on by default.
 
@@ -116,7 +116,9 @@ All page-scoped tools require `pageId` (from `list_pages`) because `--pageIdRout
 ### Contrast audit (run before calling any theme or restyle "verified")
 
 Every visible text node vs its effective background — the elements painted under the text's centre
-(`elementsFromPoint`, so a sibling fill counts; the ancestor chain when the text is off-screen), translucent
+(`elementsFromPoint`, using the first client rect's midpoint `getClientRects()[0]` when present for multi-line
+inline elements, so a sibling fill counts; falling back to the ancestor chain when the text is off-screen or
+excluded from hit-testing by `pointer-events: none`), translucent
 layers composited with source-over maths (alpha preserved until an opaque layer, then the page canvas) — against the AA thresholds (4.5:1, or
 3:1 for ≥ 24 px / bold ≥ 18.66 px). Sanity checks: 50 % red over 50 % blue over white must give `rgb(191,64,128)`;
 a lone 50 % black on `<body>` over an unstyled canvas must give `rgb(128,128,128)` (not `rgb(64,64,64)` — that
@@ -135,21 +137,23 @@ async () => {
   const WHITE = { r: 255, g: 255, b: 255, a: 1 };
   const bgOf = el => { let e = el, acc = { r: 0, g: 0, b: 0, a: 0 }; while (e && e !== document.documentElement) { const c = parse(getComputedStyle(e).backgroundColor); if (c && c.a > 0) { acc = over(acc, c); if (acc.a >= 0.999) return acc; } e = e.parentElement; } const html = parse(getComputedStyle(document.documentElement).backgroundColor); const canvas = (html && html.a > 0) ? over(html, WHITE) : WHITE; return over(acc, canvas); };
   // What is painted under the text: a sibling (the tree-nav label sits over a sibling .a-TreeView-row) is invisible to a
-  // parent walk, so sample the stack at the text's centre; off-screen or not hit-testable, fall back to bgOf.
-  const bgAt = el => { const r = el.getBoundingClientRect(), x = r.left + r.width/2, y = r.top + r.height/2;
+  // parent walk, so sample the stack at the text's centre (using getClientRects()[0] for multi-line inline elements);
+  // off-screen or not hit-testable (e.g. pointer-events: none), fall back to bgOf.
+  const bgAt = el => { const rects = typeof el.getClientRects === 'function' ? el.getClientRects() : null;
+    const r = (rects && rects.length) ? rects[0] : el.getBoundingClientRect(), x = r.left + r.width/2, y = r.top + r.height/2;
     if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return bgOf(el);
     const stack = document.elementsFromPoint(x, y), i = stack.indexOf(el); if (i < 0) return bgOf(el);
     let acc = { r: 0, g: 0, b: 0, a: 0 };
     for (const e of stack.slice(i)) { if (e === document.documentElement) break; const c = parse(getComputedStyle(e).backgroundColor); if (c && c.a > 0) { acc = over(acc, c); if (acc.a >= 0.999) return acc; } }
     const html = parse(getComputedStyle(document.documentElement).backgroundColor); return over(acc, (html && html.a > 0) ? over(html, WHITE) : WHITE); };
   const cr = (a, b) => { const la = lum(a), lb = lum(b); return (Math.max(la,lb)+0.05)/(Math.min(la,lb)+0.05); };
-  const bad = [], seen = new Set(), w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
+  const bad = [], seen = new Set(), w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n, textNodesScanned = 0, svgTextScanned = 0;
   while ((n = w.nextNode())) {
     const t = n.textContent.trim(); if (t.length < 2) continue;
     const el = n.parentElement; if (!el || el.closest('#apexDevToolbar, script, style, [aria-hidden="true"], .u-VisuallyHidden')) continue;
     const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0') continue;
     const r = el.getBoundingClientRect(); if (!r.width || !r.height || r.width <= 1 || r.height <= 1) continue;  // 1px = visually hidden
-    const fg = parse(cs.color); if (!fg || fg.a === 0) continue; const bg = bgAt(el); const ratio = cr(fg.a < 1 ? over(fg, bg) : fg, bg);
+    const fg = parse(cs.color); if (!fg || fg.a === 0) continue; textNodesScanned++; const bg = bgAt(el); const ratio = cr(fg.a < 1 ? over(fg, bg) : fg, bg);
     const size = parseFloat(cs.fontSize), weight = parseInt(cs.fontWeight) || 400, need = (size >= 24 || (size >= 18.66 && weight >= 700)) ? 3 : 4.5;
     if (ratio < need) { const k = el.className + '|' + cs.color + '|' + t.slice(0, 20); if (seen.has(k)) continue; seen.add(k);
       bad.push({ text: t.slice(0, 40), sel: el.tagName.toLowerCase() + '.' + String(el.className).trim().split(/\s+/).slice(0, 3).join('.'), fg: cs.color, bg: `rgb(${Math.round(bg.r)}, ${Math.round(bg.g)}, ${Math.round(bg.b)})`, ratio: +ratio.toFixed(2), size }); }
@@ -164,6 +168,7 @@ async () => {
     const cs = getComputedStyle(t);
     if (cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0') continue;
     const fg = parse(cs.fill || t.getAttribute('fill') || ''); if (!fg) continue;
+    svgTextScanned++;
     const host = t.ownerSVGElement ? t.ownerSVGElement.parentElement : t.parentElement;
     const bg = bgOf(host || document.body);
     const ratio = cr(fg.a < 1 ? over(fg, bg) : fg, bg);
@@ -172,7 +177,7 @@ async () => {
     if (ratio < need) { const k = 'svg|' + cs.fill + '|' + label.slice(0, 20); if (seen.has(k)) continue; seen.add(k);
       bad.push({ text: label.slice(0, 40), sel: 'svg ' + t.tagName.toLowerCase(), fg: cs.fill, bg: `rgb(${Math.round(bg.r)}, ${Math.round(bg.g)}, ${Math.round(bg.b)})`, ratio: +ratio.toFixed(2), size }); }
   }
-  return { page: apex.env.APP_PAGE_ID, html: document.documentElement.className, failures: bad.length, sample: bad.slice(0, 25) };
+  return { page: apex.env.APP_PAGE_ID, html: document.documentElement.className, scanned: textNodesScanned + svgTextScanned, textNodesScanned, svgTextScanned, failures: bad.length, sample: bad.slice(0, 25) };
 }
 ```
 
@@ -184,8 +189,8 @@ run found Oracle JET chart labels failing at 1.46:1 while this snippet reported 
 
 **`failures: 0` on its own is not evidence.** A clean result and a scan that never reached the nodes look
 identical, and both have happened here: the pre-2026-09-17 snippet could not see SVG text at all, and a probe
-left pointing at the previous page returns `{svgTextNodes: 0, failures: 0}`. The return value carries `page`
-and `html` for exactly this reason — quote them, and when the claim is about a specific component (charts, a
+left pointing at the previous page returns `{svgTextNodes: 0, failures: 0}`. The return value carries `page`, `html`, `scanned`, `textNodesScanned`, and `svgTextScanned` for exactly this
+reason — quote them, and when the claim is about a specific component (charts, a
 grid, a dialog) also report how many of *its* nodes were scanned and check that the number is non-zero. Same
 rule for the dialog case: run the audit **inside** the iframe document, or it silently scores the parent page.
 See `.agents/knowledge/pitfalls.md` §4.3d.

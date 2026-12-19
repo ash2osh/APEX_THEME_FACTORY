@@ -118,6 +118,7 @@ class UninstallerCliTests(unittest.TestCase):
         self.assertFalse(backups.exists(), list(backups.rglob("*")) if backups.exists() else None)
 
     def test_keeps_valid_default_then_uses_lexicographic_fallback(self):
+        self.assertEqual(choose_fallback("iris", ("solarized-dark", "linen")), "iris")
         self.assertEqual(choose_fallback("linen", ("linen", "solarized-dark")), "linen")
         self.assertEqual(choose_fallback("removed", ("solarized-dark", "linen")), "linen")
         self.assertEqual(choose_fallback("removed", ()), "iris")

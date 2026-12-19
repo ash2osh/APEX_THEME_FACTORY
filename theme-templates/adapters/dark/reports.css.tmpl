@@ -141,7 +141,9 @@
 /* IRR toolbar and search field sit on the card surface */
 .app-theme-__NAME__ .apex-theme-iris .a-IRR-toolbar {
     background-color: var(--app-surface-card);
-    border-bottom: 1px solid var(--app-border-color);
+    border-block-end: 1px solid var(--app-border-color);
+    border-start-start-radius: max(0px, calc(var(--a-gv-border-radius, 0px) - var(--ut-component-border-width, 1px)));
+    border-start-end-radius: max(0px, calc(var(--a-gv-border-radius, 0px) - var(--ut-component-border-width, 1px)));
 }
 .app-theme-__NAME__ .apex-theme-iris .a-IRR-search-field {
     background-color: var(--app-surface-input);

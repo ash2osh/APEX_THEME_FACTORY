@@ -3,9 +3,30 @@
 html.app-theme-linen {
     --app-surface-chrome:  var(--ut-component-background-color);  /* white header + side nav */
     /* side bar, as css/apex/shell.css paints it (read by the app-facing --tf-sidebar-* API) */
-    --app-text-chrome:          var(--ut-component-text-subtitle-color);
-    --app-text-chrome-muted:    var(--ut-component-text-subtitle-color);
+    --app-text-chrome:          var(--app-text-primary);
+    --app-text-chrome-muted:    var(--app-text-secondary);
     --app-text-chrome-selected: var(--app-color-primary);
+
+    /* radius scale — literal: Iris' 2/4/8px is too tight for the direction */
+    --app-radius-sm:       6px;
+    --app-radius-md:       8px;
+    --app-radius-lg:       12px;
+
+    --app-shadow-dialog:   0 16px 48px -12px rgba(22, 21, 19, .25); /* the only decorative shadow */
+    --app-overlay-background: rgba(22, 21, 19, .3);
+    --app-control-h:       2.25rem;                                 /* 36px controls */
+    --app-density-scale: 1;
+    --app-space-unit: .5rem;
+    --app-heading-scale: 1.375;
+    --app-hover-transform: none;
+    --app-motion-duration: 120ms;
+
+    /* Almarai ships 400, 700, 800; align semibold to 700 so headings use the real face */
+    --app-font-weight-semibold: 700;
+}
+
+/* Universal Theme / Iris overrides on the theme-style scope (matches the other eight packages) */
+.app-theme-linen .apex-theme-iris {
     /* Iris' #227E9E badge text is 4.0:1 on the pale badge (p3002): darken the primary-alt text to 4.9:1. */
     --ut-palette-primary-alt-text: #1d6f8f;
     /* Subtle info badges (p3002, 26.2): Iris' #227E9E text is 4.0:1 on the pale badge; #1d6f8f is 4.9:1. */
@@ -27,21 +48,4 @@ html.app-theme-linen {
     --u-color-29-contrast: #000;
     --u-color-35-contrast: #000;
     --u-color-39-contrast: #000;
-
-    /* radius scale — literal: Iris' 2/4/8px is too tight for the direction */
-    --app-radius-sm:       6px;
-    --app-radius-md:       8px;
-    --app-radius-lg:       12px;
-
-    --app-shadow-dialog:   0 16px 48px -12px rgba(22, 21, 19, .25); /* the only decorative shadow */
-    --app-overlay-background: rgba(22, 21, 19, .3);
-    --app-control-h:       2.25rem;                                 /* 36px controls */
-    --app-density-scale: 1;
-    --app-space-unit: .5rem;
-    --app-heading-scale: 1.375;
-    --app-hover-transform: none;
-    --app-motion-duration: 120ms;
-
-    /* Almarai ships 400, 700, 800; align semibold to 700 so headings use the real face */
-    --app-font-weight-semibold: 700;
 }

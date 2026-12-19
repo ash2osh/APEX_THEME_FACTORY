@@ -25,7 +25,7 @@ that include Arabic. You can install one theme, or install several and let peopl
 
 | You need | Details |
 |---|---|
-| Oracle APEX 26.1 or 26.2 | With Universal Theme 42 and the **Iris** style. New apps on 26.1 or later already use it. An older app needs [a theme refresh](docs/GET_STARTED.md#is-my-app-ready). |
+| Oracle APEX 26.1 or 26.2 | With Universal Theme 42 and the **Iris** style (or a custom Theme Roller style built on `Iris.less`). New apps on 26.1 or later already use Iris. An older app needs [a theme refresh](docs/GET_STARTED.md#is-my-app-ready). |
 | SQLcl, with a saved connection | [How to set it up](docs/GET_STARTED.md#what-you-need). |
 | Python 3.10 or newer | Windows, macOS and Linux all work. |
 
@@ -50,8 +50,22 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1 --connection <CONNECTION>
 powershell -ExecutionPolicy Bypass -File .\install.ps1 --connection <CONNECTION> --workspace <WORKSPACE> --app-id <APP_ID> --apply    # install
 ```
 
-The installer asks you to type the app ID before it changes anything. The [Get started guide](docs/GET_STARTED.md)
-covers every step.
+The installer asks you to type the app ID before it changes anything. Add `--apply` only when you are ready to import.
+
+### Common switches
+
+| Switch | What it does |
+|---|---|
+| `--apply` | Actually import changes (omit to preview a dry run) |
+| `--yes` | Skip the typed app-ID confirmation prompt |
+| `--default-theme <name\|iris>` | Pick which theme loads by default (`iris` keeps your app's own Iris / `Iris.less` style) |
+| `--with-switcher` / `--without-switcher` | Show or hide the navigation-bar **Theme** menu |
+| `--background-patterns <on\|off>` | Default state for canvas background patterns |
+| `--server-preference` / `--no-server-preference` | Keep signed-in users' choices in APEX (Per User hidden Page 0 item) |
+| `--backup-dir <dir>` | Custom folder for pre-install backups (default: `theme-factory-backups/`) |
+| `--discard-translations` | Proceed on legacy Application-Based translations (APEXLang import clears them) |
+
+See the [Command & switch reference](docs/CLI_REFERENCE.md) for **every** switch across install, uninstall, restore, `install-all-themes`, `theme.sh`, `build-demo`, `consumer_css_lint.py`, `page_audit.py`, and environment variables. The [Get started guide](docs/GET_STARTED.md) walks through every step.
 
 ### Background patterns
 
@@ -81,7 +95,9 @@ has the details.
 | I want to… | Read |
 |---|---|
 | Install a theme in my app | [Get started](docs/GET_STARTED.md) |
+| Look up any command or CLI switch | [Command & switch reference](docs/CLI_REFERENCE.md) |
 | Remove a theme, or undo an install | [Undo an install](docs/GET_STARTED.md#undo-an-install) |
+| Style your app's own CSS to follow themes | [Consumer CSS guide](docs/CONSUMER_CSS.md) |
 | Put a live demo of all the themes online | [Put the demo online](docs/PUBLIC_DEMO.md) |
 | Build my own theme | [Building and releasing a theme](docs/BUILDING_A_THEME.md) |
 | Fix something or add a theme to this project | [Contributing](CONTRIBUTING.md) |
@@ -110,7 +126,7 @@ review alignment and responsive behavior. Compare the before and after views thr
 | Check | Coverage |
 |---|---|
 | Every page of the reference app | 123 pages, the original eight themes, APEX 26.1 and 26.2, desktop and phone width: text contrast, layout overflow and console errors, with stock Iris as the control |
-| Real installs | The original eight themes on APEX 26.1 and 26.2. Upgrade, uninstall and restore on 26.2. All run on Linux |
+| Real installs | The original eight themes on APEX 26.1 and 26.2; all nine themes through the 26.1→26.2 upgrade test. Upgrade, uninstall and restore on 26.2. All run on Linux |
 | Install scripts on Windows and macOS | Run in CI against a simulated SQLcl, not a real database |
 | Right-to-left | A 14-page sample in the original eight themes, using the reference app's RTL switch, not a fully translated Arabic app |
 | Translated apps | Both APEX translation methods, with the app checked in a French browser. See [the results](docs/GET_STARTED.md#if-your-app-is-translated) |

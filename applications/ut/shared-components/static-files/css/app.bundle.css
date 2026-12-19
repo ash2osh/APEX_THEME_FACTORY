@@ -36,7 +36,7 @@
     /* borders */
     --app-border-color:    var(--ut-component-border-color);
     --app-border-hairline: var(--ut-component-border-width) solid var(--ut-component-border-color);
-    --app-border-strong:   rgba(0, 0, 0, .2);
+    --app-border-strong:   rgba(0, 0, 0, .45); /* 3.36:1 on #ffffff (WCAG 1.4.11) */
 
     /* radius (Iris scale) */
     --app-radius-sm:       var(--ut-border-radius-sm);   /* .125rem */
@@ -281,8 +281,8 @@ html.page-405 .app-theme-card.is-current {
 }
 html.page-405 .app-gallery-specimen {
     display: block;
-    width: 100%;
-    height: 9rem;
+    inline-size: 100%;
+    block-size: 9rem;
     margin-block-start: .75rem;
     border: 0;
     outline: var(--app-border-hairline);
@@ -364,10 +364,6 @@ html.page-406 .theme-lab-surface--subtle {
 
 html.page-406 .theme-lab-surface--selected {
     background: var(--app-surface-selected);
-    color: var(--app-text-on-accent);
-}
-
-html.page-406[class*="app-theme-"] .theme-lab-surface--selected {
     color: var(--app-text-primary);
 }
 
@@ -459,7 +455,7 @@ html.app-theme-carbon-volt {
     --app-text-emphasized:  var(--cv-base3);
     --app-text-primary:     var(--cv-base2);
     /* side bar, as css/apex/shell.css paints it (read by the app-facing --tf-sidebar-* API) */
-    --app-text-chrome:          var(--app-text-secondary);
+    --app-text-chrome:          var(--app-text-primary);
     --app-text-chrome-muted:    var(--app-text-secondary);
     --app-text-chrome-selected: var(--app-text-emphasized);
     --app-text-secondary:   var(--cv-base1);
@@ -539,7 +535,7 @@ html.app-theme-carbon-volt {
     --ut-palette-success: var(--cv-green);
     --ut-palette-success-contrast: var(--app-text-on-accent);
     --ut-palette-success-shade: rgba(116, 227, 154, .16);
-    --ut-palette-warning: var(--cv-yellow);
+    --ut-palette-warning: var(--cv-orange);
     --ut-palette-warning-contrast: var(--app-text-on-accent);
     --ut-palette-warning-shade: rgba(255, 184, 77, .16);
     --ut-palette-danger: var(--cv-red-text);            /* also colours validation messages → tinted */
@@ -558,7 +554,7 @@ html.app-theme-carbon-volt {
     --ut-palette-success-text: var(--cv-green-text);
     --ut-palette-warning-text: var(--cv-yellow);
     --ut-palette-danger-text: var(--cv-red-text);
-    --ut-palette-info-text: var(--cv-cyan);
+    --ut-palette-info-text: var(--cv-cyan-text);
 
     /* Core.min.css declares the whole --a-palette-* atom family as var(--ut-palette-*) *on :root*, so it
        freezes to Iris' light literals (#00688c / #e4f1f7 / #fff) before the overrides above reach it
@@ -629,6 +625,8 @@ html.app-theme-carbon-volt {
     --ut-treeview-badge-text-color: var(--app-text-on-accent);
 /* @adapter-end dark/tokens#2 */
 
+    --ut-palette-warning-text: var(--cv-orange-text); /* 11.38:1 on cards; matches --app-color-warning */
+
     /* component atoms Iris declares with literal light colours on :root (checkbox/radio, chips, date picker,
        grid states, keyboard hints, popup LOV chips, report controls, search results, star rating, chat) */
     --a-checkbox-background-color: var(--app-surface-input);
@@ -697,7 +695,7 @@ html.app-theme-carbon-volt {
                                                                         (dark text on it failed AA) */
     --a-chat-user-secondary-text-color: var(--app-text-primary);
     --a-chat-user-secondary-icon-background-color: var(--cv-red);
-    --a-chat-user-secondary-icon-text-color: #ffffff;
+    --a-chat-user-secondary-icon-text-color: var(--app-badge-danger-text);
     --a-chat-view-more-button-background-color: var(--app-surface-page);
     --ut-component-badge-text-color: var(--app-text-primary);
     --ut-component-icon-background-color: var(--cv-cyan);         /* paired with the dark icon text below */
@@ -774,6 +772,10 @@ html.app-theme-carbon-volt {
     }
 }
 /* @adapter-end dark/tokens#5 */
+
+html.app-theme-carbon-volt:dir(rtl) {
+    --app-hover-transform: translateX(-2px);
+}
 /* identity: segmented rail navigation and hard module chrome */
 .app-theme-carbon-volt .apex-theme-iris .t-TreeNav .a-TreeView-row.is-current--top { border-inline-start: 3px solid var(--app-color-primary); background: var(--app-surface-selected); }
 .app-theme-carbon-volt .apex-theme-iris .t-Body-nav { border-inline-end: none; --ut-body-nav-border-width: 2px; --ut-body-nav-border-color: var(--app-color-info); }
@@ -887,7 +889,7 @@ html.app-theme-carbon-volt {
 }
 /* Style A fallback */
 .app-theme-carbon-volt .apex-theme-iris .t-TreeNav--styleA .a-TreeView-node--topLevel {
-    border-bottom-color: var(--ut-component-inner-border-color);
+    border-block-end-color: var(--ut-component-inner-border-color);
 }
 .app-theme-carbon-volt .apex-theme-iris .t-TreeNav--styleA .a-TreeView-node--topLevel.is-collapsible {
     color: inherit;
@@ -913,7 +915,7 @@ html.app-theme-carbon-volt {
 /* @adapter dark-chrome/shell#4 prefix=cv - generated from theme-templates/adapters/dark-chrome/shell.css.tmpl; edit there, then run scripts/theme.sh adapters */
 /* ---- Footer: hairline separator, muted text ------------------------------------------------ */
 .app-theme-carbon-volt .apex-theme-iris .t-Footer {
-    border-top-color: var(--app-border-color);
+    border-block-start-color: var(--app-border-color);
     color: var(--app-text-secondary);
 }
 /* @adapter-end dark-chrome/shell#4 */
@@ -1039,10 +1041,10 @@ html.app-theme-carbon-volt:not([data-app-patterns="off"]) body.apex-theme-iris .
     background-color: var(--app-surface-chrome);
 }
 .app-theme-carbon-volt .apex-theme-iris .t-Wizard-header {
-    border-bottom: 1px solid var(--app-border-color);
+    border-block-end: 1px solid var(--app-border-color);
 }
 .app-theme-carbon-volt .apex-theme-iris .t-Wizard-footer {
-    border-top: 1px solid var(--app-border-color);
+    border-block-start: 1px solid var(--app-border-color);
 }
 .app-theme-carbon-volt .apex-theme-iris .t-Wizard-title {
     font-weight: var(--app-font-weight-semibold);
@@ -1454,7 +1456,9 @@ html.app-theme-carbon-volt:not([data-app-patterns="off"]) body.apex-theme-iris .
 /* IRR toolbar and search field sit on the card surface */
 .app-theme-carbon-volt .apex-theme-iris .a-IRR-toolbar {
     background-color: var(--app-surface-card);
-    border-bottom: 1px solid var(--app-border-color);
+    border-block-end: 1px solid var(--app-border-color);
+    border-start-start-radius: max(0px, calc(var(--a-gv-border-radius, 0px) - var(--ut-component-border-width, 1px)));
+    border-start-end-radius: max(0px, calc(var(--a-gv-border-radius, 0px) - var(--ut-component-border-width, 1px)));
 }
 .app-theme-carbon-volt .apex-theme-iris .a-IRR-search-field {
     background-color: var(--app-surface-input);
@@ -1508,6 +1512,20 @@ html.app-theme-carbon-volt:not([data-app-patterns="off"]) body.apex-theme-iris .
 .app-theme-carbon-volt .apex-theme-iris .t-Report-colHead:dir(ltr) {
     letter-spacing: .035em;
 }
+
+/* Prevent wide Noto Kufi Arabic search input from overflowing the IRR toolbar on 375px viewports. */
+@media (max-width: 767px) {
+    .app-theme-carbon-volt .apex-theme-iris .a-IRR-search,
+    .app-theme-carbon-volt .apex-theme-iris .a-IRR-searchFieldContainer,
+    .app-theme-carbon-volt .apex-theme-iris .a-IRR-search-field {
+        min-inline-size: 0;
+        flex-shrink: 1;
+    }
+    .app-theme-carbon-volt .apex-theme-iris .a-IRR-search,
+    .app-theme-carbon-volt .apex-theme-iris .a-IRR-search-field {
+        max-inline-size: 100%;
+    }
+}
 /* identity: offset detail dialogs for telemetry drill-down */
 .app-theme-carbon-volt .apex-theme-iris .ui-dialog { box-shadow: var(--app-shadow-dialog); border-radius: 0; }
 /* Modal dialogs (jQuery UI dialog chrome in the parent page), wizard dialog pages and popup menus.
@@ -1560,14 +1578,14 @@ html.app-theme-carbon-volt:not([data-app-patterns="off"]) body.apex-theme-iris .
 /* Wizard Modal Dialog pages (the page inside the iframe): canvas body, chrome header and footer */
 .app-theme-carbon-volt .t-Dialog-page--wizard .t-Dialog-header {
     background-color: var(--app-surface-chrome);
-    border-bottom: 1px solid var(--app-border-color);
+    border-block-end: 1px solid var(--app-border-color);
 }
 .app-theme-carbon-volt .t-Dialog-page--wizard .t-Dialog-body {
     background-color: var(--app-surface-page);
 }
 .app-theme-carbon-volt .t-Dialog-page--wizard .t-Dialog-footer {
     background-color: var(--app-surface-chrome);
-    border-top: 1px solid var(--app-border-color);
+    border-block-start: 1px solid var(--app-border-color);
 }
 /* @adapter-end dark/dialogs#1 */
 /* identity: acid-lime state outlines and cyan telemetry chips */
@@ -1661,6 +1679,11 @@ html.app-theme-carbon-volt:not([data-app-patterns="off"]) body.apex-theme-iris .
     border-inline-start: 4px solid var(--ut-alert-icon-text-color, var(--cv-cyan));
 }
 /* @adapter-end dark/misc#1 */
+
+/* Match warning badge fills to --app-color-warning (orange) instead of acid-lime primary. */
+.app-theme-carbon-volt .apex-theme-iris {
+    --ut-badge-warning-background-color: var(--cv-orange);
+}
 
 /* Code samples (Prism.js, loaded app-wide by application.apx): Prism's light token colours are 2.4–2.5:1 on
    the card. Carbon Volt reserves code for the canvas surface, where raw accents pass 4.5:1,
@@ -2042,7 +2065,7 @@ html.app-theme-citrus-pop {
     --app-text-chrome:       var(--cit-slate-50);
     --app-text-chrome-muted: var(--cit-slate-400);
     --app-text-chrome-selected: #5FD4C9; /* selected/current side-menu label on the accent shade over the side bar: 6.3:1 */
-    --app-calendar-warning-text: #000000; /* black on tangerine is 4.97:1 */
+    --app-calendar-warning-text: #000000; /* black on tangerine is 7.4:1 */
     --app-border-chrome:     var(--cit-slate-800);
 
     /* Colours */
@@ -2056,7 +2079,7 @@ html.app-theme-citrus-pop {
     /* Borders */
     --app-border-color:    var(--cit-slate-200);
     --app-border-hairline: 1px solid var(--cit-slate-200);
-    --app-border-strong:   var(--cit-slate-400);
+    --app-border-strong:   #688e8a; /* 3.61:1 on #ffffff (WCAG 1.4.11); preserves --cit-slate-400 for dark chrome */
 
     --app-radius-sm: 8px;
     --app-radius-md: 16px;
@@ -2082,7 +2105,7 @@ html.app-theme-citrus-pop {
 
 /* @adapter light/tokens#1 prefix=cit - generated from theme-templates/adapters/light/tokens.css.tmpl; edit there, then run scripts/theme.sh adapters */
     /* Focus ring */
-    --app-focus-ring: 0 0 0 2px #ffffff, 0 0 0 4px var(--cit-amber);
+    --app-focus-ring: 0 0 0 2px var(--app-surface-card, #ffffff), 0 0 0 4px var(--cit-amber);
 
     /* Type */
     --app-font-family-body:    "ThemeFactory-citrus-pop-body", system-ui, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -2300,8 +2323,8 @@ html.app-theme-citrus-pop {
 
 .app-theme-citrus-pop .apex-theme-iris .t-HeroRegion-icon {
     border-radius: var(--app-radius-md);
-    width: 3rem;
-    height: 3rem;
+    inline-size: 3rem;
+    block-size: 3rem;
     line-height: 3rem;
     font-size: 1.5rem;
 }
@@ -2652,6 +2675,12 @@ html.app-theme-citrus-pop:not([data-app-patterns="off"]) body.apex-theme-iris .t
     color: var(--app-text-primary);
 }
 
+/* Follow the report container's inner radius so the toolbar corners do not clip the border on APEX 26.2 */
+.app-theme-citrus-pop .apex-theme-iris .a-IRR-toolbar {
+    border-start-start-radius: max(0px, calc(var(--a-gv-border-radius, 0px) - var(--ut-component-border-width, 1px)));
+    border-start-end-radius: max(0px, calc(var(--a-gv-border-radius, 0px) - var(--ut-component-border-width, 1px)));
+}
+
 /* Tabular numeric alignment */
 .app-theme-citrus-pop .apex-theme-iris .a-IRR-table td,
 .app-theme-citrus-pop .apex-theme-iris .a-GV-cell,
@@ -2668,11 +2697,6 @@ html.app-theme-citrus-pop:not([data-app-patterns="off"]) body.apex-theme-iris .t
 
 .app-theme-citrus-pop .apex-theme-iris .a-IRR-toolbar {
     background-color: var(--app-surface-subtle);
-}
-/* The toolbar's square corners cover the report's rounded border on 26.2: follow the report's inner radius */
-.app-theme-citrus-pop .apex-theme-iris .a-IRR-toolbar {
-    border-start-start-radius: calc(var(--a-gv-border-radius) - 1px);
-    border-start-end-radius: calc(var(--a-gv-border-radius) - 1px);
 }
 /* identity: layered dialogs with buoyant rounded surfaces */
 .app-theme-citrus-pop .apex-theme-iris .ui-dialog { box-shadow: var(--app-shadow-dialog); border-radius: var(--app-radius-lg); }
@@ -2889,6 +2913,8 @@ html.app-theme-cobalt-press {
     --cp-cyan-shade: rgba(36, 87, 255, .11);
     --cp-ruby: #C53618;
     --cp-ruby-shade: rgba(197, 54, 24, .11);
+    --cp-ochre: #9E5800; /* 5.45:1 on #ffffff, 5.15:1 on page; distinct from danger ruby */
+    --cp-ochre-shade: rgba(158, 88, 0, .12);
 
     /* Surfaces */
     --app-surface-page:     var(--cp-slate-50);
@@ -2913,7 +2939,7 @@ html.app-theme-cobalt-press {
     /* Colours */
     --app-color-primary: var(--cp-amber);
     --app-color-success: var(--cp-emerald);
-    --app-color-warning: var(--cp-ruby);
+    --app-color-warning: var(--cp-ochre);
     --app-color-danger:  var(--cp-ruby);
     --app-color-info:    var(--cp-cyan);
     --app-accent-shade:  var(--cp-amber-shade);
@@ -2947,7 +2973,7 @@ html.app-theme-cobalt-press {
 
 /* @adapter light/tokens#1 prefix=cp - generated from theme-templates/adapters/light/tokens.css.tmpl; edit there, then run scripts/theme.sh adapters */
     /* Focus ring */
-    --app-focus-ring: 0 0 0 2px #ffffff, 0 0 0 4px var(--cp-amber);
+    --app-focus-ring: 0 0 0 2px var(--app-surface-card, #ffffff), 0 0 0 4px var(--cp-amber);
 
     /* Type */
     --app-font-family-body:    "ThemeFactory-cobalt-press-body", system-ui, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -2998,7 +3024,7 @@ html.app-theme-cobalt-press {
 
     --ut-palette-warning: var(--app-color-warning);
     --ut-palette-warning-contrast: var(--app-text-on-accent);
-    --ut-palette-warning-shade: var(--cp-ruby-shade);
+    --ut-palette-warning-shade: var(--cp-ochre-shade);
 
 /* @adapter light/tokens#2 prefix=cp - generated from theme-templates/adapters/light/tokens.css.tmpl; edit there, then run scripts/theme.sh adapters */
     --ut-palette-danger: var(--app-color-danger);
@@ -3024,6 +3050,10 @@ html.app-theme-cobalt-press {
     --u-color-39-contrast: #000;
 }
 /* @adapter-end light/tokens#2 */
+
+html.app-theme-cobalt-press:dir(rtl) {
+    --app-hover-transform: translateX(-2px);
+}
 /* identity: editorial rules, black ink chrome, and deliberate sheet alignment */
 .app-theme-cobalt-press .apex-theme-iris .t-Header { border-block-end: 2px solid var(--app-color-primary); }
 .app-theme-cobalt-press .apex-theme-iris .t-Body-title { border-block-end: 1px solid var(--app-border-color); }
@@ -3161,8 +3191,8 @@ html.app-theme-cobalt-press {
 
 .app-theme-cobalt-press .apex-theme-iris .t-HeroRegion-icon {
     border-radius: var(--app-radius-md);
-    width: 3rem;
-    height: 3rem;
+    inline-size: 3rem;
+    block-size: 3rem;
     line-height: 3rem;
     font-size: 1.5rem;
 }
@@ -3496,6 +3526,12 @@ html.app-theme-cobalt-press:not([data-app-patterns="off"]) body.apex-theme-iris 
     color: var(--app-text-primary);
 }
 
+/* Follow the report container's inner radius so the toolbar corners do not clip the border on APEX 26.2 */
+.app-theme-cobalt-press .apex-theme-iris .a-IRR-toolbar {
+    border-start-start-radius: max(0px, calc(var(--a-gv-border-radius, 0px) - var(--ut-component-border-width, 1px)));
+    border-start-end-radius: max(0px, calc(var(--a-gv-border-radius, 0px) - var(--ut-component-border-width, 1px)));
+}
+
 /* Tabular numeric alignment */
 .app-theme-cobalt-press .apex-theme-iris .a-IRR-table td,
 .app-theme-cobalt-press .apex-theme-iris .a-GV-cell,
@@ -3762,7 +3798,7 @@ html.app-theme-coin-cavern {
   --app-text-emphasized:  var(--coin-hud-white);
   --app-text-primary:     var(--coin-hud-white);
   /* side bar, as css/apex/shell.css paints it (read by the app-facing --tf-sidebar-* API) */
-  --app-text-chrome:          var(--app-text-secondary);
+  --app-text-chrome:          var(--app-text-primary);
   --app-text-chrome-muted:    var(--app-text-secondary);
   --app-text-chrome-selected: var(--app-text-emphasized);
   --app-text-secondary:   var(--coin-stone-muted);
@@ -3807,7 +3843,7 @@ html.app-theme-coin-cavern {
   --app-shadow-dialog:    6px 6px 0 var(--coin-shadow-color);
   --app-overlay-background: rgba(8, 12, 18, 0.85);
   --app-card-media-overlay: rgba(8, 12, 18, 0.86);
-  --app-badge-danger-text: var(--coin-hud-white);
+  --app-badge-danger-text: var(--coin-ink-dark); /* 7.16:1 on #FF6E67 (white was 2.58:1) */
 
   /* Focus indicator: coin gold pixel ring */
   --app-focus-color:      var(--coin-coin-gold);
@@ -3881,7 +3917,7 @@ html.app-theme-coin-cavern {
     --ut-palette-success-text: var(--coin-green-text);
     --ut-palette-warning-text: var(--coin-yellow);
     --ut-palette-danger-text: var(--coin-red-text);
-    --ut-palette-info-text: var(--coin-cyan);
+    --ut-palette-info-text: var(--coin-cyan-text);
 
     /* Core.min.css declares the whole --a-palette-* atom family as var(--ut-palette-*) *on :root*, so it
        freezes to Iris' light literals (#00688c / #e4f1f7 / #fff) before the overrides above reach it
@@ -4016,7 +4052,7 @@ html.app-theme-coin-cavern {
                                                                         (dark text on it failed AA) */
     --a-chat-user-secondary-text-color: var(--app-text-primary);
     --a-chat-user-secondary-icon-background-color: var(--coin-red);
-    --a-chat-user-secondary-icon-text-color: #ffffff;
+    --a-chat-user-secondary-icon-text-color: var(--app-badge-danger-text);
     --a-chat-view-more-button-background-color: var(--app-surface-page);
     --ut-component-badge-text-color: var(--app-text-primary);
     --ut-component-icon-background-color: var(--coin-cyan);         /* paired with the dark icon text below */
@@ -4092,6 +4128,10 @@ html.app-theme-coin-cavern {
     }
 }
 /* @adapter-end dark/tokens#5 */
+
+html.app-theme-coin-cavern:dir(rtl) {
+  --app-hover-transform: translateX(-2px);
+}
 /* Coin Cavern — cavern shell, header, and arcade rail navigation */
 
 html.app-theme-coin-cavern .t-Body {
@@ -4203,7 +4243,7 @@ html.app-theme-coin-cavern .t-Body {
 }
 /* Style A fallback */
 .app-theme-coin-cavern .apex-theme-iris .t-TreeNav--styleA .a-TreeView-node--topLevel {
-    border-bottom-color: var(--ut-component-inner-border-color);
+    border-block-end-color: var(--ut-component-inner-border-color);
 }
 .app-theme-coin-cavern .apex-theme-iris .t-TreeNav--styleA .a-TreeView-node--topLevel.is-collapsible {
     color: inherit;
@@ -4229,7 +4269,7 @@ html.app-theme-coin-cavern .t-Body {
 /* @adapter dark-chrome/shell#4 prefix=coin - generated from theme-templates/adapters/dark-chrome/shell.css.tmpl; edit there, then run scripts/theme.sh adapters */
 /* ---- Footer: hairline separator, muted text ------------------------------------------------ */
 .app-theme-coin-cavern .apex-theme-iris .t-Footer {
-    border-top-color: var(--app-border-color);
+    border-block-start-color: var(--app-border-color);
     color: var(--app-text-secondary);
 }
 /* @adapter-end dark-chrome/shell#4 */
@@ -4389,10 +4429,10 @@ html.app-theme-coin-cavern:not([data-app-patterns="off"]) body.apex-theme-iris .
     background-color: var(--app-surface-chrome);
 }
 .app-theme-coin-cavern .apex-theme-iris .t-Wizard-header {
-    border-bottom: 1px solid var(--app-border-color);
+    border-block-end: 1px solid var(--app-border-color);
 }
 .app-theme-coin-cavern .apex-theme-iris .t-Wizard-footer {
-    border-top: 1px solid var(--app-border-color);
+    border-block-start: 1px solid var(--app-border-color);
 }
 .app-theme-coin-cavern .apex-theme-iris .t-Wizard-title {
     font-weight: var(--app-font-weight-semibold);
@@ -4542,11 +4582,11 @@ html.app-theme-coin-cavern .t-HeroRegion {
 }
 
 .app-theme-coin-cavern .apex-theme-iris .t-Wizard-header {
-  border-bottom: var(--app-border-width) solid var(--app-border-color);
+  border-block-end: var(--app-border-width) solid var(--app-border-color);
 }
 
 .app-theme-coin-cavern .apex-theme-iris .t-Wizard-footer {
-  border-top: var(--app-border-width) solid var(--app-border-color);
+  border-block-start: var(--app-border-width) solid var(--app-border-color);
 }
 
 .app-theme-coin-cavern .apex-theme-iris .t-Wizard-title {
@@ -4933,7 +4973,9 @@ html.app-theme-coin-cavern .apex-item-radio {
 /* IRR toolbar and search field sit on the card surface */
 .app-theme-coin-cavern .apex-theme-iris .a-IRR-toolbar {
     background-color: var(--app-surface-card);
-    border-bottom: 1px solid var(--app-border-color);
+    border-block-end: 1px solid var(--app-border-color);
+    border-start-start-radius: max(0px, calc(var(--a-gv-border-radius, 0px) - var(--ut-component-border-width, 1px)));
+    border-start-end-radius: max(0px, calc(var(--a-gv-border-radius, 0px) - var(--ut-component-border-width, 1px)));
 }
 .app-theme-coin-cavern .apex-theme-iris .a-IRR-search-field {
     background-color: var(--app-surface-input);
@@ -5048,14 +5090,14 @@ html.app-theme-coin-cavern .apex-item-radio {
 /* Wizard Modal Dialog pages (the page inside the iframe): canvas body, chrome header and footer */
 .app-theme-coin-cavern .t-Dialog-page--wizard .t-Dialog-header {
     background-color: var(--app-surface-chrome);
-    border-bottom: 1px solid var(--app-border-color);
+    border-block-end: 1px solid var(--app-border-color);
 }
 .app-theme-coin-cavern .t-Dialog-page--wizard .t-Dialog-body {
     background-color: var(--app-surface-page);
 }
 .app-theme-coin-cavern .t-Dialog-page--wizard .t-Dialog-footer {
     background-color: var(--app-surface-chrome);
-    border-top: 1px solid var(--app-border-color);
+    border-block-start: 1px solid var(--app-border-color);
 }
 /* @adapter-end dark/dialogs#1 */
 
@@ -5580,6 +5622,8 @@ html.app-theme-estate-slate-dark {
     --est-dark-cyan-shade:    rgba(6, 182, 212, 0.18);
     --est-dark-ruby:          #f87171; /* 6.21:1 on card */
     --est-dark-ruby-shade:    rgba(239, 68, 68, 0.18);
+    --est-dark-warning:       #facc15; /* 11.22:1 on card, 12.60:1 with dark ink; distinct from amber primary */
+    --est-dark-warning-shade: rgba(250, 204, 21, 0.16);
 
     /* Surfaces */
     --app-surface-page:     var(--est-dark-canvas);
@@ -5594,7 +5638,7 @@ html.app-theme-estate-slate-dark {
     --app-text-emphasized: var(--est-dark-text-emph);
     --app-text-primary:    var(--est-dark-text-body);
     /* side bar, as css/apex/shell.css paints it (read by the app-facing --tf-sidebar-* API) */
-    --app-text-chrome:          var(--app-text-secondary);
+    --app-text-chrome:          var(--app-text-primary);
     --app-text-chrome-muted:    var(--app-text-secondary);
     --app-text-chrome-selected: var(--app-text-emphasized);
     --app-text-secondary:  var(--est-dark-text-muted);
@@ -5603,7 +5647,7 @@ html.app-theme-estate-slate-dark {
     /* Colours */
     --app-color-primary: var(--est-dark-amber-text);
     --app-color-success: var(--est-dark-emerald);
-    --app-color-warning: var(--est-dark-amber-text);
+    --app-color-warning: var(--est-dark-warning);
     --app-color-danger:  var(--est-dark-ruby);
     --app-color-info:    var(--est-dark-cyan);
     --app-accent-shade:  var(--est-dark-amber-shade);
@@ -5691,8 +5735,8 @@ html.app-theme-estate-slate-dark {
 
     --ut-palette-warning: var(--app-color-warning);
     --ut-palette-warning-contrast: var(--app-text-on-accent);
-    --ut-palette-warning-shade: var(--est-dark-amber-shade);
-    --ut-palette-warning-text: var(--est-dark-amber-text);        /* 10.08:1 on the card: outline warning badges */
+    --ut-palette-warning-shade: var(--est-dark-warning-shade);
+    --ut-palette-warning-text: var(--est-dark-warning);           /* 11.22:1 on the card: outline warning badges */
 
     --ut-palette-danger: var(--app-color-danger);
     --ut-palette-danger-text: #fca5a5;  /* 9:1 on the card: text tint for outline badges and form errors */
@@ -5827,7 +5871,7 @@ html.app-theme-estate-slate-dark {
     --a-chat-user-primary-icon-background-color: var(--est-dark-amber);
     --a-chat-user-secondary-text-color: var(--app-text-primary);
     --a-chat-user-secondary-icon-background-color: var(--app-color-danger);
-    --a-chat-user-secondary-icon-text-color: #ffffff;
+    --a-chat-user-secondary-icon-text-color: var(--app-badge-danger-text);
     --a-chat-view-more-button-background-color: var(--app-surface-page);
     --ut-component-badge-text-color: var(--app-text-primary);
     --ut-component-icon-background-color: var(--est-dark-amber);
@@ -5970,13 +6014,13 @@ html.app-theme-estate-slate-dark {
 }
 /* @adapter-end dark-chrome/shell#2 */
 
-.app-theme-estate-slate-dark .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel .a-TreeView-row.is-hover {
+.app-theme-estate-slate-dark .apex-theme-iris .t-TreeNav .a-TreeView-node > .a-TreeView-row.is-hover {
     background-color: var(--app-surface-hover) !important; /* Iris: .a-TreeView-row.is-hover{...!important} */
 }
 
-.app-theme-estate-slate-dark .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel .a-TreeView-row.is-hover + .a-TreeView-content,
-.app-theme-estate-slate-dark .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel .a-TreeView-row.is-hover + .a-TreeView-toggle,
-.app-theme-estate-slate-dark .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel .a-TreeView-row.is-hover + .a-TreeView-toggle + .a-TreeView-content {
+.app-theme-estate-slate-dark .apex-theme-iris .t-TreeNav .a-TreeView-node > .a-TreeView-row.is-hover + .a-TreeView-content,
+.app-theme-estate-slate-dark .apex-theme-iris .t-TreeNav .a-TreeView-node > .a-TreeView-row.is-hover + .a-TreeView-toggle,
+.app-theme-estate-slate-dark .apex-theme-iris .t-TreeNav .a-TreeView-node > .a-TreeView-row.is-hover + .a-TreeView-toggle + .a-TreeView-content {
     color: var(--app-text-emphasized);
 }
 
@@ -6002,7 +6046,7 @@ html.app-theme-estate-slate-dark {
 }
 /* Style A fallback */
 .app-theme-estate-slate-dark .apex-theme-iris .t-TreeNav--styleA .a-TreeView-node--topLevel {
-    border-bottom-color: var(--ut-component-inner-border-color);
+    border-block-end-color: var(--ut-component-inner-border-color);
 }
 .app-theme-estate-slate-dark .apex-theme-iris .t-TreeNav--styleA .a-TreeView-node--topLevel.is-collapsible {
     color: inherit;
@@ -6028,7 +6072,7 @@ html.app-theme-estate-slate-dark {
 /* @adapter dark-chrome/shell#4 prefix=est - generated from theme-templates/adapters/dark-chrome/shell.css.tmpl; edit there, then run scripts/theme.sh adapters */
 /* ---- Footer: hairline separator, muted text ------------------------------------------------ */
 .app-theme-estate-slate-dark .apex-theme-iris .t-Footer {
-    border-top-color: var(--app-border-color);
+    border-block-start-color: var(--app-border-color);
     color: var(--app-text-secondary);
 }
 /* @adapter-end dark-chrome/shell#4 */
@@ -6527,12 +6571,9 @@ html.app-theme-estate-slate-dark:not([data-app-patterns="off"]) body.apex-theme-
 
 .app-theme-estate-slate-dark .apex-theme-iris .a-IRR-toolbar {
     background-color: var(--app-surface-chrome);
-    border-bottom: 1px solid var(--app-border-color);
-}
-/* The toolbar's square corners cover the report's rounded border on 26.2: follow the report's inner radius */
-.app-theme-estate-slate-dark .apex-theme-iris .a-IRR-toolbar {
-    border-start-start-radius: calc(var(--a-gv-border-radius) - 1px);
-    border-start-end-radius: calc(var(--a-gv-border-radius) - 1px);
+    border-block-end: 1px solid var(--app-border-color);
+    border-start-start-radius: max(0px, calc(var(--a-gv-border-radius, 0px) - var(--ut-component-border-width, 1px)));
+    border-start-end-radius: max(0px, calc(var(--a-gv-border-radius, 0px) - var(--ut-component-border-width, 1px)));
 }
 
 .app-theme-estate-slate-dark .apex-theme-iris .a-IRR-search-field {
@@ -7037,6 +7078,8 @@ html.app-theme-estate-slate {
     --est-cyan-shade:    rgba(6, 182, 212, 0.12);
     --est-ruby:          #b91c1c;
     --est-ruby-shade:    rgba(239, 68, 68, 0.12);
+    --est-warning:       #7c5806; /* 6.45:1 on #ffffff; gold-olive distinct from primary amber and danger ruby */
+    --est-warning-shade: rgba(124, 88, 6, 0.12);
 
     /* Surfaces */
     --app-surface-page:     var(--est-slate-50);
@@ -7061,7 +7104,7 @@ html.app-theme-estate-slate {
     /* Colours */
     --app-color-primary: var(--est-amber);
     --app-color-success: var(--est-emerald);
-    --app-color-warning: var(--est-amber);
+    --app-color-warning: var(--est-warning);
     --app-color-danger:  var(--est-ruby);
     --app-color-info:    var(--est-cyan);
     --app-accent-shade:  var(--est-amber-shade);
@@ -7069,7 +7112,7 @@ html.app-theme-estate-slate {
     /* Borders */
     --app-border-color:    var(--est-slate-200);
     --app-border-hairline: 1px solid var(--est-slate-200);
-    --app-border-strong:   var(--est-slate-400);
+    --app-border-strong:   #76879c; /* 3.67:1 on #ffffff (WCAG 1.4.11); preserves --est-slate-400 for dark chrome */
 
     /* Radii — micro-corners per design spec */
     --app-radius-sm: 4px;
@@ -7096,7 +7139,7 @@ html.app-theme-estate-slate {
 
 /* @adapter light/tokens#1 prefix=est - generated from theme-templates/adapters/light/tokens.css.tmpl; edit there, then run scripts/theme.sh adapters */
     /* Focus ring */
-    --app-focus-ring: 0 0 0 2px #ffffff, 0 0 0 4px var(--est-amber);
+    --app-focus-ring: 0 0 0 2px var(--app-surface-card, #ffffff), 0 0 0 4px var(--est-amber);
 
     /* Type */
     --app-font-family-body:    "ThemeFactory-estate-slate-body", system-ui, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -7147,7 +7190,7 @@ html.app-theme-estate-slate {
 
     --ut-palette-warning: var(--app-color-warning);
     --ut-palette-warning-contrast: var(--app-text-on-accent);
-    --ut-palette-warning-shade: var(--est-amber-shade);
+    --ut-palette-warning-shade: var(--est-warning-shade);
 
 /* @adapter light/tokens#2 prefix=est - generated from theme-templates/adapters/light/tokens.css.tmpl; edit there, then run scripts/theme.sh adapters */
     --ut-palette-danger: var(--app-color-danger);
@@ -7173,6 +7216,10 @@ html.app-theme-estate-slate {
     --u-color-39-contrast: #000;
 }
 /* @adapter-end light/tokens#2 */
+
+html.app-theme-estate-slate:dir(rtl) {
+    --app-hover-transform: translateX(-2px);
+}
 /* Page shell — header, side navigation, title bar, footer.
    Scoped to .app-theme-estate-slate .apex-theme-iris. */
 
@@ -7306,8 +7353,8 @@ html.app-theme-estate-slate {
 
 .app-theme-estate-slate .apex-theme-iris .t-HeroRegion-icon {
     border-radius: var(--app-radius-md);
-    width: 3rem;
-    height: 3rem;
+    inline-size: 3rem;
+    block-size: 3rem;
     line-height: 3rem;
     font-size: 1.5rem;
 }
@@ -7641,6 +7688,12 @@ html.app-theme-estate-slate:not([data-app-patterns="off"]) body.apex-theme-iris 
     color: var(--app-text-primary);
 }
 
+/* Follow the report container's inner radius so the toolbar corners do not clip the border on APEX 26.2 */
+.app-theme-estate-slate .apex-theme-iris .a-IRR-toolbar {
+    border-start-start-radius: max(0px, calc(var(--a-gv-border-radius, 0px) - var(--ut-component-border-width, 1px)));
+    border-start-end-radius: max(0px, calc(var(--a-gv-border-radius, 0px) - var(--ut-component-border-width, 1px)));
+}
+
 /* Tabular numeric alignment */
 .app-theme-estate-slate .apex-theme-iris .a-IRR-table td,
 .app-theme-estate-slate .apex-theme-iris .a-GV-cell,
@@ -7657,11 +7710,6 @@ html.app-theme-estate-slate:not([data-app-patterns="off"]) body.apex-theme-iris 
 
 .app-theme-estate-slate .apex-theme-iris .a-IRR-toolbar {
     background-color: var(--app-surface-subtle);
-}
-/* The toolbar's square corners cover the report's rounded border on 26.2: follow the report's inner radius */
-.app-theme-estate-slate .apex-theme-iris .a-IRR-toolbar {
-    border-start-start-radius: calc(var(--a-gv-border-radius) - 1px);
-    border-start-end-radius: calc(var(--a-gv-border-radius) - 1px);
 }
 
 /* identity: ruled data rows */
@@ -7854,9 +7902,30 @@ html.app-theme-estate-slate body.apex-theme-iris .app-theme-artwork::after {
 html.app-theme-linen {
     --app-surface-chrome:  var(--ut-component-background-color);  /* white header + side nav */
     /* side bar, as css/apex/shell.css paints it (read by the app-facing --tf-sidebar-* API) */
-    --app-text-chrome:          var(--ut-component-text-subtitle-color);
-    --app-text-chrome-muted:    var(--ut-component-text-subtitle-color);
+    --app-text-chrome:          var(--app-text-primary);
+    --app-text-chrome-muted:    var(--app-text-secondary);
     --app-text-chrome-selected: var(--app-color-primary);
+
+    /* radius scale — literal: Iris' 2/4/8px is too tight for the direction */
+    --app-radius-sm:       6px;
+    --app-radius-md:       8px;
+    --app-radius-lg:       12px;
+
+    --app-shadow-dialog:   0 16px 48px -12px rgba(22, 21, 19, .25); /* the only decorative shadow */
+    --app-overlay-background: rgba(22, 21, 19, .3);
+    --app-control-h:       2.25rem;                                 /* 36px controls */
+    --app-density-scale: 1;
+    --app-space-unit: .5rem;
+    --app-heading-scale: 1.375;
+    --app-hover-transform: none;
+    --app-motion-duration: 120ms;
+
+    /* Almarai ships 400, 700, 800; align semibold to 700 so headings use the real face */
+    --app-font-weight-semibold: 700;
+}
+
+/* Universal Theme / Iris overrides on the theme-style scope (matches the other eight packages) */
+.app-theme-linen .apex-theme-iris {
     /* Iris' #227E9E badge text is 4.0:1 on the pale badge (p3002): darken the primary-alt text to 4.9:1. */
     --ut-palette-primary-alt-text: #1d6f8f;
     /* Subtle info badges (p3002, 26.2): Iris' #227E9E text is 4.0:1 on the pale badge; #1d6f8f is 4.9:1. */
@@ -7878,23 +7947,6 @@ html.app-theme-linen {
     --u-color-29-contrast: #000;
     --u-color-35-contrast: #000;
     --u-color-39-contrast: #000;
-
-    /* radius scale — literal: Iris' 2/4/8px is too tight for the direction */
-    --app-radius-sm:       6px;
-    --app-radius-md:       8px;
-    --app-radius-lg:       12px;
-
-    --app-shadow-dialog:   0 16px 48px -12px rgba(22, 21, 19, .25); /* the only decorative shadow */
-    --app-overlay-background: rgba(22, 21, 19, .3);
-    --app-control-h:       2.25rem;                                 /* 36px controls */
-    --app-density-scale: 1;
-    --app-space-unit: .5rem;
-    --app-heading-scale: 1.375;
-    --app-hover-transform: none;
-    --app-motion-duration: 120ms;
-
-    /* Almarai ships 400, 700, 800; align semibold to 700 so headings use the real face */
-    --app-font-weight-semibold: 700;
 }
 /* Page shell — header, side navigation, title bar, footer.
    Technique: override the Universal Theme --ut-* / --a-* tokens *scoped on the component root*
@@ -7955,12 +8007,12 @@ html.app-theme-linen {
 }
 /* Iris declares the hover tint with !important (Iris.min.css: `.is-hover{…!important}`); a
    translucent-white tint is invisible on a white panel, so the override must be !important too. */
-.app-theme-linen .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel .a-TreeView-row.is-hover {
+.app-theme-linen .apex-theme-iris .t-TreeNav .a-TreeView-node > .a-TreeView-row.is-hover {
     background-color: var(--ut-component-highlight-background-color) !important; /* Iris: `.is-hover{…!important}` */
 }
-.app-theme-linen .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel .a-TreeView-row.is-hover + .a-TreeView-content,
-.app-theme-linen .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel .a-TreeView-row.is-hover + .a-TreeView-toggle,
-.app-theme-linen .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel .a-TreeView-row.is-hover + .a-TreeView-toggle + .a-TreeView-content {
+.app-theme-linen .apex-theme-iris .t-TreeNav .a-TreeView-node > .a-TreeView-row.is-hover + .a-TreeView-content,
+.app-theme-linen .apex-theme-iris .t-TreeNav .a-TreeView-node > .a-TreeView-row.is-hover + .a-TreeView-toggle,
+.app-theme-linen .apex-theme-iris .t-TreeNav .a-TreeView-node > .a-TreeView-row.is-hover + .a-TreeView-toggle + .a-TreeView-content {
     color: var(--app-text-primary);
 }
 /* Style B (template option "Style B" on the Side Navigation Menu list template) gives the pill
@@ -7984,7 +8036,7 @@ html.app-theme-linen {
 }
 /* Style A fallback (still the export default until the template option is imported) */
 .app-theme-linen .apex-theme-iris .t-TreeNav--styleA .a-TreeView-node--topLevel {
-    border-bottom-color: var(--ut-component-inner-border-color);
+    border-block-end-color: var(--ut-component-inner-border-color);
 }
 .app-theme-linen .apex-theme-iris .t-TreeNav--styleA .a-TreeView-node--topLevel.is-collapsible {
     color: inherit;
@@ -8008,8 +8060,8 @@ html.app-theme-linen {
 }
 .app-theme-linen .apex-theme-iris .t-HeroRegion-icon {
     border-radius: var(--app-radius-md);
-    width: 3rem;                 /* 48px: balances the 24px title (Core: 64px) */
-    height: 3rem;
+    inline-size: 3rem;                 /* 48px: balances the 24px title (Core: 64px) */
+    block-size: 3rem;
     line-height: 3rem;
     font-size: 1.5rem;
 }
@@ -8023,7 +8075,6 @@ html.app-theme-linen {
     letter-spacing: .04em;
 }
 .app-theme-linen .apex-theme-iris .t-TreeNav .a-TreeView-row.is-current--top {
-    background: transparent;
     border-block-end: 2px solid var(--app-color-primary);
 }
 
@@ -8313,8 +8364,8 @@ html.app-theme-linen:not([data-app-patterns="off"]) body.apex-theme-iris .t-Body
 }
 /* The toolbar's square corners cover the report's rounded border on 26.2: follow the report's inner radius */
 .app-theme-linen .apex-theme-iris .a-IRR-toolbar {
-    border-start-start-radius: calc(var(--a-gv-border-radius) - 1px);
-    border-start-end-radius: calc(var(--a-gv-border-radius) - 1px);
+    border-start-start-radius: max(0px, calc(var(--a-gv-border-radius, 0px) - var(--ut-component-border-width, 1px)));
+    border-start-end-radius: max(0px, calc(var(--a-gv-border-radius, 0px) - var(--ut-component-border-width, 1px)));
 }
 
 /* Horizontal rules only (Core's border-width is one value for all four sides) */
@@ -8573,7 +8624,7 @@ html.app-theme-ramadan-nights {
     --app-text-emphasized:          var(--rn-base3);
     --app-text-primary:             #F5EFE4;
     --app-text-secondary:           #A6B2CC;
-    --app-text-chrome:              var(--app-text-secondary);
+    --app-text-chrome:              var(--app-text-primary);
     --app-text-chrome-muted:        var(--app-text-secondary);
     --app-text-chrome-selected:     var(--app-text-emphasized);
     --app-text-on-accent:           #0D1224;
@@ -8696,7 +8747,7 @@ html.app-theme-ramadan-nights {
     --ut-palette-success-text: var(--rn-green-text);
     --ut-palette-warning-text: var(--rn-yellow);
     --ut-palette-danger-text: var(--rn-red-text);
-    --ut-palette-info-text: var(--rn-cyan);
+    --ut-palette-info-text: var(--rn-cyan-text);
 
     /* Core.min.css declares the whole --a-palette-* atom family as var(--ut-palette-*) *on :root*, so it
        freezes to Iris' light literals (#00688c / #e4f1f7 / #fff) before the overrides above reach it
@@ -8834,7 +8885,7 @@ html.app-theme-ramadan-nights {
                                                                         (dark text on it failed AA) */
     --a-chat-user-secondary-text-color: var(--app-text-primary);
     --a-chat-user-secondary-icon-background-color: var(--rn-red);
-    --a-chat-user-secondary-icon-text-color: #ffffff;
+    --a-chat-user-secondary-icon-text-color: var(--app-badge-danger-text);
     --a-chat-view-more-button-background-color: var(--app-surface-page);
     --ut-component-badge-text-color: var(--app-text-primary);
     --ut-component-icon-background-color: var(--rn-cyan);         /* paired with the dark icon text below */
@@ -9058,7 +9109,7 @@ html.app-theme-ramadan-nights {
 }
 /* Style A fallback */
 .app-theme-ramadan-nights .apex-theme-iris .t-TreeNav--styleA .a-TreeView-node--topLevel {
-    border-bottom-color: var(--ut-component-inner-border-color);
+    border-block-end-color: var(--ut-component-inner-border-color);
 }
 .app-theme-ramadan-nights .apex-theme-iris .t-TreeNav--styleA .a-TreeView-node--topLevel.is-collapsible {
     color: inherit;
@@ -9086,7 +9137,7 @@ html.app-theme-ramadan-nights {
 /* @adapter dark-chrome/shell#4 prefix=rn - generated from theme-templates/adapters/dark-chrome/shell.css.tmpl; edit there, then run scripts/theme.sh adapters */
 /* ---- Footer: hairline separator, muted text ------------------------------------------------ */
 .app-theme-ramadan-nights .apex-theme-iris .t-Footer {
-    border-top-color: var(--app-border-color);
+    border-block-start-color: var(--app-border-color);
     color: var(--app-text-secondary);
 }
 /* @adapter-end dark-chrome/shell#4 */
@@ -9261,10 +9312,10 @@ html.app-theme-ramadan-nights body.apex-theme-iris .t-Body-content {
     background-color: var(--app-surface-chrome);
 }
 .app-theme-ramadan-nights .apex-theme-iris .t-Wizard-header {
-    border-bottom: 1px solid var(--app-border-color);
+    border-block-end: 1px solid var(--app-border-color);
 }
 .app-theme-ramadan-nights .apex-theme-iris .t-Wizard-footer {
-    border-top: 1px solid var(--app-border-color);
+    border-block-start: 1px solid var(--app-border-color);
 }
 .app-theme-ramadan-nights .apex-theme-iris .t-Wizard-title {
     font-weight: var(--app-font-weight-semibold);
@@ -9871,7 +9922,9 @@ html.app-theme-ramadan-nights body.apex-theme-iris .t-Body-content {
 /* IRR toolbar and search field sit on the card surface */
 .app-theme-ramadan-nights .apex-theme-iris .a-IRR-toolbar {
     background-color: var(--app-surface-card);
-    border-bottom: 1px solid var(--app-border-color);
+    border-block-end: 1px solid var(--app-border-color);
+    border-start-start-radius: max(0px, calc(var(--a-gv-border-radius, 0px) - var(--ut-component-border-width, 1px)));
+    border-start-end-radius: max(0px, calc(var(--a-gv-border-radius, 0px) - var(--ut-component-border-width, 1px)));
 }
 .app-theme-ramadan-nights .apex-theme-iris .a-IRR-search-field {
     background-color: var(--app-surface-input);
@@ -10008,14 +10061,14 @@ html.app-theme-ramadan-nights body.apex-theme-iris .t-Body-content {
 /* Wizard Modal Dialog pages (the page inside the iframe): canvas body, chrome header and footer */
 .app-theme-ramadan-nights .t-Dialog-page--wizard .t-Dialog-header {
     background-color: var(--app-surface-chrome);
-    border-bottom: 1px solid var(--app-border-color);
+    border-block-end: 1px solid var(--app-border-color);
 }
 .app-theme-ramadan-nights .t-Dialog-page--wizard .t-Dialog-body {
     background-color: var(--app-surface-page);
 }
 .app-theme-ramadan-nights .t-Dialog-page--wizard .t-Dialog-footer {
     background-color: var(--app-surface-chrome);
-    border-top: 1px solid var(--app-border-color);
+    border-block-start: 1px solid var(--app-border-color);
 }
 /* @adapter-end dark/dialogs#1 */
 
@@ -10589,7 +10642,8 @@ html.app-theme-solarized-dark {
     --sol-green-text: #a0b90a;                          /* a text tint of sol-green: 5.8:1 on cards (badge values) */
     /* text-safe tints: the same hue, mixed towards white until ≥ 4.5:1 on #073642 */
     --sol-blue-text:  #6bb3e6;                          /* links, primary palette (5.0:1 on the panel, 5.7:1 on base) */
-    --sol-cyan-text:  #45c4b7;                          /* primary-alt text, metric values (6.1:1 on base) */
+    --sol-cyan-text:  #45c4b7;                          /* primary-alt text, metric values (6.1:1 on card) */
+    --sol-yellow-text: #d4a82a;                         /* warning text tint (5.84:1 on card, 6.74:1 on canvas) */
     --sol-red-text:   #e87674;                          /* validation / danger text (red is 2.8:1) */
     --sol-magenta-text: #e174a9;                        /* code numbers, class names: 4.5:1 on cards, 5.2:1 on canvas */
     --sol-orange-text:  #db815c;                        /* code entities/urls: 4.5:1 on cards, 5.2:1 on canvas */
@@ -10609,7 +10663,7 @@ html.app-theme-solarized-dark {
     --app-text-emphasized:  var(--sol-base3);           /* titles, headings, input text        12.0:1 on cards */
     --app-text-primary:     var(--sol-base2);           /* body                                10.6:1 */
     /* side bar, as css/apex/shell.css paints it (read by the app-facing --tf-sidebar-* API) */
-    --app-text-chrome:          var(--app-text-secondary);
+    --app-text-chrome:          var(--app-text-primary);
     --app-text-chrome-muted:    var(--app-text-secondary);
     --app-text-chrome-selected: var(--app-text-emphasized);
     --app-text-secondary:   var(--sol-base1);           /* labels, subtitles, placeholders      4.9:1 */
@@ -10717,7 +10771,7 @@ html.app-theme-solarized-dark {
     --ut-palette-success-text: var(--sol-green-text);
     --ut-palette-warning-text: var(--sol-yellow);
     --ut-palette-danger-text: var(--sol-red-text);
-    --ut-palette-info-text: var(--sol-cyan);
+    --ut-palette-info-text: var(--sol-cyan-text);
 
     /* Core.min.css declares the whole --a-palette-* atom family as var(--ut-palette-*) *on :root*, so it
        freezes to Iris' light literals (#00688c / #e4f1f7 / #fff) before the overrides above reach it
@@ -10788,6 +10842,8 @@ html.app-theme-solarized-dark {
     --ut-treeview-badge-text-color: var(--app-text-on-accent);
 /* @adapter-end dark/tokens#2 */
 
+    --ut-palette-warning-text: var(--sol-yellow-text);  /* 5.84:1 on card (#b58900 was 4.05:1) */
+
     /* component atoms Iris declares with literal light colours on :root (checkbox/radio, chips, date picker,
        grid states, keyboard hints, popup LOV chips, report controls, search results, star rating, chat) */
     --a-checkbox-background-color: var(--app-surface-input);
@@ -10855,7 +10911,7 @@ html.app-theme-solarized-dark {
                                                                         (dark text on it failed AA) */
     --a-chat-user-secondary-text-color: var(--app-text-primary);
     --a-chat-user-secondary-icon-background-color: var(--sol-red);
-    --a-chat-user-secondary-icon-text-color: #ffffff;
+    --a-chat-user-secondary-icon-text-color: var(--app-badge-danger-text);
     --a-chat-view-more-button-background-color: var(--app-surface-page);
     --ut-component-badge-text-color: var(--app-text-primary);
     --ut-component-icon-background-color: var(--sol-cyan);         /* paired with the dark icon text below */
@@ -11045,7 +11101,7 @@ html.app-theme-solarized-dark {
 }
 /* Style A fallback */
 .app-theme-solarized-dark .apex-theme-iris .t-TreeNav--styleA .a-TreeView-node--topLevel {
-    border-bottom-color: var(--ut-component-inner-border-color);
+    border-block-end-color: var(--ut-component-inner-border-color);
 }
 .app-theme-solarized-dark .apex-theme-iris .t-TreeNav--styleA .a-TreeView-node--topLevel.is-collapsible {
     color: inherit;
@@ -11071,7 +11127,7 @@ html.app-theme-solarized-dark {
 /* @adapter dark-chrome/shell#4 prefix=sol - generated from theme-templates/adapters/dark-chrome/shell.css.tmpl; edit there, then run scripts/theme.sh adapters */
 /* ---- Footer: hairline separator, muted text ------------------------------------------------ */
 .app-theme-solarized-dark .apex-theme-iris .t-Footer {
-    border-top-color: var(--app-border-color);
+    border-block-start-color: var(--app-border-color);
     color: var(--app-text-secondary);
 }
 /* @adapter-end dark-chrome/shell#4 */
@@ -11200,10 +11256,10 @@ html.app-theme-solarized-dark:not([data-app-patterns="off"]) body.apex-theme-iri
     background-color: var(--app-surface-chrome);
 }
 .app-theme-solarized-dark .apex-theme-iris .t-Wizard-header {
-    border-bottom: 1px solid var(--app-border-color);
+    border-block-end: 1px solid var(--app-border-color);
 }
 .app-theme-solarized-dark .apex-theme-iris .t-Wizard-footer {
-    border-top: 1px solid var(--app-border-color);
+    border-block-start: 1px solid var(--app-border-color);
 }
 .app-theme-solarized-dark .apex-theme-iris .t-Wizard-title {
     font-weight: var(--app-font-weight-semibold);
@@ -11591,7 +11647,9 @@ html.app-theme-solarized-dark:not([data-app-patterns="off"]) body.apex-theme-iri
 /* IRR toolbar and search field sit on the card surface */
 .app-theme-solarized-dark .apex-theme-iris .a-IRR-toolbar {
     background-color: var(--app-surface-card);
-    border-bottom: 1px solid var(--app-border-color);
+    border-block-end: 1px solid var(--app-border-color);
+    border-start-start-radius: max(0px, calc(var(--a-gv-border-radius, 0px) - var(--ut-component-border-width, 1px)));
+    border-start-end-radius: max(0px, calc(var(--a-gv-border-radius, 0px) - var(--ut-component-border-width, 1px)));
 }
 .app-theme-solarized-dark .apex-theme-iris .a-IRR-search-field {
     background-color: var(--app-surface-input);
@@ -11632,11 +11690,6 @@ html.app-theme-solarized-dark:not([data-app-patterns="off"]) body.apex-theme-iri
 .app-theme-solarized-dark .apex-theme-iris .a-IG-header {
     background-color: var(--app-surface-subtle);
     border-block-start: 1px solid var(--sol-cyan);
-}
-/* The toolbar's square corners cover the report's rounded border on 26.2: follow the report's inner radius */
-.app-theme-solarized-dark .apex-theme-iris .a-IRR-toolbar {
-    border-start-start-radius: calc(var(--a-gv-border-radius) - 1px);
-    border-start-end-radius: calc(var(--a-gv-border-radius) - 1px);
 }
 /* identity: flat dialogs preserve the documentation workspace plane */
 .app-theme-solarized-dark .apex-theme-iris .ui-dialog { box-shadow: none; }
@@ -11690,14 +11743,14 @@ html.app-theme-solarized-dark:not([data-app-patterns="off"]) body.apex-theme-iri
 /* Wizard Modal Dialog pages (the page inside the iframe): canvas body, chrome header and footer */
 .app-theme-solarized-dark .t-Dialog-page--wizard .t-Dialog-header {
     background-color: var(--app-surface-chrome);
-    border-bottom: 1px solid var(--app-border-color);
+    border-block-end: 1px solid var(--app-border-color);
 }
 .app-theme-solarized-dark .t-Dialog-page--wizard .t-Dialog-body {
     background-color: var(--app-surface-page);
 }
 .app-theme-solarized-dark .t-Dialog-page--wizard .t-Dialog-footer {
     background-color: var(--app-surface-chrome);
-    border-top: 1px solid var(--app-border-color);
+    border-block-start: 1px solid var(--app-border-color);
 }
 /* @adapter-end dark/dialogs#1 */
 /* identity: terminal-rule tabs, code specimens, and restrained status accents */
@@ -12204,7 +12257,7 @@ html.app-theme-velvet-signal {
     --app-text-emphasized: var(--vs-base3);
     --app-text-primary: var(--vs-base2);
     /* side bar, as css/apex/shell.css paints it (read by the app-facing --tf-sidebar-* API) */
-    --app-text-chrome:          var(--app-text-secondary);
+    --app-text-chrome:          var(--app-text-primary);
     --app-text-chrome-muted:    var(--app-text-secondary);
     --app-text-chrome-selected: var(--app-text-emphasized);
     --app-text-secondary: var(--vs-base1);
@@ -12303,7 +12356,7 @@ html.app-theme-velvet-signal {
     --ut-palette-success-text: var(--vs-green-text);
     --ut-palette-warning-text: var(--vs-yellow);
     --ut-palette-danger-text: var(--vs-red-text);
-    --ut-palette-info-text: var(--vs-cyan);
+    --ut-palette-info-text: var(--vs-cyan-text);
 
     /* Core.min.css declares the whole --a-palette-* atom family as var(--ut-palette-*) *on :root*, so it
        freezes to Iris' light literals (#00688c / #e4f1f7 / #fff) before the overrides above reach it
@@ -12442,7 +12495,7 @@ html.app-theme-velvet-signal {
                                                                         (dark text on it failed AA) */
     --a-chat-user-secondary-text-color: var(--app-text-primary);
     --a-chat-user-secondary-icon-background-color: var(--vs-red);
-    --a-chat-user-secondary-icon-text-color: #ffffff;
+    --a-chat-user-secondary-icon-text-color: var(--app-badge-danger-text);
     --a-chat-view-more-button-background-color: var(--app-surface-page);
     --ut-component-badge-text-color: var(--app-text-primary);
     --ut-component-icon-background-color: var(--vs-cyan);         /* paired with the dark icon text below */
@@ -12633,7 +12686,7 @@ html.app-theme-velvet-signal {
 }
 /* Style A fallback */
 .app-theme-velvet-signal .apex-theme-iris .t-TreeNav--styleA .a-TreeView-node--topLevel {
-    border-bottom-color: var(--ut-component-inner-border-color);
+    border-block-end-color: var(--ut-component-inner-border-color);
 }
 .app-theme-velvet-signal .apex-theme-iris .t-TreeNav--styleA .a-TreeView-node--topLevel.is-collapsible {
     color: inherit;
@@ -12659,7 +12712,7 @@ html.app-theme-velvet-signal {
 /* @adapter dark-chrome/shell#4 prefix=vs - generated from theme-templates/adapters/dark-chrome/shell.css.tmpl; edit there, then run scripts/theme.sh adapters */
 /* ---- Footer: hairline separator, muted text ------------------------------------------------ */
 .app-theme-velvet-signal .apex-theme-iris .t-Footer {
-    border-top-color: var(--app-border-color);
+    border-block-start-color: var(--app-border-color);
     color: var(--app-text-secondary);
 }
 /* @adapter-end dark-chrome/shell#4 */
@@ -12794,10 +12847,10 @@ html.app-theme-velvet-signal:not([data-app-patterns="off"]) body.apex-theme-iris
     background-color: var(--app-surface-chrome);
 }
 .app-theme-velvet-signal .apex-theme-iris .t-Wizard-header {
-    border-bottom: 1px solid var(--app-border-color);
+    border-block-end: 1px solid var(--app-border-color);
 }
 .app-theme-velvet-signal .apex-theme-iris .t-Wizard-footer {
-    border-top: 1px solid var(--app-border-color);
+    border-block-start: 1px solid var(--app-border-color);
 }
 .app-theme-velvet-signal .apex-theme-iris .t-Wizard-title {
     font-weight: var(--app-font-weight-semibold);
@@ -13217,7 +13270,9 @@ html.app-theme-velvet-signal:not([data-app-patterns="off"]) body.apex-theme-iris
 /* IRR toolbar and search field sit on the card surface */
 .app-theme-velvet-signal .apex-theme-iris .a-IRR-toolbar {
     background-color: var(--app-surface-card);
-    border-bottom: 1px solid var(--app-border-color);
+    border-block-end: 1px solid var(--app-border-color);
+    border-start-start-radius: max(0px, calc(var(--a-gv-border-radius, 0px) - var(--ut-component-border-width, 1px)));
+    border-start-end-radius: max(0px, calc(var(--a-gv-border-radius, 0px) - var(--ut-component-border-width, 1px)));
 }
 .app-theme-velvet-signal .apex-theme-iris .a-IRR-search-field {
     background-color: var(--app-surface-input);
@@ -13252,12 +13307,6 @@ html.app-theme-velvet-signal:not([data-app-patterns="off"]) body.apex-theme-iris
     font-variant-numeric: tabular-nums;
 }
 /* @adapter-end dark/reports#1 */
-
-/* The toolbar's square corners cover the report's rounded border on 26.2: follow the report's inner radius */
-.app-theme-velvet-signal .apex-theme-iris .a-IRR-toolbar {
-    border-start-start-radius: calc(var(--a-gv-border-radius) - 1px);
-    border-start-end-radius: calc(var(--a-gv-border-radius) - 1px);
-}
 /* identity: layered dialogs with sculpted violet depth */
 /* signal-glow: a violet ring separates the dialog from the dimmed page. */
 .app-theme-velvet-signal .apex-theme-iris .ui-dialog {
@@ -13314,14 +13363,14 @@ html.app-theme-velvet-signal:not([data-app-patterns="off"]) body.apex-theme-iris
 /* Wizard Modal Dialog pages (the page inside the iframe): canvas body, chrome header and footer */
 .app-theme-velvet-signal .t-Dialog-page--wizard .t-Dialog-header {
     background-color: var(--app-surface-chrome);
-    border-bottom: 1px solid var(--app-border-color);
+    border-block-end: 1px solid var(--app-border-color);
 }
 .app-theme-velvet-signal .t-Dialog-page--wizard .t-Dialog-body {
     background-color: var(--app-surface-page);
 }
 .app-theme-velvet-signal .t-Dialog-page--wizard .t-Dialog-footer {
     background-color: var(--app-surface-chrome);
-    border-top: 1px solid var(--app-border-color);
+    border-block-start: 1px solid var(--app-border-color);
 }
 /* @adapter-end dark/dialogs#1 */
 /* identity: fuchsia/violet signal pills and smooth feedback states */

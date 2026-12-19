@@ -6,7 +6,7 @@
 |---|---|
 | Base | APEX 26.1.x or 26.2.x · Universal Theme 42 · theme style **Iris** (unchanged) |
 | Direction | "Quiet product": white chrome, hairline borders, flat 8px surfaces, tighter density, Iris teal `#00688c` reserved for actions and selection |
-| Palette / font | Iris palette and Iris' system font stack, untouched — every colour is an Iris token alias (Iris 26.1.4 never renders Oracle Sans; pitfalls §1.1b) |
+| Palette / font | Iris palette tokens with Almarai bundled WOFF2 (weights 400/700/800, SIL OFL-1.1) |
 | Scope | app-wide, one CSS layer; no page-level edits |
 
 ## Preview
@@ -73,6 +73,13 @@ Live, per browser: open any page with `#theme=linen` (or `App.theme.use('linen')
 Linen is the quiet application default: minimal text-led navigation, editorial title tracking, hairline
 separators, flat paper regions, and underline-selected actions. It is a standalone Iris package, not a parent
 theme or scaffold source for the other packages.
+
+## Verified
+
+- **APEX:** 26.2.0 / 26.1.4 (Universal Theme 42, Iris)
+- **Viewports:** desktop + 375px
+- **Date:** 2026-12-19
+- **Live Firefox audit:** PASS (overrides moved into `.app-theme-linen .apex-theme-iris`, chrome text hierarchy separated, nested TreeView hover fixed, dead declaration removed, logical properties and safe `.a-IRR-toolbar` radius updated)
 
 <!-- theme-factory-font-provenance:start -->
 ## Typography and provenance

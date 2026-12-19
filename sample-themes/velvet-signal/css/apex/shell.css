@@ -112,7 +112,7 @@
 }
 /* Style A fallback */
 .app-theme-velvet-signal .apex-theme-iris .t-TreeNav--styleA .a-TreeView-node--topLevel {
-    border-bottom-color: var(--ut-component-inner-border-color);
+    border-block-end-color: var(--ut-component-inner-border-color);
 }
 .app-theme-velvet-signal .apex-theme-iris .t-TreeNav--styleA .a-TreeView-node--topLevel.is-collapsible {
     color: inherit;
@@ -138,7 +138,7 @@
 /* @adapter dark-chrome/shell#4 prefix=vs - generated from theme-templates/adapters/dark-chrome/shell.css.tmpl; edit there, then run scripts/theme.sh adapters */
 /* ---- Footer: hairline separator, muted text ------------------------------------------------ */
 .app-theme-velvet-signal .apex-theme-iris .t-Footer {
-    border-top-color: var(--app-border-color);
+    border-block-start-color: var(--app-border-color);
     color: var(--app-text-secondary);
 }
 /* @adapter-end dark-chrome/shell#4 */

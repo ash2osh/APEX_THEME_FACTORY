@@ -72,10 +72,6 @@ html.page-406 .theme-lab-surface--subtle {
 
 html.page-406 .theme-lab-surface--selected {
     background: var(--app-surface-selected);
-    color: var(--app-text-on-accent);
-}
-
-html.page-406[class*="app-theme-"] .theme-lab-surface--selected {
     color: var(--app-text-primary);
 }
 

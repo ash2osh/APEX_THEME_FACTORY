@@ -50,13 +50,13 @@
 /* Wizard Modal Dialog pages (the page inside the iframe): canvas body, chrome header and footer */
 .app-theme-solarized-dark .t-Dialog-page--wizard .t-Dialog-header {
     background-color: var(--app-surface-chrome);
-    border-bottom: 1px solid var(--app-border-color);
+    border-block-end: 1px solid var(--app-border-color);
 }
 .app-theme-solarized-dark .t-Dialog-page--wizard .t-Dialog-body {
     background-color: var(--app-surface-page);
 }
 .app-theme-solarized-dark .t-Dialog-page--wizard .t-Dialog-footer {
     background-color: var(--app-surface-chrome);
-    border-top: 1px solid var(--app-border-color);
+    border-block-start: 1px solid var(--app-border-color);
 }
 /* @adapter-end dark/dialogs#1 */

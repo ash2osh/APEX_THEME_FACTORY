@@ -59,16 +59,17 @@ Before creating files, present a concise **Brand Direction Brief** for confirmat
 - **Short rationale** tying the visual direction back to the user's domain and audience
 
 Once confirmed:
-1. Write a schema v2 `theme.recipe.json` (using only valid enum values from `lib/theme_factory/recipe.py`) to a scratch path or `sample-themes/<name>/theme.recipe.json`.
+1. Write a schema v2 `theme.recipe.json` (using only valid enum values from `lib/theme_factory/recipe.py`) inside a directory whose **parent folder name matches `<name>`** (for example `/tmp/<name>/theme.recipe.json` or `sample-themes/<name>/theme.recipe.json` — never `/tmp/<name>.recipe.json`, because `theme.sh new` checks `recipe_path.parent.name == identity.name`).
 2. Scaffold the package:
    ```bash
-   scripts/theme.sh new <name> --recipe <path-to-recipe.json>
+   scripts/theme.sh new <name> --recipe <dir>/<name>/theme.recipe.json
    ```
 3. Optionally fetch licensed OFL static WOFF2 font faces (pinned commit/revision) via:
    ```bash
    scripts/theme.sh font add <name> --family "<Family>" --metadata-url "<URL>" --source-revision "<SHA>" --weights 400,500,600,700
    ```
 4. Add concise brand/logo consumer CSS guidance to `sample-themes/<name>/README.md` showing how the app's own CSS can follow the versioned `--tf-*` tokens (`--tf-api-version: 1`, `--tf-surface-page`, `--tf-surface-raised`, `--tf-primary`, `--tf-on-primary`, `--tf-sidebar-background`, `--tf-sidebar-text-selected`, etc.) — referencing `docs/CONSUMER_CSS.md`.
+5. `scripts/theme.sh new` declares `"cover": "preview/cover.jpg"` in `theme.json` without creating the image. Before running `theme.sh check` / `theme.sh package` with zero errors, capture or provide a 960 px gallery cover at `sample-themes/<name>/preview/cover.jpg` (for example via `scripts/theme.sh cover <name> --output sample-themes/<name>/preview/cover.jpg --apply` when Chrome is available, or a clean 960×474 brand cover JPEG).
 
 ### Stage 4: Automated Gate
 
@@ -76,18 +77,19 @@ Run the static author check:
 ```bash
 scripts/theme.sh check <name>
 ```
-Must pass with **0 errors** (checks `RECIPE_DRIFT`, `THEME_PAIR_CONTRAST`, CSS policy, fonts, manifest, packaging, and uniqueness). Note: a brand-new theme may report `COVER_MISSING` until Stage 5 captures a 960 px `preview/cover.jpg`; fix every other error immediately by adjusting `theme.recipe.json` and `css/tokens.css` together.
+Must pass with **0 errors** (checks `RECIPE_DRIFT`, `THEME_PAIR_CONTRAST`, CSS policy, fonts, manifest, packaging, and uniqueness). Fix any error immediately by adjusting `theme.recipe.json` and `css/tokens.css` together (and ensure `sample-themes/<name>/preview/cover.jpg` exists so `COVER_MISSING` does not block packaging).
 
 ### Stage 5: Live Visual Preview & Natural Iteration Loop
 
 - **When local APEX (`localhost:8181`) + Firefox daemon are running**:
-  1. Preview on **Theme Lab (Page 406)** and **Interactive Report (Page 1402)** without importing into app 102:
+  1. Run `scripts/sync-static.sh` first so the new theme's flattened CSS is copied into `applications/ut/shared-components/static-files/css/themes/<name>/` (which `--inject-css` serves).
+  2. Preview on **Theme Lab (Page 406)** and **Interactive Report (Page 1402)** without importing into app 102 (`--widths` specifies phone widths; desktop is measured automatically):
      ```bash
      python3 tools/page_audit.py --label brand --base http://localhost:8181/ords/r/demo/ut \
-       --pages 406,1402 --themes bare,<name> --widths 1440,375 --inject-css --out scratch/brand-audit.jsonl
+       --pages 406,1402 --themes <name> --widths 375 --inject-css --out scratch/brand-audit.jsonl
      ```
-  2. Capture desktop and `375px` mobile screenshots via `python3 tools/browser_client.py <tool> '<json>'` (always through the project daemon — never call browser MCP tools directly).
-  3. If the app is Arabic or bilingual, also check RTL layout (`dir="rtl"`): sidebar/rail alignment, icon spacing, table headers, and form labels.
+  3. Capture desktop and `375px` mobile screenshots via `python3 tools/browser_client.py <tool> '<json>'` (always through the project daemon — never call browser MCP tools directly).
+  4. If the app is Arabic or bilingual, also check RTL layout (`dir="rtl"`): sidebar/rail alignment, icon spacing, table headers, and form labels.
   4. Accept natural follow-up refinements ("make the cards softer", "darken the header", "tighter tables"), update `theme.recipe.json` and `css/tokens.css` together, re-run `scripts/theme.sh check <name>`, and re-preview.
 - **When no local APEX / Firefox daemon is running**:
   - Gracefully degrade to offline-only mode: verify `scripts/theme.sh check <name>` passes and proceed directly to packaging in Stage 6. Note clearly that live visual and RTL checks should be run once connected to an APEX 26.1/26.2 environment.

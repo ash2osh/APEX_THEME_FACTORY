@@ -19,6 +19,7 @@
 ## Open
 
 - Run `page_audit.py --attach` once against the consumer app on its real server (CSP, session, real dialogs).
+- Optional future **APEX-native Theme Studio** page for non-agent APEX users who only download ZIPs — reusing the same `theme.recipe.json` v2 schema with OCI GenAI / Gemini API.
 
 ## Upgrade test 26.1.0 → 26.2.0 (2026-12-16) — done
 

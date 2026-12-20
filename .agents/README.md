@@ -30,3 +30,7 @@ index). Change a skill only when the lesson is reusable; skills hold rules, not 
 The Taste Skill copy omits the upstream Claude `Stop` hook. For usage on APEX, follow the
 [project router](skills/design-to-apex/SKILL.md#external-design-skills). `web-design-guidelines` is an optional
 local install from `skills-lock.json`.
+
+## Project authoring skills
+
+- [`brand-theme`](skills/brand-theme/) (`/brand-theme` / `$brand-theme`) — interactive brand-discovery skill that creates a custom, WCAG AA-verified Universal Theme (Iris) package from domain, tone, RTL needs, app name, and optional logo.

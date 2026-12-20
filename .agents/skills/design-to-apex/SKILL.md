@@ -26,6 +26,8 @@ never from memory.
 
 Load only the skills the step needs.
 
+> **Creating a new custom/brand theme from scratch?** Route to [`brand-theme`](../brand-theme/SKILL.md) (`/brand-theme` / `$brand-theme`) for logo palette extraction, adaptive brand discovery, schema v2 recipe generation, WCAG AA checks, and packaging. It remains governed by this router and `docs/AGENT_SPEC.md`.
+
 ## Red flags — stop and re-route
 - About to write CSS without having run `take_snapshot`/`evaluate_script` on the page.
 - About to replace an IG/IR/native item/dialog with custom markup "to match the design".

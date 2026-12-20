@@ -11,6 +11,8 @@ them in Git Bash or WSL.
 
 Work in this repository. A theme lives in one folder and nothing outside it is theme-specific.
 
+> Want a guided conversation instead of writing a recipe by hand? Run the [`brand-theme`](../.agents/skills/brand-theme/SKILL.md) skill (`/brand-theme` / `$brand-theme`) to extract colors from an optional logo, choose domain-appropriate settings and RTL fonts, validate WCAG AA contrast, and build a schema v2 recipe package.
+
 | Step | Command | Time |
 |---|---|---|
 | Create | `scripts/theme.sh new NAME --recipe FILE` | seconds |

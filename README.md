@@ -111,6 +111,7 @@ skill names below. They are available to contributors from the checkout and are 
 
 | Skill | How to use it here |
 |---|---|
+| [`brand-theme`](.agents/skills/brand-theme/) (`/brand-theme` / `$brand-theme`) | Interactive brand-discovery chat to create a custom, WCAG AA-verified theme package from domain, tone, RTL needs, and optional logo. |
 | [Hallmark](https://github.com/Nutlope/hallmark) (`$hallmark`) | Browse its material references for typography, surface treatments, and accents that suit a theme. |
 | [Taste Skill](https://github.com/Leonxlnx/taste-skill) (`$design-taste-frontend`) | Review spacing, alignment, and mobile overflow on existing APEX pages. |
 | [Impeccable](https://github.com/pbakaus/impeccable) (`$impeccable`) | Use `critique`, `typeset`, or `polish` to refine an existing APEX surface. |

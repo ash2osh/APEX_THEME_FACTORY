@@ -584,6 +584,31 @@ def render_tokens(recipe: ThemeRecipe) -> str:
         "layered": "0 10px 30px color-mix(in srgb, var(--theme-page), transparent 30%)",
         "soft": "0 8px 24px color-mix(in srgb, var(--theme-page), transparent 55%)",
     }[geometry.shadow_style]
+    if contrast_ratio(palette.text_primary, palette.chrome) >= 4.5:
+        chrome_text = "var(--theme-text-primary)"
+        chrome_muted = (
+            "var(--theme-text-secondary)"
+            if contrast_ratio(palette.text_secondary, palette.chrome) >= 4.5
+            else "var(--theme-text-primary)"
+        )
+        chrome_selected = (
+            "var(--theme-accent)"
+            if contrast_ratio(palette.accent, palette.chrome) >= 4.5
+            else "var(--theme-text-primary)"
+        )
+    elif contrast_ratio("#FFFFFF", palette.chrome) >= contrast_ratio("#111827", palette.chrome):
+        chrome_text = "#F5F7FA" if contrast_ratio("#F5F7FA", palette.chrome) >= 4.5 else "#FFFFFF"
+        if contrast_ratio("#CBD5E1", palette.chrome) >= 4.5:
+            chrome_muted = "#CBD5E1"
+        elif contrast_ratio("#E2E8F0", palette.chrome) >= 4.5:
+            chrome_muted = "#E2E8F0"
+        else:
+            chrome_muted = "#FFFFFF"
+        chrome_selected = "#FFFFFF"
+    else:
+        chrome_text = "#111827"
+        chrome_muted = "#334155" if contrast_ratio("#334155", palette.chrome) >= 4.5 else "#111827"
+        chrome_selected = "#0F172A"
     lines = [
         GENERATED_CSS_MARKER,
         "/* generated-from: theme-templates/neutral */",
@@ -609,6 +634,9 @@ def render_tokens(recipe: ThemeRecipe) -> str:
         "  --app-text-emphasized: var(--theme-text-primary);",
         "  --app-text-primary: var(--theme-text-primary);",
         "  --app-text-secondary: var(--theme-text-secondary);",
+        f"  --app-text-chrome: {chrome_text};",
+        f"  --app-text-chrome-muted: {chrome_muted};",
+        f"  --app-text-chrome-selected: {chrome_selected};",
         "  --app-text-on-accent: var(--theme-on-accent);",
         "  --app-accent: var(--theme-accent);",
         "  --app-accent-alt: var(--theme-accent-alt);",
@@ -664,6 +692,13 @@ def render_tokens(recipe: ThemeRecipe) -> str:
         "  --ut-palette-danger: var(--app-color-danger);",
         "  --ut-palette-danger-contrast: var(--app-text-on-accent);",
         "  --ut-palette-danger-shade: var(--app-surface-selected);",
+        "  --ut-header-background-color: var(--app-surface-chrome);",
+        "  --ut-header-text-color: var(--app-text-chrome);",
+        "  --ut-body-nav-background-color: var(--app-surface-chrome);",
+        "  --ut-body-nav-text-color: var(--app-text-chrome);",
+        "  --a-treeview-node-text-color: var(--app-text-chrome);",
+        "  --a-treeview-node-selected-text-color: var(--app-text-chrome-selected);",
+        "  --a-treeview-node-focused-text-color: var(--app-text-chrome-selected);",
     ]
     if recipe.identity.mode == "dark":
         lines.extend([

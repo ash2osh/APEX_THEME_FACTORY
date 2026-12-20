@@ -130,7 +130,7 @@ under every style; anything else is yours.
 ```js
 async () => {
   await new Promise(r => setTimeout(r, 1500));
-  const parse = c => { const m = c.match(/[\d.]+/g); if (!m) return null; const [r,g,b,a] = m.map(Number); return { r, g, b, a: a === undefined ? 1 : a }; };
+  const parse = c => { if (!c) return null; const m = c.match(/[\d.]+/g); if (!m) return null; const s = /^color\(\s*srgb\b/i.test(c) ? 255 : 1; const [r,g,b,a] = m.map(Number); return { r: r*s, g: g*s, b: b*s, a: a === undefined ? 1 : a }; };
   const lum = ({r,g,b}) => { const f = v => { v /= 255; return v <= 0.03928 ? v/12.92 : ((v+0.055)/1.055)**2.4; }; return 0.2126*f(r)+0.7152*f(g)+0.0722*f(b); };
   // source-over: `top` composited over `under`, alpha preserved until an opaque layer is reached
   const over = (t, u) => { const a = t.a + u.a*(1-t.a); return a ? { r: (t.r*t.a + u.r*u.a*(1-t.a))/a, g: (t.g*t.a + u.g*u.a*(1-t.a))/a, b: (t.b*t.a + u.b*u.a*(1-t.a))/a, a } : { r: 0, g: 0, b: 0, a: 0 }; };

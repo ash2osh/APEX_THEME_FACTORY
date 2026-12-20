@@ -649,5 +649,33 @@ open().then(() => {
         self.assertNotIn("nav", record)
 
 
+class ContrastParseTests(unittest.TestCase):
+    def test_parse_handles_firefox_color_srgb(self):
+        import re
+        from pathlib import Path
+
+        doc = Path(__file__).resolve().parent.parent / "docs/CHROME_DEVTOOLS_MCP.md"
+        match = re.search(r"^\s*(const parse = .*)$", doc.read_text(encoding="utf-8"), re.MULTILINE)
+        self.assertIsNotNone(match)
+        script = f"""
+{match.group(1)}
+console.log(JSON.stringify({{
+  opaque: parse('color(srgb 0.9686 0.9725 0.9647)'),
+  alpha: parse('color(srgb 0.5 0.25 0.75 / 0.5)'),
+  rgb: parse('rgb(228, 241, 247)'),
+}}));
+"""
+        out = DialogScriptTests.run_node(self, script)
+        self.assertAlmostEqual(out["opaque"]["r"], 0.9686 * 255, places=3)
+        self.assertAlmostEqual(out["opaque"]["g"], 0.9725 * 255, places=3)
+        self.assertAlmostEqual(out["opaque"]["b"], 0.9647 * 255, places=3)
+        self.assertEqual(out["opaque"]["a"], 1)
+        self.assertAlmostEqual(out["alpha"]["r"], 127.5, places=3)
+        self.assertAlmostEqual(out["alpha"]["g"], 63.75, places=3)
+        self.assertAlmostEqual(out["alpha"]["b"], 191.25, places=3)
+        self.assertAlmostEqual(out["alpha"]["a"], 0.5, places=3)
+        self.assertEqual(out["rgb"], {"r": 228, "g": 241, "b": 247, "a": 1})
+
+
 if __name__ == "__main__":
     unittest.main()

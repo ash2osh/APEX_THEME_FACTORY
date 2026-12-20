@@ -86,6 +86,46 @@ class RecipeRenderingTests(unittest.TestCase):
         self.assertNotIn("--a-palette-primary:", tokens)
         self.assertNotIn("--a-datepicker-background-color:", tokens)
 
+    def test_chrome_text_tokens_adapt_for_dark_and_light_sidebars(self):
+        base = self.recipe(mode="light")
+        dark_chrome = replace(
+            base,
+            palette=replace(
+                base.palette,
+                page="#F5EFE6",
+                card="#FFFFFF",
+                chrome="#2D231C",
+                text_primary="#2D231C",
+                text_secondary="#5E5247",
+                accent="#4E6134",
+            ),
+        )
+        dark_tokens = render_tokens(dark_chrome)
+        self.assertIn("--app-text-chrome: #F5F7FA;", dark_tokens)
+        self.assertIn("--app-text-chrome-muted: #CBD5E1;", dark_tokens)
+        self.assertIn("--app-text-chrome-selected: #FFFFFF;", dark_tokens)
+        self.assertIn("--ut-body-nav-text-color: var(--app-text-chrome);", dark_tokens)
+        self.assertIn("--a-treeview-node-text-color: var(--app-text-chrome);", dark_tokens)
+        self.assertIn("--a-treeview-node-selected-text-color: var(--app-text-chrome-selected);", dark_tokens)
+        self.assertIn("--a-treeview-node-focused-text-color: var(--app-text-chrome-selected);", dark_tokens)
+
+        light_chrome = replace(
+            base,
+            palette=replace(
+                base.palette,
+                page="#F5EFE6",
+                card="#FFFFFF",
+                chrome="#FFFFFF",
+                text_primary="#2D231C",
+                text_secondary="#5E5247",
+                accent="#4E6134",
+            ),
+        )
+        light_tokens = render_tokens(light_chrome)
+        self.assertIn("--app-text-chrome: var(--theme-text-primary);", light_tokens)
+        self.assertIn("--app-text-chrome-muted: var(--theme-text-secondary);", light_tokens)
+        self.assertIn("--app-text-chrome-selected: var(--theme-accent);", light_tokens)
+
     def test_owned_source_digest_is_stable_and_tracks_generated_source(self):
         theme = create_theme(self.repo, self.recipe()).created
         self.assertEqual(json.loads((theme / "theme.recipe.json").read_text(encoding="utf-8"))["schemaVersion"], 2)

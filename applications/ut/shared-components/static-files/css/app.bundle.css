@@ -8562,6 +8562,1110 @@ html.app-theme-linen body.apex-theme-iris .app-theme-artwork::after {
     content: "";
     background-image: url("themes/linen/artwork/hero.jpg");
 }
+/* Ramadan Dawn — light theme package for Universal Theme / Iris, the daytime companion to Ramadan Nights.
+   Entry point; loaded by static-files/css/app.css.
+   All rules are scoped to html.app-theme-ramadan-dawn. */
+/* Ramadan Dawn — warm alabaster parchment, crisp white cards, mosque-emerald actions and burnished-brass highlights.
+   The light companion to Ramadan Nights. Self-hosted IBM Plex Sans Arabic (Latin + Arabic).
+   Palette anchors stay in sync with theme.recipe.json; ratios in comments are WCAG 2.x contrast. */
+
+html.app-theme-ramadan-dawn {
+    color-scheme: light;
+
+    /* Private dawn palette. The light adapters name their roles after Estate Slate's hues: --rd-amber is the
+       primary action (emerald here), --rd-cyan-shade the info tint, --rd-ruby-shade the danger tint. */
+    --rd-emerald:       #0F5C4A; /* 7.92:1 on cards, 7.35:1 on the page; white on it 7.92:1 */
+    --rd-emerald-deep:  #0A4739; /* hover / pressed; white on it 10.6:1 */
+    --rd-emerald-halo:  rgba(15, 92, 74, .20);
+    --rd-brass:         #8A5D16; /* 5.74:1 on cards, 5.33:1 on the page; white on it 5.74:1 */
+    --rd-brass-deep:    #6F4A10;
+    --rd-brass-bright:  #D9B36A; /* dark chrome only: 6.75:1 on the side bar */
+    --rd-brass-line:    #DCC79C; /* decorative rules */
+    --rd-leaf:          #3D6B1F;
+    --rd-leaf-deep:     #2F5417;
+    --rd-ruby:          #A62839;
+    --rd-ruby-deep:     #85202E;
+    --rd-sky:           #1B6480;
+    --rd-ink:           #14201D;
+
+    --rd-amber:         var(--rd-emerald);
+    --rd-amber-hover:   var(--rd-emerald-deep);
+    --rd-cyan-shade:    #E2EFF3;
+    --rd-ruby-shade:    #FAE7E7;
+    --rd-leaf-shade:    #E8F1DF;
+    --rd-brass-shade:   #F8ECD2;
+
+    /* Surfaces: explicit parchment steps, no blending */
+    --app-surface-page:         #FAF6EE;
+    --app-surface-card:         #FFFFFF;
+    --app-surface-chrome:       #0E3530;
+    --app-surface-chrome-hover: #134139;
+    --app-surface-subtle:       #F4EDDF;
+    --app-surface-input:        #FFFDF8;
+    --app-surface-hover:        #ECF3EE;
+    --app-surface-selected:     #D9E9E1;
+    --rd-chrome-selected:       #174B44;
+
+    /* Text */
+    --app-text-emphasized:      var(--rd-ink);
+    --app-text-primary:         #1F2624;
+    --app-text-secondary:       #4F5B58;
+    --app-text-on-accent:       #FFFFFF;
+    --app-text-chrome:          #F7F3EA; /* 12.1:1 on the side bar */
+    --app-text-chrome-muted:    #B8CBC5; /* 7.89:1 */
+    --app-text-chrome-selected: #F7E6BF; /* 8.01:1 on the #174B44 selected fill */
+    --app-border-chrome:        #1D514A;
+
+    /* Semantic roles */
+    --app-accent:        #0F5C4A;
+    --app-accent-alt:    #8A5D16;
+    --app-on-accent:     #FFFFFF;
+    --app-danger:        #A62839;
+    --app-color-primary: #0F5C4A;
+    --app-color-success: var(--rd-leaf);
+    --app-color-warning: var(--rd-brass);
+    --app-color-danger:  #A62839;
+    --app-color-info:    var(--rd-sky);
+    --app-accent-shade:  var(--app-surface-selected);
+
+    /* Borders: warm hairline for structure, 3.4:1 or better on every surface step for controls (WCAG 1.4.11) */
+    --app-border-color:    #E6DCC8;
+    --app-border-hairline: 1px solid var(--app-border-color);
+    --app-border-strong:   #857A62;
+    --app-border-width:    1px;
+
+    /* Geometry and rhythm */
+    --app-radius-sm:       5px;
+    --app-radius-md:       10px;
+    --app-radius-lg:       16px;
+    --app-control-h:       2.375rem;
+    --app-density-scale:   1;
+    --app-space-unit:      .625rem;
+    --app-heading-scale:   1.25;
+    --app-hover-transform: translateY(-2px);
+    --app-hover-shadow:    none;
+    --app-motion-duration: 180ms;
+
+    /* Soft first-light shadows, warm rather than grey */
+    --app-shadow-sm:     0 1px 2px rgba(74, 56, 20, .06), 0 4px 14px rgba(74, 56, 20, .05);
+    --app-shadow-md:     0 2px 4px rgba(74, 56, 20, .07), 0 12px 28px rgba(74, 56, 20, .10);
+    --app-shadow-lg:     0 4px 8px rgba(74, 56, 20, .08), 0 20px 44px rgba(74, 56, 20, .13);
+    --app-shadow-card:   var(--app-shadow-sm);
+    --app-shadow-dialog: 0 18px 48px rgba(14, 53, 48, .22);
+
+    --app-focus-color:        #0F5C4A;
+    --app-focus-width:        2px;
+    --app-focus-offset:       2px;
+    --app-focus-halo-color:   var(--rd-emerald-halo);
+    --app-overlay-background: rgba(14, 53, 48, .55);
+    --app-card-media-overlay: rgba(14, 53, 48, .78);
+    --app-badge-danger-text:  #FFFFFF;
+
+    /* Parchment scrim over the dawn artwork: at least 88 % parchment everywhere, so text set straight on the canvas
+       keeps AA even across the darkest lantern pixels. */
+    --rd-scrim-side:  rgba(250, 246, 238, .97);
+    --rd-scrim-mid:   rgba(250, 246, 238, .94);
+    --rd-scrim-clear: rgba(250, 246, 238, .88);
+
+    /* Oracle JET reads these once at bootstrap, on the html scope */
+    --oj-core-text-color-primary:   var(--app-text-primary);
+    --oj-core-text-color-secondary: var(--app-text-secondary);
+    --oj-heading-text-color:        var(--app-text-emphasized);
+    --oj-core-text-color-brand:     var(--app-color-primary);
+    --oj-link-text-color:           var(--app-color-primary);
+    --oj-core-divider-color:        var(--app-border-color);
+    --oj-core-focus-border-color:   var(--app-focus-color);
+
+/* @adapter light/tokens#1 prefix=rd - generated from theme-templates/adapters/light/tokens.css.tmpl; edit there, then run scripts/theme.sh adapters */
+    /* Focus ring */
+    --app-focus-ring: 0 0 0 2px var(--app-surface-card, #ffffff), 0 0 0 4px var(--rd-amber);
+
+    /* Type */
+    --app-font-family-body:    "ThemeFactory-ramadan-dawn-body", system-ui, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --app-font-family-heading: "ThemeFactory-ramadan-dawn-body", system-ui, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --app-font-family-mono:    ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    --app-font-weight-semibold: 600;
+}
+
+/* Universal Theme / Iris overrides on the theme-style scope */
+.app-theme-ramadan-dawn .apex-theme-iris {
+    --ut-body-background-color: var(--app-surface-page);
+    --ut-body-text-color: var(--app-text-primary);
+    /* Master-detail side panel and region display selector: same band as the title bar, not Iris' #f1efed. */
+    --ut-body-info-background-color: var(--app-surface-page);
+    /* Form error text: Iris freezes --a-form-error-text-color to its light danger literal on :root; use this theme's. */
+    --a-form-error-text-color: var(--ut-palette-danger-text);
+    /* Subtle info badges: Iris' #227E9E text is 4.0:1 on the pale badge (p3002, 26.2); #1d6f8f is 4.9:1. */
+    --ut-palette-info-text: #1d6f8f;
+    --ut-badge-subtle-info-text-color: var(--ut-palette-info-text);
+    /* Code: Iris' Prism number green is 4.4:1 on the code background; #07703f is 5.9:1. */
+    --prism-number: #07703f;
+    --ut-component-background-color: var(--app-surface-card);
+    --ut-component-text-default-color: var(--app-text-primary);
+    --ut-component-text-title-color: var(--app-text-emphasized);
+    --ut-component-text-subtitle-color: var(--app-text-primary);
+    --ut-component-text-muted-color: var(--app-text-secondary);
+    --ut-component-border-color: var(--app-border-color);
+    --ut-component-inner-border-color: var(--app-border-color);
+    --ut-component-highlight-background-color: var(--app-surface-hover);
+
+    --ut-border-radius-sm: var(--app-radius-sm);
+    --ut-border-radius-md: var(--app-radius-md);
+    --ut-border-radius-lg: var(--app-radius-lg);
+/* @adapter-end light/tokens#1 */
+
+    --ut-color-scheme: light;
+    --ut-focus-outline-color: var(--app-focus-color);
+    --ut-link-text-color: var(--app-color-primary);
+
+    --ut-palette-primary: var(--app-color-primary);
+    --ut-palette-primary-contrast: var(--app-text-on-accent);
+    --ut-palette-primary-shade: var(--app-surface-selected);
+    --ut-palette-primary-text: var(--app-color-primary);
+    --ut-palette-primary-alt: var(--app-accent-alt);
+    --ut-palette-primary-alt-contrast: var(--app-on-accent);
+    --ut-palette-primary-alt-shade: var(--rd-brass-shade);
+    --ut-palette-primary-alt-text: var(--app-accent-alt);
+
+    --ut-palette-success: var(--app-color-success);
+    --ut-palette-success-contrast: var(--app-text-on-accent);
+    --ut-palette-success-shade: var(--rd-leaf-shade);
+    --ut-palette-success-text: var(--app-color-success);
+
+    --ut-palette-warning: var(--app-color-warning);
+    --ut-palette-warning-contrast: var(--app-text-on-accent);
+    --ut-palette-warning-shade: var(--rd-brass-shade);
+    --ut-palette-warning-text: var(--app-color-warning);
+
+    --ut-palette-danger-text: var(--app-color-danger);
+
+    --ut-palette-generic: var(--app-surface-subtle);
+    --ut-palette-generic-contrast: var(--app-text-primary);
+    --ut-palette-generic-shade: var(--app-surface-page);
+    --ut-palette-generic-text: var(--app-text-primary);
+
+/* @adapter light/tokens#2 prefix=rd - generated from theme-templates/adapters/light/tokens.css.tmpl; edit there, then run scripts/theme.sh adapters */
+    --ut-palette-danger: var(--app-color-danger);
+    --ut-palette-danger-contrast: var(--app-text-on-accent);
+    --ut-palette-danger-shade: var(--rd-ruby-shade);
+
+    --ut-palette-info: var(--app-color-info);
+    --ut-palette-info-contrast: var(--app-text-on-accent);
+    --ut-palette-info-shade: var(--rd-cyan-shade);
+
+    /* Universal Theme palette (.u-color-N): Iris sets white ink on eleven of its 45 swatches, 2.9:1 to 4.5:1, and WCAG AA
+       needs 4.5:1. Black ink reaches at least 4.7:1 on each of them, the ink Iris already uses on its light swatches. */
+    --u-color-2-contrast: #000;
+    --u-color-6-contrast: #000;
+    --u-color-8-contrast: #000;
+    --u-color-11-contrast: #000;
+    --u-color-13-contrast: #000;
+    --u-color-15-contrast: #000;
+    --u-color-16-contrast: #000;
+    --u-color-27-contrast: #000;
+    --u-color-29-contrast: #000;
+    --u-color-35-contrast: #000;
+    --u-color-39-contrast: #000;
+}
+/* @adapter-end light/tokens#2 */
+
+/* Atoms Iris freezes on :root, as literals or as var() chains that resolve there (pitfalls §1.2). Left alone they
+   keep stock blue and cool grey inside an emerald and parchment page. */
+.app-theme-ramadan-dawn .apex-theme-iris {
+    --a-palette-primary: var(--ut-palette-primary);
+    --a-palette-primary-contrast: var(--ut-palette-primary-contrast);
+    --a-palette-primary-shade: var(--ut-palette-primary-shade);
+    --a-palette-success: var(--ut-palette-success);
+    --a-palette-success-contrast: var(--ut-palette-success-contrast);
+    --a-palette-success-shade: var(--ut-palette-success-shade);
+    --a-palette-warning: var(--ut-palette-warning);
+    --a-palette-warning-contrast: var(--ut-palette-warning-contrast);
+    --a-palette-warning-shade: var(--ut-palette-warning-shade);
+    --a-palette-warning-text: var(--ut-palette-warning-text);
+    --a-palette-danger: var(--ut-palette-danger);
+    --a-palette-danger-contrast: var(--ut-palette-danger-contrast);
+    --a-palette-danger-shade: var(--ut-palette-danger-shade);
+    --a-palette-info: var(--ut-palette-info);
+    --a-palette-info-contrast: var(--ut-palette-info-contrast);
+    --a-palette-info-shade: var(--ut-palette-info-shade);
+    --a-base-link-text-color: var(--ut-link-text-color);
+
+    --ut-body-title-text-color: var(--app-text-emphasized);
+    --ut-body-actions-background-color: var(--app-surface-page);
+    --ut-body-actions-text-color: var(--app-text-secondary);
+    --ut-body-actionstoggle-background-color: var(--app-surface-page);
+    --ut-body-actionstoggle-hover-background-color: var(--app-surface-subtle);
+    --ut-body-sidebar-background-color: var(--app-surface-page);
+    --ut-body-sidebar-text-color: var(--app-text-primary);
+    --ut-breadcrumb-item-active-text-color: var(--app-text-emphasized);
+    --ut-footer-border-color: var(--app-border-color);
+    --ut-login-page-background-color: var(--app-surface-page);
+    --ut-region-background-color: var(--app-surface-card);
+    --ut-region-text-color: var(--app-text-primary);
+    --ut-region-header-text-color: var(--app-text-emphasized);
+    --ut-component-toolbar-background-color: var(--app-surface-subtle);
+    --ut-component-badge-background-color: var(--app-surface-subtle);
+    --ut-component-icon-background-color: var(--app-color-primary);
+    --ut-component-icon-color: var(--app-text-on-accent);
+    --ut-tabs-item-active-text-color: var(--app-color-primary);
+    --ut-treeview-badge-background-color: var(--rd-brass-bright);
+    --ut-treeview-badge-text-color: var(--app-surface-chrome);
+    --ut-navtabs-background-color: var(--app-surface-chrome);
+    --ut-navtabs-text-color: var(--app-text-chrome);
+    --ut-navtabs-item-active-highlight-color: var(--rd-brass-bright);
+    --ut-wizard-header-background-color: var(--app-surface-subtle);
+    --ut-wp-track-color: var(--rd-brass-line);
+    --ut-wp-marker-color: var(--app-border-strong);
+    --ut-resultsregion-search-background-color: var(--app-surface-subtle);
+    --ut-resultsregion-search-border-color: var(--app-border-color);
+
+    --a-button-count-background-color: var(--app-color-primary);
+    --a-checkbox-background-color: var(--app-surface-input);
+    --a-checkbox-border-color: var(--app-border-strong);
+    --a-checkbox-checked-background-color: var(--app-color-primary);
+    --a-checkbox-hover-background-color: var(--app-surface-hover);
+    --a-chip-hover-background-color: var(--app-surface-hover);
+    --a-chip-active-background-color: var(--app-surface-selected);
+    --a-chip-applied-background-color: var(--app-surface-selected);
+    --a-chip-applied-hover-background-color: var(--app-surface-hover);
+    --a-combo-select-item-selected-background-color: var(--app-surface-selected);
+    --a-cv-background-color: var(--app-surface-card);
+    --a-cv-border-color: var(--app-border-color);
+    --a-cv-focus-border-color: var(--app-focus-color);
+    --a-cv-icon-background-color: var(--app-color-primary);
+    --a-cv-initials-background-color: var(--app-color-primary);
+    --a-cv-subtitle-text-color: var(--app-text-secondary);
+    --a-cv-subcontent-text-color: var(--app-text-secondary);
+    --a-datepicker-header-background-color: var(--app-surface-subtle);
+    --a-datepicker-calendar-title-background-color: var(--app-surface-subtle);
+    --a-datepicker-calendar-header-background-color: var(--app-surface-subtle);
+    --a-datepicker-calendar-day-selected-background-color: var(--app-color-primary);
+    --a-datepicker-calendar-day-selected-border-color: var(--app-color-primary);
+    --a-datepicker-calendar-day-selected-text-color: var(--app-text-on-accent);
+    --a-menu-focused-background-color: var(--app-surface-hover);
+    --a-percent-chart-background-color: var(--app-surface-selected);
+    --a-percent-chart-bar-background-color: var(--app-color-primary);
+    --a-chat-user-primary-icon-background-color: var(--app-color-primary);
+    --a-chat-user-secondary-icon-background-color: var(--app-accent-alt);
+    --a-chat-user-secondary-icon-text-color: var(--app-on-accent);
+}
+/* Page shell — deep twilight-teal chrome, brass selection rail, parchment title bar and the dawn backdrop.
+   Scoped to .app-theme-ramadan-dawn .apex-theme-iris. */
+
+.app-theme-ramadan-dawn .apex-theme-iris .t-Header {
+    --ut-header-strip-size: 0;
+    --ut-header-background-color: var(--app-surface-chrome);
+    --ut-header-text-color: var(--app-text-chrome);
+    --ut-header-border-color: var(--app-border-chrome);
+    --ut-header-menubar-background-color: var(--app-surface-chrome);
+    --ut-header-menubar-item-text-color: var(--app-text-chrome);
+    --ut-header-menubar-item-current-background-color: var(--rd-chrome-selected);
+    --ut-header-menubar-item-current-text-color: var(--app-text-chrome-selected);
+    --ut-header-menubar-item-border-color: var(--app-border-chrome);
+    --ut-header-menubar-item-split-border-color: var(--app-border-chrome);
+    --ut-header-menubar-item-split-icon-color: var(--app-text-chrome-muted);
+}
+
+/* Emerald focus rings vanish on the emerald-teal chrome (1.7:1): use the pale brass there (10.8:1). */
+.app-theme-ramadan-dawn .apex-theme-iris :is(.t-Header, .t-Body-nav) {
+    --app-focus-ring: 0 0 0 2px var(--app-surface-chrome), 0 0 0 4px var(--app-text-chrome-selected);
+    --ut-focus-outline-color: var(--app-text-chrome-selected);
+}
+
+/* Inside the side menu the adapters' accent shade is the explicit selected fill, not the pale content tint. */
+.app-theme-ramadan-dawn .apex-theme-iris .t-Body-nav .t-TreeNav {
+    --app-accent-shade: var(--rd-chrome-selected);
+}
+
+/* @adapter light/shell#1 prefix=rd - generated from theme-templates/adapters/light/shell.css.tmpl; edit there, then run scripts/theme.sh adapters */
+.app-theme-ramadan-dawn .apex-theme-iris .t-Header-logo-link {
+    font-weight: var(--app-font-weight-semibold);
+    color: var(--app-text-chrome);
+}
+
+.app-theme-ramadan-dawn .apex-theme-iris .t-Header-logo-link:dir(ltr) {
+    letter-spacing: -0.02em;
+}
+
+.app-theme-ramadan-dawn .apex-theme-iris .t-Header-logo-link:hover {
+    color: var(--app-text-chrome-selected, var(--app-color-primary));
+}
+
+.app-theme-ramadan-dawn .apex-theme-iris .t-Header .t-Button--header {
+    --a-button-text-color: var(--app-text-chrome);
+    --a-button-hover-text-color: var(--app-text-chrome);
+    --a-button-border-radius: var(--app-radius-sm);
+}
+
+/* ---- Side navigation: sleek command rail ------------------------------------------------ */
+.app-theme-ramadan-dawn .apex-theme-iris .t-Body-nav {
+    --ut-body-nav-background-color: var(--app-surface-chrome);
+    --ut-body-nav-text-color: var(--app-text-chrome-muted);
+    --ut-body-nav-border-color: var(--app-border-chrome);
+    --ut-body-nav-scrollbar-thumb-background-color: var(--app-border-chrome);
+    --ut-body-nav-scrollbar-track-background-color: var(--app-surface-chrome);
+}
+
+.app-theme-ramadan-dawn .apex-theme-iris .t-Body-nav .t-TreeNav {
+    --a-treeview-node-selected-background-color: var(--app-accent-shade);
+    --a-treeview-node-selected-text-color: var(--app-text-chrome-selected, var(--app-color-primary));
+    --a-treeview-node-focused-background-color: var(--app-accent-shade);
+    --a-treeview-node-focused-text-color: var(--app-text-chrome-selected, var(--app-color-primary));
+    --a-treeview-node-focused-shadow: inset 0 0 0 1px var(--app-text-chrome-selected, var(--app-color-primary));
+    --a-treeview-node-font-weight: var(--app-font-weight-medium);
+}
+
+.app-theme-ramadan-dawn .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel .a-TreeView-row.is-current--top,
+.app-theme-ramadan-dawn .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel ul,
+.app-theme-ramadan-dawn .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel.is-collapsible > .a-TreeView-row {
+    background-color: transparent;
+    color: inherit;
+}
+
+.app-theme-ramadan-dawn .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel .a-TreeView-row.is-current,
+.app-theme-ramadan-dawn .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel .a-TreeView-row.is-current--top.is-selected,
+.app-theme-ramadan-dawn .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel .a-TreeView-row.is-selected {
+    background-color: var(--app-accent-shade);
+}
+
+.app-theme-ramadan-dawn .apex-theme-iris .t-TreeNav .a-TreeView-node > .a-TreeView-row.is-hover {
+    background-color: var(--app-surface-chrome-hover) !important; /* Iris: .is-hover{...!important} */
+}
+
+.app-theme-ramadan-dawn .apex-theme-iris .t-TreeNav .a-TreeView-node > .a-TreeView-row.is-hover + .a-TreeView-content,
+.app-theme-ramadan-dawn .apex-theme-iris .t-TreeNav .a-TreeView-node > .a-TreeView-row.is-hover + .a-TreeView-toggle,
+.app-theme-ramadan-dawn .apex-theme-iris .t-TreeNav .a-TreeView-node > .a-TreeView-row.is-hover + .a-TreeView-toggle + .a-TreeView-content {
+    color: var(--app-text-chrome);
+}
+
+.app-theme-ramadan-dawn .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel:has(> ul:hover) > .a-TreeView-row:is(.is-selected, .is-current--top) {
+    background-color: var(--app-accent-shade) !important; /* Iris: .is-current--top.is-hover */
+}
+.app-theme-ramadan-dawn .apex-theme-iris .t-TreeNav .a-TreeView-row {
+    transition: background-color var(--app-motion-duration) ease, color var(--app-motion-duration) ease;
+}
+
+.app-theme-ramadan-dawn .apex-theme-iris .t-Header-nav .a-MenuBar-item.a-Menu--current .a-MenuBar-label {
+    color: var(--ut-header-menubar-item-current-text-color, var(--app-text-chrome));
+}
+
+/* Style B Navigation Menu */
+.app-theme-ramadan-dawn .apex-theme-iris .t-TreeNav--styleB .a-TreeView-node--topLevel .a-TreeView-row {
+    border-radius: var(--app-radius-sm);
+}
+
+.app-theme-ramadan-dawn .apex-theme-iris .t-TreeNav--styleB .a-TreeView-node--topLevel .a-TreeView-row.is-current--top,
+.app-theme-ramadan-dawn .apex-theme-iris .t-TreeNav--styleB .a-TreeView-node--topLevel .a-TreeView-row.is-current--top.is-selected {
+    background-color: var(--app-accent-shade);
+}
+
+.app-theme-ramadan-dawn .apex-theme-iris .t-TreeNav--styleB .a-TreeView-node--topLevel .a-TreeView-content.is-current--top,
+.app-theme-ramadan-dawn .apex-theme-iris .t-TreeNav--styleB .a-TreeView-node--topLevel .a-TreeView-row.is-current--top.is-selected + .a-TreeView-toggle {
+    color: var(--app-text-chrome-selected, var(--app-color-primary));
+}
+
+.app-theme-ramadan-dawn .apex-theme-iris .t-TreeNav--styleB .a-TreeView-node--topLevel .a-TreeView-content.is-current--top.is-hover {
+    color: var(--app-text-chrome-selected, var(--app-color-primary)) !important; /* Iris: color:#fff!important */
+}
+
+.app-theme-ramadan-dawn .apex-theme-iris .t-TreeNav--styleB .a-TreeView-node--topLevel .a-TreeView-row.is-current--top.is-hover {
+    background-color: var(--app-accent-shade) !important; /* Iris: #006c91!important */
+}
+
+/* ---- Title bar: canvas-coloured, hairline border ----------------------------------------- */
+.app-theme-ramadan-dawn .apex-theme-iris .t-Body-title {
+    --ut-body-title-background-color: var(--app-surface-page);
+    --ut-body-title-box-shadow: none;
+    --ut-body-title-border-width: 1px;
+    --ut-body-title-border-color: var(--app-border-color);
+}
+
+.app-theme-ramadan-dawn .apex-theme-iris .t-HeroRegion-title {
+    font-size: var(--app-text-2xl);
+    font-weight: var(--app-font-weight-semibold);
+    line-height: 2rem;
+}
+
+.app-theme-ramadan-dawn .apex-theme-iris .t-HeroRegion-title:dir(ltr) {
+    letter-spacing: -0.02em;
+}
+
+.app-theme-ramadan-dawn .apex-theme-iris .t-HeroRegion-icon {
+    border-radius: var(--app-radius-md);
+    inline-size: 3rem;
+    block-size: 3rem;
+    line-height: 3rem;
+    font-size: 1.5rem;
+}
+/* @adapter-end light/shell#1 */
+
+/* identity: burnished-brass rail on the current page */
+.app-theme-ramadan-dawn .apex-theme-iris .t-TreeNav .a-TreeView-node--topLevel .a-TreeView-row:is(.is-current--top, .is-selected) {
+    border-inline-start: 3px solid var(--rd-brass-bright);
+}
+
+/* Dawn backdrop: lanterns, crescent and mosque skyline under a parchment scrim. Honours the background-pattern
+   preference, and stays off pages whose hero already shows the same artwork. */
+html.app-theme-ramadan-dawn:not([data-app-patterns="off"]) body.apex-theme-iris:not(:has(.t-HeroRegion.app-theme-artwork)) .t-Body {
+    background-image:
+        linear-gradient(90deg, var(--rd-scrim-side) 0%, var(--rd-scrim-mid) 55%, var(--rd-scrim-clear) 100%),
+        url("themes/ramadan-dawn/artwork/hero.jpg");
+    background-position: center top, right top;
+    background-size: 100% 100%, min(100%, 1440px) auto;
+    background-repeat: repeat-y, no-repeat;
+    background-attachment: fixed;
+}
+
+html.app-theme-ramadan-dawn:not([data-app-patterns="off"]) body.apex-theme-iris:not(:has(.t-HeroRegion.app-theme-artwork)):dir(rtl) .t-Body {
+    background-image:
+        linear-gradient(270deg, var(--rd-scrim-side) 0%, var(--rd-scrim-mid) 55%, var(--rd-scrim-clear) 100%),
+        url("themes/ramadan-dawn/artwork/hero.jpg");
+    background-position: center top, left top;
+}
+
+@media (max-width: 640px) {
+    html.app-theme-ramadan-dawn:not([data-app-patterns="off"]) body.apex-theme-iris:not(:has(.t-HeroRegion.app-theme-artwork)) .t-Body,
+    html.app-theme-ramadan-dawn:not([data-app-patterns="off"]) body.apex-theme-iris:not(:has(.t-HeroRegion.app-theme-artwork)):dir(rtl) .t-Body {
+        background-image:
+            linear-gradient(180deg, var(--rd-scrim-mid) 0%, var(--rd-scrim-side) 100%),
+            url("themes/ramadan-dawn/artwork/hero.jpg");
+        background-size: 100% 24rem, auto 24rem;
+        background-attachment: scroll;
+    }
+}
+
+/* Let the backdrop through the layout wrappers; cards keep their own opaque fill. */
+html.app-theme-ramadan-dawn body.apex-theme-iris :is(.t-Body-main, .t-Body-content) {
+    background-color: transparent;
+}
+
+/* @adapter shared/shell#1 prefix= - generated from theme-templates/adapters/shared/shell.css.tmpl; edit there, then run scripts/theme.sh adapters */
+/* TreeView can mark an ancestor as hovered while the pointer crosses its descendants.
+   Only the parent's own row, label area or disclosure control should light up its header. */
+.app-theme-ramadan-dawn .apex-theme-iris .t-TreeNav
+.a-TreeView-node--topLevel.is-collapsible:not(:has(> :is(.a-TreeView-content, .a-TreeView-toggle, .a-TreeView-row):hover))
+> .a-TreeView-row:not(.is-current--top, .is-selected, .is-focused) {
+    transition: none;
+}
+
+.app-theme-ramadan-dawn .apex-theme-iris .t-TreeNav
+.a-TreeView-node--topLevel.is-collapsible:not(:has(> :is(.a-TreeView-content, .a-TreeView-toggle, .a-TreeView-row):hover))
+> .a-TreeView-row:not(.is-current--top, .is-selected, .is-focused) ~ :is(.a-TreeView-content, .a-TreeView-toggle) {
+    color: inherit;
+}
+
+.app-theme-ramadan-dawn .apex-theme-iris .t-TreeNav
+.a-TreeView-node--topLevel.is-collapsible > .a-TreeView-toggle {
+    transition-property: opacity, visibility;
+}
+
+/* Nested branches (for example Design > Mobile Patterns) receive the same ancestor hover class while the
+   pointer crosses their children. Keep the branch at its resting fill; its own row or label still highlights. */
+.app-theme-ramadan-dawn .apex-theme-iris .t-TreeNav .a-TreeView-node:has(> ul:hover)
+> .a-TreeView-row:not(.is-current--top, .is-selected) {
+    background-color: transparent !important; /* Iris: .a-TreeView-row.is-hover{…!important} */
+    transition: none;
+}
+
+.app-theme-ramadan-dawn .apex-theme-iris .t-TreeNav .a-TreeView-node:has(> ul:hover)
+> .a-TreeView-row.is-hover:not(.is-current--top, .is-selected, .is-focused) ~ :is(.a-TreeView-content, .a-TreeView-toggle) {
+    color: inherit;
+    transition: none;
+}
+/* @adapter-end shared/shell#1 */
+/* @adapter light/regions#1 prefix=rd - generated from theme-templates/adapters/light/regions.css.tmpl; edit there, then run scripts/theme.sh adapters */
+/* Regions, cards, content blocks, breadcrumb title.
+   Scoped to .app-theme-ramadan-dawn .apex-theme-iris. */
+
+/* ---- Standard region: crisp white card, 6px radius, hairline border ---------------------- */
+.app-theme-ramadan-dawn .apex-theme-iris .t-Region {
+    --ut-region-border-radius: var(--app-radius-md);
+    --ut-region-box-shadow: var(--app-shadow-sm);
+    --ut-region-border-color: var(--app-border-color);
+    --ut-region-header-border-color: var(--app-border-color);
+    --ut-region-header-padding-y: var(--app-space-3);
+    --ut-region-header-padding-x: var(--app-space-4);
+    --ut-region-body-padding-x: var(--app-space-4);
+    --ut-region-body-padding-y: var(--app-space-4);
+}
+/* @adapter-end light/regions#1 */
+
+/* Framed regions only: a parchment title band closed by a fine brass rule. Blank and headerless regions stay plain. */
+.app-theme-ramadan-dawn .apex-theme-iris .t-Region:where(:not(.t-Region--noUI):not(.t-Region--removeHeader)) {
+    --ut-region-background-color: var(--app-surface-card);
+    --ut-region-header-background-color: var(--app-surface-subtle);
+    --ut-region-header-border-color: var(--rd-brass-line);
+}
+
+.app-theme-ramadan-dawn .apex-theme-iris .t-Region-header {
+    border-start-start-radius: inherit;
+    border-start-end-radius: inherit;
+}
+
+/* @adapter light/regions#2 prefix=rd - generated from theme-templates/adapters/light/regions.css.tmpl; edit there, then run scripts/theme.sh adapters */
+.app-theme-ramadan-dawn .apex-theme-iris .t-Region-header {
+    font-size: var(--app-text-md);
+    font-weight: var(--app-font-weight-semibold);
+    line-height: 1.25rem;
+}
+
+.app-theme-ramadan-dawn .apex-theme-iris .t-Region-header:dir(ltr) {
+    letter-spacing: -0.01em;
+}
+
+.app-theme-ramadan-dawn .apex-theme-iris .t-Region-headerIcon {
+    color: var(--app-color-primary);
+}
+
+/* ---- Cards (list template "Cards") -------------------------------------------------------- */
+.app-theme-ramadan-dawn .apex-theme-iris .t-Cards {
+    --ut-cardlist-border-radius: var(--app-radius-md);
+    --ut-cardlist-box-shadow: var(--app-shadow-sm);
+}
+
+.app-theme-ramadan-dawn .apex-theme-iris .t-Cards .t-Card-wrap:hover,
+.app-theme-ramadan-dawn .apex-theme-iris .t-Cards .t-Card-wrap:focus-visible {
+    border-color: var(--app-color-primary);
+    box-shadow: 0 0 0 1px var(--app-color-primary);
+}
+
+.app-theme-ramadan-dawn .apex-theme-iris .t-Card-title {
+    font-size: var(--app-text-md);
+    font-weight: var(--app-font-weight-semibold);
+}
+
+.app-theme-ramadan-dawn .apex-theme-iris .t-Card-title:dir(ltr) {
+    letter-spacing: -0.01em;
+}
+
+/* ---- Content blocks: heading scale -------------------------------------------------------- */
+.app-theme-ramadan-dawn .apex-theme-iris .t-ContentBlock {
+    --ut-content-block-header-font-weight: var(--app-font-weight-semibold);
+    --ut-content-block-header-line-height: 1.3;
+    --ut-content-block-border-radius: var(--app-radius-md);
+    --ut-content-block-box-shadow: none;
+}
+
+.app-theme-ramadan-dawn .apex-theme-iris .t-ContentBlock--h1 { --ut-content-block-header-font-size: var(--app-text-2xl); }
+.app-theme-ramadan-dawn .apex-theme-iris .t-ContentBlock--h2 { --ut-content-block-header-font-size: var(--app-text-xl); }
+.app-theme-ramadan-dawn .apex-theme-iris .t-ContentBlock--h3 { --ut-content-block-header-font-size: var(--app-text-lg); }
+
+/* Headings: avoid single-word last lines */
+.app-theme-ramadan-dawn .apex-theme-iris .t-ContentBlock-title,
+.app-theme-ramadan-dawn .apex-theme-iris .t-HeroRegion-title,
+.app-theme-ramadan-dawn .apex-theme-iris .t-Region-title {
+    text-wrap: balance;
+}
+
+/* ---- Breadcrumb in the title bar ---------------------------------------------------------- */
+.app-theme-ramadan-dawn .apex-theme-iris .t-Body-title {
+    --ut-breadcrumb-title-font-size: var(--app-text-2xl);
+    --ut-breadcrumb-title-line-height: 2rem;
+    --ut-breadcrumb-title-font-weight: var(--app-font-weight-semibold);
+    --ut-breadcrumb-item-text-color: var(--app-text-secondary);
+}
+/* @adapter-end light/regions#2 */
+
+/* identity: buoyant cards rest on a soft shadow and rise two pixels */
+.app-theme-ramadan-dawn .apex-theme-iris .t-Cards .t-Card-wrap,
+.app-theme-ramadan-dawn .apex-theme-iris .a-CardView {
+    --a-cv-border-radius: var(--app-radius-md);
+    --a-cv-shadow: var(--app-shadow-sm);
+    --a-cv-hover-shadow: var(--app-shadow-md);
+    transition: transform var(--app-motion-duration) ease, box-shadow var(--app-motion-duration) ease,
+                border-color var(--app-motion-duration) ease;
+}
+.app-theme-ramadan-dawn .apex-theme-iris .t-Cards .t-Card-wrap:hover {
+    box-shadow: var(--app-shadow-md);
+    transform: var(--app-hover-transform);
+}
+
+/* Emerald figures, brass for the step in progress */
+.app-theme-ramadan-dawn .apex-theme-iris .t-MetricCard {
+    --ut-metric-card-metric-text-color: var(--app-color-primary);
+    --ut-metric-card-border-radius: var(--app-radius-md);
+}
+.app-theme-ramadan-dawn .apex-theme-iris .t-Wizard {
+    --ut-wizard-box-shadow: var(--app-shadow-sm);
+    border-radius: var(--app-radius-md);
+}
+.app-theme-ramadan-dawn .apex-theme-iris .t-Wizard-header {
+    border-start-start-radius: inherit;
+    border-start-end-radius: inherit;
+}
+.app-theme-ramadan-dawn .apex-theme-iris .t-WizardSteps {
+    --ut-wp-active-background-color: var(--app-accent-alt);
+    --ut-wp-active-text-color: var(--app-on-accent);
+    --ut-wp-complete-background-color: var(--app-color-primary);
+    --ut-wp-checkmark-color: var(--app-text-on-accent);
+}
+/* @adapter light/buttons#1 prefix=rd - generated from theme-templates/adapters/light/buttons.css.tmpl; edit there, then run scripts/theme.sh adapters */
+/* Buttons.
+   Scoped to .app-theme-ramadan-dawn .apex-theme-iris. */
+
+.app-theme-ramadan-dawn .apex-theme-iris {
+    /* geometry: 36px control, 13px/500, 4px radius */
+    --a-button-font-size: var(--app-text-sm);
+    --a-button-line-height: 1.125rem;
+    --a-button-padding-y: .5625rem;
+    --a-button-padding-x: .875rem;
+    --a-button-font-weight: var(--app-font-weight-medium);
+    --a-button-border-radius: var(--app-radius-sm);
+    --a-button-icon-size: 1rem;
+
+    /* default button: white + hairline, tint on hover */
+    --a-button-background-color: var(--ut-component-background-color);
+    --a-button-text-color: var(--app-text-primary);
+    --a-button-border-color: var(--app-border-color);
+    --a-button-hover-background-color: var(--app-surface-hover);
+    --a-button-hover-border-color: var(--app-border-strong);
+    --a-button-active-background-color: var(--app-surface-subtle);
+    --a-button-focus-background-color: var(--ut-component-background-color);
+    --a-button-focus-border-color: var(--app-color-primary);
+    --a-button-shadow: none;
+    --a-button-hover-shadow: none;
+    --a-button-active-shadow: none;
+}
+
+/* Hot button: the directive accent action */
+.app-theme-ramadan-dawn .apex-theme-iris .t-Button--hot:not(.t-Button--simple):not(.t-Button--noUI):not(.t-Button--link):not(.t-Button--danger):not(.t-Button--success):not(.t-Button--warning):not(.t-Button--primary) {
+    --a-button-background-color: var(--app-color-primary);
+    --a-button-text-color: var(--app-text-on-accent);
+    --a-button-border-color: transparent;
+    --a-button-hover-background-color: var(--rd-amber-hover);
+    --a-button-hover-border-color: transparent;
+    --a-button-hover-text-color: var(--app-text-on-accent);
+    --a-button-active-background-color: var(--app-color-primary);
+    --a-button-active-text-color: var(--app-text-on-accent);
+    --a-button-focus-background-color: var(--rd-amber-hover);
+    --a-button-focus-text-color: var(--app-text-on-accent);
+    --a-button-font-weight: var(--app-font-weight-semibold);
+}
+
+/* Button group */
+.app-theme-ramadan-dawn .apex-theme-iris .apex-button-group input:checked + label,
+.app-theme-ramadan-dawn .apex-theme-iris .t-Form-fieldContainer--radioButtonGroup .apex-item-group--rc input:checked + label {
+    --a-button-background-color: var(--app-color-primary);
+    --a-button-text-color: var(--app-text-on-accent);
+    --a-button-border-color: transparent;
+    --a-button-hover-background-color: var(--rd-amber-hover);
+    --a-button-hover-text-color: var(--app-text-on-accent);
+    --a-button-active-background-color: var(--app-color-primary);
+    --a-button-focus-background-color: var(--rd-amber-hover);
+    --a-button-focus-text-color: var(--app-text-on-accent);
+}
+
+/* Keyboard focus on buttons */
+.app-theme-ramadan-dawn .apex-theme-iris .t-Button:focus-visible {
+    box-shadow: var(--app-focus-ring);
+    outline: 2px solid transparent; /* Preserve focus when forced colors suppress shadows. */
+}
+
+/* Button groups and segmented controls: preserve square inner joints */
+.app-theme-ramadan-dawn .apex-theme-iris .t-ButtonGroup .t-Button:not(:first-child):not(:last-child),
+.app-theme-ramadan-dawn .apex-theme-iris .apex-button-group label:not(:first-of-type):not(:last-of-type) {
+    border-radius: 0;
+}
+.app-theme-ramadan-dawn .apex-theme-iris .t-ButtonGroup .t-Button:first-child:not(:only-child),
+.app-theme-ramadan-dawn .apex-theme-iris .apex-button-group label:first-of-type:not(:last-of-type) {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+}
+.app-theme-ramadan-dawn .apex-theme-iris .t-ButtonGroup .t-Button:last-child:not(:only-child),
+.app-theme-ramadan-dawn .apex-theme-iris .apex-button-group label:last-of-type:not(:first-of-type) {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+}
+/* @adapter-end light/buttons#1 */
+
+/* 38px controls, warm neutral edges */
+.app-theme-ramadan-dawn .apex-theme-iris {
+    --a-button-padding-y: .625rem;
+    --a-button-border-color: var(--app-border-strong);
+    --a-button-hover-text-color: var(--app-text-emphasized);
+}
+
+/* identity: solid emerald leads, tonal emerald supports */
+.app-theme-ramadan-dawn .apex-theme-iris .t-Button--hot:not(.t-Button--simple, .t-Button--noUI, .t-Button--link),
+.app-theme-ramadan-dawn .apex-theme-iris .a-CardView-button--hot {
+    --a-button-border-radius: var(--app-radius-md);
+}
+/* Card actions: Iris keeps a literal black fill on the hot one */
+.app-theme-ramadan-dawn .apex-theme-iris .a-CardView-button--hot {
+    --a-button-background-color: var(--app-color-primary);
+    --a-button-text-color: var(--app-text-on-accent);
+    --a-button-border-color: transparent;
+    --a-button-hover-background-color: var(--rd-emerald-deep);
+    --a-button-hover-text-color: var(--app-text-on-accent);
+    --a-button-active-background-color: var(--rd-emerald-deep);
+    --a-button-active-text-color: var(--app-text-on-accent);
+    --a-button-focus-background-color: var(--rd-emerald-deep);
+    --a-button-focus-text-color: var(--app-text-on-accent);
+}
+.app-theme-ramadan-dawn .apex-theme-iris .t-Button--primary:not(.t-Button--simple, .t-Button--noUI, .t-Button--link) {
+    --a-button-background-color: var(--app-surface-selected);
+    --a-button-text-color: var(--app-color-primary);
+    --a-button-border-color: var(--app-color-primary);
+    --a-button-hover-background-color: var(--app-color-primary);
+    --a-button-hover-text-color: var(--app-text-on-accent);
+    --a-button-active-background-color: var(--rd-emerald-deep);
+    --a-button-active-text-color: var(--app-text-on-accent);
+    --a-button-focus-background-color: var(--app-surface-selected);
+    --a-button-focus-text-color: var(--app-color-primary);
+}
+
+/* Iris paints the state buttons with literals: one mapping per state, shared by every property below */
+.app-theme-ramadan-dawn .apex-theme-iris .t-Button--danger  { --rd-state: var(--app-color-danger);  --rd-state-deep: var(--rd-ruby-deep); }
+.app-theme-ramadan-dawn .apex-theme-iris .t-Button--success { --rd-state: var(--app-color-success); --rd-state-deep: var(--rd-leaf-deep); }
+.app-theme-ramadan-dawn .apex-theme-iris .t-Button--warning { --rd-state: var(--app-color-warning); --rd-state-deep: var(--rd-brass-deep); }
+.app-theme-ramadan-dawn .apex-theme-iris :is(.t-Button--danger, .t-Button--success, .t-Button--warning):not(.t-Button--simple, .t-Button--noUI, .t-Button--link) {
+    --a-button-background-color: var(--rd-state);
+    --a-button-border-color: transparent;
+    --a-button-text-color: var(--app-text-on-accent);
+    --a-button-hover-background-color: var(--rd-state-deep);
+    --a-button-hover-text-color: var(--app-text-on-accent);
+    --a-button-active-background-color: var(--rd-state-deep);
+    --a-button-active-text-color: var(--app-text-on-accent);
+    --a-button-focus-background-color: var(--rd-state-deep);
+    --a-button-focus-text-color: var(--app-text-on-accent);
+}
+
+.app-theme-ramadan-dawn .apex-theme-iris .t-Button:not(.t-Button--hideShow, .t-Button--header, .t-Button--navBar) {
+    transition: background-color var(--app-motion-duration) ease, border-color var(--app-motion-duration) ease,
+                color var(--app-motion-duration) ease;
+}
+/* Form items — ivory wells, warm 3.6:1 edges, emerald focus.
+   Scoped to .app-theme-ramadan-dawn .apex-theme-iris. */
+.app-theme-ramadan-dawn .apex-theme-iris {
+    --a-field-input-border-radius: var(--app-radius-sm);
+    --a-field-input-padding-y: .5rem;
+    --a-field-input-padding-x: .75rem;
+    --a-field-input-text-color: var(--app-text-primary);
+    --a-field-input-background-color: var(--app-surface-input);
+    --a-field-input-border-color: var(--app-border-strong);
+    --a-field-input-hover-background-color: var(--app-surface-card);
+    --a-field-input-focus-background-color: var(--app-surface-card);
+    --a-field-input-focus-border-color: var(--app-focus-color);
+    --ut-field-label-text-color: var(--app-text-secondary);
+    --ut-field-input-focus-icon-color: var(--app-color-primary);
+    --ut-field-fl-input-focus-icon-background-color: var(--app-color-primary);
+    --ut-field-fl-input-focus-icon-color: var(--app-text-on-accent);
+}
+
+/* @adapter light/forms#1 prefix=rd - generated from theme-templates/adapters/light/forms.css.tmpl; edit there, then run scripts/theme.sh adapters */
+/* Stacked / inline labels: 13px, medium, secondary text */
+.app-theme-ramadan-dawn .apex-theme-iris .t-Form-fieldContainer:not(.t-Form-fieldContainer--floatingLabel) .t-Form-label {
+    font-size: var(--app-text-sm);
+    font-weight: var(--app-font-weight-medium);
+    color: var(--app-text-secondary);
+}
+
+/* Focus ring on native item types */
+.app-theme-ramadan-dawn .apex-theme-iris .apex-item-text:focus-visible,
+.app-theme-ramadan-dawn .apex-theme-iris .apex-item-textarea:focus-visible,
+.app-theme-ramadan-dawn .apex-theme-iris .apex-item-select:focus-visible,
+.app-theme-ramadan-dawn .apex-theme-iris .apex-item-group--rc input:focus-visible + label {
+    box-shadow: 0 0 0 3px var(--app-accent-shade);
+    outline: 2px solid transparent; /* Preserve focus when forced colors suppress shadows. */
+}
+/* @adapter-end light/forms#1 */
+/* @adapter light/reports#1 prefix=rd - generated from theme-templates/adapters/light/reports.css.tmpl; edit there, then run scripts/theme.sh adapters */
+/* Reports — Interactive Report (a-IRR), Interactive Grid (a-IG / a-GV), classic report (t-Report).
+   Scoped to .app-theme-ramadan-dawn .apex-theme-iris. */
+
+.app-theme-ramadan-dawn .apex-theme-iris {
+    /* header row: subtle surface, 13px/600, 40px */
+    --a-gv-header-background-color: var(--app-surface-subtle);
+    --a-gv-header-text-color: var(--app-text-primary);
+    --a-gv-header-cell-font-size: var(--app-text-sm);
+    --a-gv-header-cell-font-weight: var(--app-font-weight-semibold);
+    --a-gv-header-cell-height: 2.5rem;
+    --a-gv-header-cell-border-color: var(--app-border-color);
+    --a-gv-header-cell-padding-x: var(--app-space-3);
+
+    /* body: 13px, 40px rows, hairline row separators, tint on hover */
+    --a-gv-font-size: var(--app-text-sm);
+    --a-gv-cell-height: 2.5rem;
+    --a-gv-cell-border-color: var(--app-border-color);
+    --a-gv-cell-padding-x: var(--app-space-3);
+    --a-gv-row-hover-background-color: var(--app-surface-hover);
+    --a-gv-footer-border-color: var(--app-border-color);
+    --a-gv-pagination-button-border-color: var(--app-border-color);
+
+    /* toolbar / search controls */
+    --a-toolbar-border-color: var(--app-border-color);
+    --a-toolbar-sep-border-color: var(--app-border-color);
+    --a-report-controls-input-border-radius: var(--app-radius-sm);
+    --a-report-controls-border-color: var(--app-border-color);
+    --a-report-controls-cell-border-radius: var(--app-radius-sm);
+
+    /* classic report */
+    --ut-report-header-background-color: var(--app-surface-subtle);
+    --ut-report-cell-border-color: var(--app-border-color);
+    --ut-report-cell-hover-background-color: var(--app-surface-hover);
+}
+
+/* Region-level radius */
+.app-theme-ramadan-dawn .apex-theme-iris .a-IRR,
+.app-theme-ramadan-dawn .apex-theme-iris .a-IG {
+    --a-gv-border-radius: var(--app-radius-md);
+}
+
+/* Hairline horizontal borders only */
+.app-theme-ramadan-dawn .apex-theme-iris .a-IRR-table td,
+.app-theme-ramadan-dawn .apex-theme-iris .a-IRR-header,
+.app-theme-ramadan-dawn .apex-theme-iris .a-GV-cell,
+.app-theme-ramadan-dawn .apex-theme-iris .a-GV-header,
+.app-theme-ramadan-dawn .apex-theme-iris .t-Report-cell,
+.app-theme-ramadan-dawn .apex-theme-iris .t-Report-colHead {
+    border-inline-width: 0;
+}
+
+.app-theme-ramadan-dawn .apex-theme-iris .a-IRR-header {
+    background-color: var(--a-gv-header-background-color);
+}
+
+.app-theme-ramadan-dawn .apex-theme-iris .a-IRR-header:hover {
+    background-color: var(--app-surface-subtle);
+}
+
+.app-theme-ramadan-dawn .apex-theme-iris .a-IRR-headerLink {
+    color: var(--app-text-primary);
+}
+
+/* Follow the report container's inner radius so the toolbar corners do not clip the border on APEX 26.2 */
+.app-theme-ramadan-dawn .apex-theme-iris .a-IRR-toolbar {
+    border-start-start-radius: max(0px, calc(var(--a-gv-border-radius, 0px) - var(--ut-component-border-width, 1px)));
+    border-start-end-radius: max(0px, calc(var(--a-gv-border-radius, 0px) - var(--ut-component-border-width, 1px)));
+}
+
+/* Tabular numeric alignment */
+.app-theme-ramadan-dawn .apex-theme-iris .a-IRR-table td,
+.app-theme-ramadan-dawn .apex-theme-iris .a-GV-cell,
+.app-theme-ramadan-dawn .apex-theme-iris .t-Report-cell {
+    font-variant-numeric: tabular-nums;
+}
+/* @adapter-end light/reports#1 */
+
+/* identity: spacious parchment-headed tables */
+.app-theme-ramadan-dawn .apex-theme-iris {
+    --a-gv-cell-height: 2.75rem;
+    --a-gv-header-cell-height: 2.75rem;
+    --a-gv-background-color: var(--app-surface-card);
+    --a-gv-selected-background-color: var(--app-surface-selected);
+    --a-gv-selected-text-color: var(--app-text-emphasized);
+    --a-gv-aggregate-background-color: var(--app-surface-subtle);
+    --a-gv-grandtotal-background-color: var(--app-border-color);
+    --a-gv-pagination-button-selected-background-color: var(--app-surface-selected);
+    --a-gv-pagination-button-selected-text-color: var(--app-color-primary);
+    --a-toolbar-background-color: var(--app-surface-page);
+    --a-irr-view-tabs-selected-border-color: var(--app-accent-alt);
+    --a-report-controls-cell-label-text-color: var(--app-text-primary);
+    --a-report-controls-input-border-color: var(--app-border-strong);
+    --ut-report-cell-alt-background-color: var(--app-surface-page);
+}
+
+/* The filled toolbar follows the frame's inner radius instead of squaring it off (pitfalls §1.16). */
+.app-theme-ramadan-dawn .apex-theme-iris .a-IRR-toolbar {
+    background-color: var(--app-surface-page);
+    border-start-start-radius: calc(var(--a-gv-border-radius) - 1px);
+    border-start-end-radius: calc(var(--a-gv-border-radius) - 1px);
+}
+
+/* Classic report tables are transparent in Iris: keep the backdrop out from under the rows */
+.app-theme-ramadan-dawn .apex-theme-iris .t-Report-report {
+    background-color: var(--app-surface-card);
+}
+
+/* Column heads close with the same brass rule as region titles */
+.app-theme-ramadan-dawn .apex-theme-iris :is(.a-IRR-header, .a-GV-header, .t-Report-colHead) {
+    border-block-end-color: var(--rd-brass-line);
+}
+/* @adapter light/dialogs#1 prefix=rd - generated from theme-templates/adapters/light/dialogs.css.tmpl; edit there, then run scripts/theme.sh adapters */
+/* Modal dialogs and popup menus.
+   Scoped to .app-theme-ramadan-dawn .apex-theme-iris. */
+
+.app-theme-ramadan-dawn .apex-theme-iris {
+    --jui-dialog-border-radius: var(--app-radius-lg);
+    --jui-dialog-shadow: var(--app-shadow-dialog), 0 0 0 1px var(--app-border-color);
+    --jui-dialog-border-color: var(--app-border-color);
+    --jui-dialog-titlebar-border-color: var(--app-border-color);
+    --jui-dialog-titlebar-padding-x: 1.25rem;
+    --jui-dialog-title-font-weight: var(--app-font-weight-semibold);
+    --jui-dialog-title-close-border-radius: var(--app-radius-sm);
+    --jui-dialog-title-close-border-color: transparent;
+    --jui-dialog-buttonpane-background-color: var(--app-surface-subtle);
+    --jui-dialog-buttonpane-border-color: var(--app-border-color);
+    --jui-overlay-background-color: var(--app-overlay-background);
+
+    --a-menu-shadow: var(--app-shadow-dialog);
+    --a-menu-border-radius: var(--app-radius-md);
+    --a-menu-border-color: var(--app-border-color);
+    --a-menu-text-color: var(--app-text-emphasized);
+    --a-menu-default-text-color: var(--app-text-emphasized);
+    --a-menu-focused-text-color: var(--app-text-emphasized);
+    --a-menu-font-weight: var(--app-font-weight-medium);
+    --a-menu-accel-text-color: var(--app-text-primary);
+    --a-menu-default-accel-text-color: var(--app-text-primary);
+    --a-menu-focused-accel-text-color: var(--app-text-emphasized);
+}
+
+/* Keep rounded menu surfaces while allowing native submenus to extend outside them. */
+.app-theme-ramadan-dawn .apex-theme-iris .a-Menu,
+.app-theme-ramadan-dawn .apex-theme-iris .a-Menu-content {
+    border-radius: var(--a-menu-border-radius, var(--app-radius-md));
+}
+/* @adapter-end light/dialogs#1 */
+
+/* identity: flat dialogs — a parchment title band and one quiet shadow */
+.app-theme-ramadan-dawn .apex-theme-iris {
+    --jui-dialog-titlebar-background-color: var(--app-surface-subtle);
+    --jui-dialog-titlebar-border-color: var(--rd-brass-line);
+    --jui-dialog-title-text-color: var(--app-text-emphasized);
+}
+/* @adapter light/misc#1 prefix=rd - generated from theme-templates/adapters/light/misc.css.tmpl; edit there, then run scripts/theme.sh adapters */
+/* Alerts, badges, tabs — status pills and indicator badges.
+   Scoped to .app-theme-ramadan-dawn .apex-theme-iris. */
+
+.app-theme-ramadan-dawn .apex-theme-iris {
+    --ut-alert-box-shadow: none;
+    --ut-badge-border-radius: var(--app-radius-sm);
+    --ut-component-badge-border-radius: var(--app-radius-sm);
+    --ut-component-box-shadow: var(--app-shadow-sm);
+    --ut-button-region-box-shadow: none;
+    --ut-cardlist-box-shadow: none;
+    --ut-irr-region-box-shadow: none;
+}
+/* @adapter-end light/misc#1 */
+
+/* Tabs: quiet slate labels, emerald when selected, on Iris' own underline recoloured to brass */
+.app-theme-ramadan-dawn .apex-theme-iris {
+    --ut-tabs-item-text-color: var(--app-text-secondary);
+    --ut-tabs-item-active-highlight-color: var(--app-accent-alt);
+}
+
+/* Alerts share the card corner */
+.app-theme-ramadan-dawn .apex-theme-iris .t-Alert {
+    --ut-alert-horizontal-border-radius: var(--app-radius-md);
+    --ut-alert-wizard-border-radius: var(--app-radius-md);
+}
+
+/* The calendar grid and code samples are transparent in Iris: give them paper so the backdrop stays behind them */
+.app-theme-ramadan-dawn .apex-theme-iris :is(.apex-fullcalendar, pre.dm-Code) {
+    background-color: var(--app-surface-card);
+}
+
+/* Calendar events: one fill and one ink per class, read by the grid event, the list row and their labels */
+.app-theme-ramadan-dawn .apex-theme-iris .fc .apex-cal-green  { --rd-event: var(--app-color-success); }
+.app-theme-ramadan-dawn .apex-theme-iris .fc .apex-cal-blue   { --rd-event: var(--app-color-info); }
+.app-theme-ramadan-dawn .apex-theme-iris .fc .apex-cal-yellow { --rd-event: var(--app-color-warning); }
+.app-theme-ramadan-dawn .apex-theme-iris .fc .apex-cal-red    { --rd-event: var(--app-color-danger); }
+.app-theme-ramadan-dawn .apex-theme-iris .fc .apex-cal-black  { --rd-event: var(--app-surface-chrome); }
+.app-theme-ramadan-dawn .apex-theme-iris .fc :is(.fc-event, .fc-list-event):is(.apex-cal-green, .apex-cal-blue, .apex-cal-yellow, .apex-cal-red, .apex-cal-black),
+.app-theme-ramadan-dawn .apex-theme-iris .fc .fc-list-event:is(.apex-cal-green, .apex-cal-blue, .apex-cal-yellow, .apex-cal-red, .apex-cal-black) > td {
+    --fc-event-text-color: var(--app-text-on-accent);
+    background-color: var(--rd-event);
+    border-color: var(--rd-event);
+    color: var(--app-text-on-accent);
+}
+.app-theme-ramadan-dawn .apex-theme-iris .fc :is(.apex-cal-green, .apex-cal-blue, .apex-cal-yellow, .apex-cal-red, .apex-cal-black)
+:is(.fc-event-title, .fc-event-time, .fc-list-event-title, .fc-list-event-time) {
+    color: var(--app-text-on-accent);
+}
+
+/* Inline code labels on the CSS reference pages use a literal teal that misses AA on parchment */
+.app-theme-ramadan-dawn .apex-theme-iris :is(.class-value, .class-var) {
+    color: var(--app-text-primary);
+}
+
+/* @adapter light/misc#2 prefix=rd - generated from theme-templates/adapters/light/misc.css.tmpl; edit there, then run scripts/theme.sh adapters */
+/* Chart labels — JET paints axis ticks and series labels as SVG fill, and the shared grey
+   (147,161,161) misses AA on these light surfaces. Reuse the package's secondary text token. */
+.app-theme-ramadan-dawn .apex-theme-iris svg text {
+    fill: var(--app-text-secondary);
+}
+
+/* Circular badge list on a palette colour: the label takes the swatch's own contrast ink (inherited from the
+   .u-color anchor), not the theme's title colour, which is 1.7-2.8:1 on the orange and teal swatches (p1304, 26.2). */
+.app-theme-ramadan-dawn .apex-theme-iris .t-BadgeList--circular .u-color .t-BadgeList-label {
+    color: inherit;
+}
+
+/* Demo markup: the template-directive sample colours its directive with a literal (#008676), which fails AA on these
+   surfaces (p6400). Use the package's primary text tint instead. */
+.app-theme-ramadan-dawn .apex-theme-iris .directive {
+    color: var(--ut-palette-primary-text);
+}
+
+/* Demo markup: the .item sample is coloured with a literal purple (#9c27b0), which is too faint on these surfaces (p6400). */
+.app-theme-ramadan-dawn .apex-theme-iris .item {
+    color: var(--app-text-emphasized);
+}
+
+/* Demo markup: the .red sample is pure CSS red (#ff0000), which fails AA on these surfaces (p6307). */
+.app-theme-ramadan-dawn .apex-theme-iris .red {
+    color: var(--ut-palette-danger-text);
+}
+/* @adapter-end light/misc#2 */
+/* @theme-factory-generated */
+/* generated-from: theme.recipe.json */
+/* Responsive rules for html.app-theme-ramadan-dawn: strategy stack, at 768px and below. */
+
+@media (max-width: 768px) {
+  /* stack: multi-column cards become one column */
+  html.app-theme-ramadan-dawn .t-Cards--cols,
+  html.app-theme-ramadan-dawn .t-Cards--2cols,
+  html.app-theme-ramadan-dawn .t-Cards--3cols,
+  html.app-theme-ramadan-dawn .t-Cards--4cols,
+  html.app-theme-ramadan-dawn .t-Cards--5cols,
+  html.app-theme-ramadan-dawn .a-CardView-items--grid2col,
+  html.app-theme-ramadan-dawn .a-CardView-items--grid3col,
+  html.app-theme-ramadan-dawn .a-CardView-items--grid4col,
+  html.app-theme-ramadan-dawn .a-CardView-items--grid5col { grid-template-columns: 1fr; }
+}
+
+/* ==========================================================================
+   Theme Custom Fonts (@font-face)
+   ========================================================================== */
+@font-face {
+  font-family: "ThemeFactory-ramadan-dawn-body";
+  src: url("themes/ramadan-dawn/fonts/ibm-plex-sans-arabic-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "ThemeFactory-ramadan-dawn-body";
+  src: url("themes/ramadan-dawn/fonts/ibm-plex-sans-arabic-medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "ThemeFactory-ramadan-dawn-body";
+  src: url("themes/ramadan-dawn/fonts/ibm-plex-sans-arabic-semibold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "ThemeFactory-ramadan-dawn-body";
+  src: url("themes/ramadan-dawn/fonts/ibm-plex-sans-arabic-bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Scoped font-family tokens */
+html.app-theme-ramadan-dawn {
+  --app-font-family-body: "ThemeFactory-ramadan-dawn-body", system-ui, BlinkMacSystemFont, Segoe UI, sans-serif;
+  --a-base-font-family: var(--app-font-family-body);
+}
+
+html.app-theme-ramadan-dawn body.apex-theme-iris .app-theme-artwork::after {
+    content: "";
+    background-image: url("themes/ramadan-dawn/artwork/hero.jpg");
+}
 /* @theme-factory-generated */
 /* generated-from: theme-templates/neutral */
 /* Entry point for html.app-theme-ramadan-nights. */

@@ -1,0 +1,35 @@
+/* Form items — ivory wells, warm 3.6:1 edges, emerald focus.
+   Scoped to .app-theme-ramadan-dawn .apex-theme-iris. */
+.app-theme-ramadan-dawn .apex-theme-iris {
+    --a-field-input-border-radius: var(--app-radius-sm);
+    --a-field-input-padding-y: .5rem;
+    --a-field-input-padding-x: .75rem;
+    --a-field-input-text-color: var(--app-text-primary);
+    --a-field-input-background-color: var(--app-surface-input);
+    --a-field-input-border-color: var(--app-border-strong);
+    --a-field-input-hover-background-color: var(--app-surface-card);
+    --a-field-input-focus-background-color: var(--app-surface-card);
+    --a-field-input-focus-border-color: var(--app-focus-color);
+    --ut-field-label-text-color: var(--app-text-secondary);
+    --ut-field-input-focus-icon-color: var(--app-color-primary);
+    --ut-field-fl-input-focus-icon-background-color: var(--app-color-primary);
+    --ut-field-fl-input-focus-icon-color: var(--app-text-on-accent);
+}
+
+/* @adapter light/forms#1 prefix=rd - generated from theme-templates/adapters/light/forms.css.tmpl; edit there, then run scripts/theme.sh adapters */
+/* Stacked / inline labels: 13px, medium, secondary text */
+.app-theme-ramadan-dawn .apex-theme-iris .t-Form-fieldContainer:not(.t-Form-fieldContainer--floatingLabel) .t-Form-label {
+    font-size: var(--app-text-sm);
+    font-weight: var(--app-font-weight-medium);
+    color: var(--app-text-secondary);
+}
+
+/* Focus ring on native item types */
+.app-theme-ramadan-dawn .apex-theme-iris .apex-item-text:focus-visible,
+.app-theme-ramadan-dawn .apex-theme-iris .apex-item-textarea:focus-visible,
+.app-theme-ramadan-dawn .apex-theme-iris .apex-item-select:focus-visible,
+.app-theme-ramadan-dawn .apex-theme-iris .apex-item-group--rc input:focus-visible + label {
+    box-shadow: 0 0 0 3px var(--app-accent-shade);
+    outline: 2px solid transparent; /* Preserve focus when forced colors suppress shadows. */
+}
+/* @adapter-end light/forms#1 */

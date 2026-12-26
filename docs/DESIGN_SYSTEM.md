@@ -164,6 +164,7 @@ for the current/selected side-menu label; `theme.sh check` measures it over the 
 | `estate-slate` | Precision corporate slate, white cards, and restrained champagne-amber actions. | IBMPlexSansArabic |
 | `estate-slate-dark` | Monolithic dark corporate slate with luminous amber directives and emerald telemetry. | IBMPlexSansArabic |
 | `linen` | Quiet product surfaces with white chrome, hairline seams, and teal actions. | Almarai |
+| `ramadan-dawn` | Warm alabaster parchment, crisp ivory surfaces, deep mosque emerald actions, and burnished brass highlights. | IBMPlexSansArabic |
 | `ramadan-nights` | Deep midnight indigo with warm lantern gold accents and serene crescent emerald highlights. | IBMPlexSansArabic |
 | `solarized-dark` | Terminal-inspired Solarized depth with cyan-blue accents and compact geometry. | Alexandria, Space Grotesk, IBM Plex Mono |
 | `velvet-signal` | Spacious aubergine layers with rounded surfaces and fuchsia-violet signals. | Alexandria |

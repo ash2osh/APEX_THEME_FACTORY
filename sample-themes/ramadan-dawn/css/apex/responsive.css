@@ -1,0 +1,16 @@
+/* @theme-factory-generated */
+/* generated-from: theme.recipe.json */
+/* Responsive rules for html.app-theme-ramadan-dawn: strategy stack, at 768px and below. */
+
+@media (max-width: 768px) {
+  /* stack: multi-column cards become one column */
+  html.app-theme-ramadan-dawn .t-Cards--cols,
+  html.app-theme-ramadan-dawn .t-Cards--2cols,
+  html.app-theme-ramadan-dawn .t-Cards--3cols,
+  html.app-theme-ramadan-dawn .t-Cards--4cols,
+  html.app-theme-ramadan-dawn .t-Cards--5cols,
+  html.app-theme-ramadan-dawn .a-CardView-items--grid2col,
+  html.app-theme-ramadan-dawn .a-CardView-items--grid3col,
+  html.app-theme-ramadan-dawn .a-CardView-items--grid4col,
+  html.app-theme-ramadan-dawn .a-CardView-items--grid5col { grid-template-columns: 1fr; }
+}

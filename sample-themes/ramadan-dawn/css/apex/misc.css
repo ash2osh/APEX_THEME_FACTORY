@@ -1,0 +1,84 @@
+/* @adapter light/misc#1 prefix=rd - generated from theme-templates/adapters/light/misc.css.tmpl; edit there, then run scripts/theme.sh adapters */
+/* Alerts, badges, tabs — status pills and indicator badges.
+   Scoped to .app-theme-ramadan-dawn .apex-theme-iris. */
+
+.app-theme-ramadan-dawn .apex-theme-iris {
+    --ut-alert-box-shadow: none;
+    --ut-badge-border-radius: var(--app-radius-sm);
+    --ut-component-badge-border-radius: var(--app-radius-sm);
+    --ut-component-box-shadow: var(--app-shadow-sm);
+    --ut-button-region-box-shadow: none;
+    --ut-cardlist-box-shadow: none;
+    --ut-irr-region-box-shadow: none;
+}
+/* @adapter-end light/misc#1 */
+
+/* Tabs: quiet slate labels, emerald when selected, on Iris' own underline recoloured to brass */
+.app-theme-ramadan-dawn .apex-theme-iris {
+    --ut-tabs-item-text-color: var(--app-text-secondary);
+    --ut-tabs-item-active-highlight-color: var(--app-accent-alt);
+}
+
+/* Alerts share the card corner */
+.app-theme-ramadan-dawn .apex-theme-iris .t-Alert {
+    --ut-alert-horizontal-border-radius: var(--app-radius-md);
+    --ut-alert-wizard-border-radius: var(--app-radius-md);
+}
+
+/* The calendar grid and code samples are transparent in Iris: give them paper so the backdrop stays behind them */
+.app-theme-ramadan-dawn .apex-theme-iris :is(.apex-fullcalendar, pre.dm-Code) {
+    background-color: var(--app-surface-card);
+}
+
+/* Calendar events: one fill and one ink per class, read by the grid event, the list row and their labels */
+.app-theme-ramadan-dawn .apex-theme-iris .fc .apex-cal-green  { --rd-event: var(--app-color-success); }
+.app-theme-ramadan-dawn .apex-theme-iris .fc .apex-cal-blue   { --rd-event: var(--app-color-info); }
+.app-theme-ramadan-dawn .apex-theme-iris .fc .apex-cal-yellow { --rd-event: var(--app-color-warning); }
+.app-theme-ramadan-dawn .apex-theme-iris .fc .apex-cal-red    { --rd-event: var(--app-color-danger); }
+.app-theme-ramadan-dawn .apex-theme-iris .fc .apex-cal-black  { --rd-event: var(--app-surface-chrome); }
+.app-theme-ramadan-dawn .apex-theme-iris .fc :is(.fc-event, .fc-list-event):is(.apex-cal-green, .apex-cal-blue, .apex-cal-yellow, .apex-cal-red, .apex-cal-black),
+.app-theme-ramadan-dawn .apex-theme-iris .fc .fc-list-event:is(.apex-cal-green, .apex-cal-blue, .apex-cal-yellow, .apex-cal-red, .apex-cal-black) > td {
+    --fc-event-text-color: var(--app-text-on-accent);
+    background-color: var(--rd-event);
+    border-color: var(--rd-event);
+    color: var(--app-text-on-accent);
+}
+.app-theme-ramadan-dawn .apex-theme-iris .fc :is(.apex-cal-green, .apex-cal-blue, .apex-cal-yellow, .apex-cal-red, .apex-cal-black)
+:is(.fc-event-title, .fc-event-time, .fc-list-event-title, .fc-list-event-time) {
+    color: var(--app-text-on-accent);
+}
+
+/* Inline code labels on the CSS reference pages use a literal teal that misses AA on parchment */
+.app-theme-ramadan-dawn .apex-theme-iris :is(.class-value, .class-var) {
+    color: var(--app-text-primary);
+}
+
+/* @adapter light/misc#2 prefix=rd - generated from theme-templates/adapters/light/misc.css.tmpl; edit there, then run scripts/theme.sh adapters */
+/* Chart labels — JET paints axis ticks and series labels as SVG fill, and the shared grey
+   (147,161,161) misses AA on these light surfaces. Reuse the package's secondary text token. */
+.app-theme-ramadan-dawn .apex-theme-iris svg text {
+    fill: var(--app-text-secondary);
+}
+
+/* Circular badge list on a palette colour: the label takes the swatch's own contrast ink (inherited from the
+   .u-color anchor), not the theme's title colour, which is 1.7-2.8:1 on the orange and teal swatches (p1304, 26.2). */
+.app-theme-ramadan-dawn .apex-theme-iris .t-BadgeList--circular .u-color .t-BadgeList-label {
+    color: inherit;
+}
+
+/* Demo markup: the template-directive sample colours its directive with a literal (#008676), which fails AA on these
+   surfaces (p6400). Use the package's primary text tint instead. */
+.app-theme-ramadan-dawn .apex-theme-iris .directive {
+    color: var(--ut-palette-primary-text);
+}
+
+/* Demo markup: the .item sample is coloured with a literal purple (#9c27b0), which is too faint on these surfaces (p6400). */
+.app-theme-ramadan-dawn .apex-theme-iris .item {
+    color: var(--app-text-emphasized);
+}
+
+/* Demo markup: the .red sample is pure CSS red (#ff0000), which fails AA on these surfaces (p6307). */
+.app-theme-ramadan-dawn .apex-theme-iris .red {
+    color: var(--ut-palette-danger-text);
+}
+/* @adapter-end light/misc#2 */

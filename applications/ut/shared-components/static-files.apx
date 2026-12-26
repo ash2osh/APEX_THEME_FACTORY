@@ -610,3 +610,37 @@ file "css/themes/ramadan-nights/fonts/ibm-plex-sans-arabic-semibold.woff2" (
 file "css/themes/ramadan-nights/cover.jpg" (
     mimeType: image/jpeg
 )
+
+file "css/themes/ramadan-dawn/artwork/hero.jpg" (
+    mimeType: image/jpeg
+)
+
+file "css/themes/ramadan-dawn/theme.css" (
+    mimeType: text/css
+    charSet: utf-8
+)
+
+file "css/themes/ramadan-dawn/fonts/ibm-plex-sans-arabic-bold.woff2" (
+    mimeType: font/woff2
+)
+
+file "css/themes/ramadan-dawn/fonts/ibm-plex-sans-arabic-medium.woff2" (
+    mimeType: font/woff2
+)
+
+file "css/themes/ramadan-dawn/fonts/ibm-plex-sans-arabic-regular.woff2" (
+    mimeType: font/woff2
+)
+
+file "css/themes/ramadan-dawn/fonts/ibm-plex-sans-arabic-semibold.woff2" (
+    mimeType: font/woff2
+)
+
+file "css/themes/ramadan-dawn/theme.json" (
+    mimeType: application/json
+    charSet: utf-8
+)
+
+file "css/themes/ramadan-dawn/cover.jpg" (
+    mimeType: image/jpeg
+)

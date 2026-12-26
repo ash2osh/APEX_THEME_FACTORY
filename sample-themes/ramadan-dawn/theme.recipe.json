@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 2,
+  "identity": {
+    "name": "ramadan-dawn",
+    "title": "Ramadan Dawn",
+    "tagline": "Warm alabaster parchment, crisp ivory surfaces, deep mosque emerald actions, and burnished brass highlights.",
+    "direction": "Warm alabaster parchment, crisp ivory surfaces, deep mosque emerald actions, and burnished brass highlights.",
+    "mode": "light",
+    "keywords": [
+      "dawn",
+      "parchment",
+      "serene"
+    ]
+  },
+  "palette": {
+    "page": "#FAF6EE",
+    "card": "#FFFFFF",
+    "chrome": "#0E3530",
+    "textPrimary": "#1F2624",
+    "textSecondary": "#4F5B58",
+    "accent": "#0F5C4A",
+    "accentAlt": "#8A5D16",
+    "onAccent": "#FFFFFF",
+    "danger": "#A62839"
+  },
+  "typography": {
+    "bodyFamily": "IBMPlexSansArabic",
+    "headingFamily": "body",
+    "fallback": [
+      "system-ui",
+      "sans-serif"
+    ],
+    "weights": [
+      400,
+      500,
+      600,
+      700
+    ]
+  },
+  "geometry": {
+    "radiusSmall": "5px",
+    "radiusMedium": "10px",
+    "radiusLarge": "16px",
+    "controlHeight": "2.375rem",
+    "borderStyle": "soft",
+    "shadowStyle": "soft"
+  },
+  "focus": {
+    "color": "#0F5C4A",
+    "width": "2px",
+    "offset": "2px"
+  },
+  "components": {
+    "navigation": "rail",
+    "cards": "buoyant",
+    "buttons": "rounded",
+    "forms": "soft",
+    "reports": "spacious",
+    "dialogs": "flat"
+  },
+  "rhythm": {
+    "density": "balanced",
+    "spacing": "soft",
+    "typeScale": "balanced"
+  },
+  "interaction": {
+    "hover": "lift",
+    "selected": "rail",
+    "motion": "smooth"
+  },
+  "responsive": {
+    "strategy": "stack",
+    "compactControlsAt": 768
+  }
+}
+

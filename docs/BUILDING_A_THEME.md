@@ -150,7 +150,7 @@ holds numbered segments; each member theme carries the rendered text between fen
 /* @adapter-end dark/shell#1 */
 ```
 
-- Families today: **dark**: solarized-dark, carbon-volt, velvet-signal, coin-cavern. **light**: estate-slate, citrus-pop,
+- Families today: **dark**: solarized-dark, carbon-volt, velvet-signal, coin-cavern. **light**: ramadan-dawn, estate-slate, citrus-pop,
   cobalt-press. The **shared** family (shell) goes into every theme.
 - Change shared rules in the template, then run `scripts/theme.sh adapters`. `tests/run-offline.sh` fails while any
   fenced block differs from its template (`scripts/theme.sh adapters --check`), so a hand edit inside a fence

@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.6.0 (2026-12-26)
+
+### Themes
+
+- Added `ramadan-dawn` (`1.0.0`), the light companion to `ramadan-nights`: warm parchment page, white cards, deep
+  emerald actions and burnished brass marks, with bundled IBM Plex Sans Arabic and original dawn artwork.
+- `ramadan-nights` stays at `1.0.1`. Both themes are now in the README gallery.
+
+### Theme creation
+
+- Added the `brand-theme` skill: a short brand conversation, with an optional logo, that produces a contrast-checked
+  theme package.
+- The recipe scaffold now picks readable side-menu text when a light theme has a dark sidebar.
+- The Firefox contrast audit now reads `color(srgb …)` values.
+
+### Documentation
+
+- Updated the README, `docs/GET_STARTED.md` and `docs/PUBLIC_DEMO.md` for eleven themes.
+
 ## 1.5.1 (2026-12-19)
 
 ### Themes, contrast & accessibility

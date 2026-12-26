@@ -263,7 +263,7 @@ language when you finish, so the translated versions pick up the theme.
 
 ### Install several themes at once
 
-From this repository, you can install all nine themes in one step, with the **Theme** menu:
+From this repository, you can install all eleven themes in one step, with the **Theme** menu:
 
 ```bash
 scripts/install-all-themes.sh --connection <CONNECTION> --workspace <WORKSPACE> --app-id <APP_ID>            # preview

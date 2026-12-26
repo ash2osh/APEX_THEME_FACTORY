@@ -1,6 +1,6 @@
 # Put the demo online
 
-This guide puts a live demo of all nine themes on public APEX hosting, so people can try them before they install
+This guide puts a live demo of all eleven themes on public APEX hosting, so people can try them before they install
 anything. It takes about 30 minutes, most of it waiting for a workspace.
 
 The demo is Oracle's Universal Theme Reference app with all the themes added. Visitors open a gallery of the themes,
